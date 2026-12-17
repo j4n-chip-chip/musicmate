@@ -1,0 +1,1 @@
+FAKE_STRIPE_KEY=sk_live_51HqLyjWDarjtT1zdp7dcXfakefakefake00Abc
