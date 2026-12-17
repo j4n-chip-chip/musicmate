@@ -13,6 +13,7 @@ Updated after every task (AGENTS.md rule 5).
 - Not in CI yet (no code to run them on): app builds for web/Android/iOS (D3 step 9),
   nightly fuzzing and weekly mutation tests (D3 step 10). Add them in the task that first needs them.
 - `docs/idea.md` is a placeholder: the owner adds the idea document.
+- Repo made public on 17 Dec 2026 (owner choice) so GitHub Actions runs free; private repos hit a billing block.
 
 ## Owner checks
 
