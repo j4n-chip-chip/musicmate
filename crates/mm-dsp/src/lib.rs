@@ -10,6 +10,10 @@ pub fn name() -> &'static str {
     "mm-dsp"
 }
 
+/// Test only: this must make clippy fail.
+pub fn bad() -> u8 {
+    "1".parse().unwrap()
+}
 #[cfg(test)]
 mod tests {
     #[test]
