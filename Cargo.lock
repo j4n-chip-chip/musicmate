@@ -2659,6 +2659,9 @@ version = "0.1.0"
 [[package]]
 name = "mm-test-support"
 version = "0.1.0"
+dependencies = [
+ "mm-dsp",
+]
 
 [[package]]
 name = "mm-theory"
