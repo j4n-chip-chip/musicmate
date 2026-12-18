@@ -4,7 +4,7 @@ Updated after every task (AGENTS.md rule 5).
 
 | Task | Status | What was tested |
 |---|---|---|
-| T0.1 Workspace and CI | in review | `cargo xtask ci` passes locally (fmt, clippy, tests, doc tests, coverage, cargo-deny, gitleaks, check-deps). CI on Windows/macOS/Linux: see "Owner checks". |
+| T0.1 Workspace and CI | done | `cargo xtask ci` passes locally. CI green on Windows, macOS, Linux; PR #1 (unwrap) fails clippy; PR #2 (fake key) fails gitleaks. |
 
 ## T0.1 notes
 
@@ -17,9 +17,9 @@ Updated after every task (AGENTS.md rule 5).
 
 ## Owner checks
 
-- [ ] CI green on all three operating systems.
-- [ ] Test PR with an `unwrap()` fails clippy.
-- [ ] Test PR with a fake `sk_live_...` key fails the secret scan.
+- [x] CI green on all three operating systems.
+- [x] Test PR with an `unwrap()` fails clippy.
+- [x] Test PR with a fake `sk_live_...` key fails the secret scan.
 
 ## Dependencies added
 
