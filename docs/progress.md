@@ -4,6 +4,7 @@ Updated after every task (AGENTS.md rule 5).
 
 | Task | Status | What was tested |
 |---|---|---|
+| T0.3 Test sound generators | done | 10 unit tests: frequency by zero crossings (22.05/44.1/48 kHz, 41.2 Hz double bass E), loudness by RMS (sine, square, noise at -20 dB), saw peak with 1/5/20 overtones, vibrato average pitch, fades, silence; 8 doc tests. |
 | T0.2 Dioxus + audio on phones | done (Android); iPhone pending | Unit tests for sine tone, RMS and meter. App builds for Android (APK in CI) and iOS simulator. Phone checks: see ADR-001-ui.md. |
 | T0.1 Workspace and CI | done | `cargo xtask ci` passes locally. CI green on Windows, macOS, Linux; PR #1 (unwrap) fails clippy; PR #2 (fake key) fails gitleaks. |
 
