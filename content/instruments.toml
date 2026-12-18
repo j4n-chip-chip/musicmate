@@ -1,0 +1,68 @@
+# Instrument tuning facts used by tests and the app.
+# OWNER MUST CHECK every value (build plan Part G, question 2). Written by the
+# developer AI from standard tunings on 18 Dec 2026; not yet checked.
+#
+# Notes are written at CONCERT pitch (what sounds), as scientific pitch names:
+# C4 = middle C, A4 = 440 Hz. Flats use "b", sharps "#".
+# `lowest` = lowest note the instrument plays (sets the pitch detector window).
+# `tuning_notes` = open strings, or the note a wind player tunes to.
+
+[[instrument]]
+name = "Violin"
+lowest = "G3"
+tuning_notes = ["G3", "D4", "A4", "E5"]
+
+[[instrument]]
+name = "Viola"
+lowest = "C3"
+tuning_notes = ["C3", "G3", "D4", "A4"]
+
+[[instrument]]
+name = "Cello"
+lowest = "C2"
+tuning_notes = ["C2", "G2", "D3", "A3"]
+
+[[instrument]]
+name = "Double bass"
+lowest = "E1"
+tuning_notes = ["E1", "A1", "D2", "G2"]
+
+[[instrument]]
+name = "Guitar"
+lowest = "E2"
+tuning_notes = ["E2", "A2", "D3", "G3", "B3", "E4"]
+
+[[instrument]]
+name = "Bass guitar"
+lowest = "E1"
+tuning_notes = ["E1", "A1", "D2", "G2"]
+
+[[instrument]]
+name = "Ukulele"
+lowest = "C4"
+tuning_notes = ["G4", "C4", "E4", "A4"]
+
+[[instrument]]
+name = "Flute"
+lowest = "C4"
+tuning_notes = ["A4"]
+
+[[instrument]]
+name = "Clarinet in Bb"
+lowest = "D3"
+tuning_notes = ["Bb4"]
+
+[[instrument]]
+name = "Trumpet in Bb"
+lowest = "F#3"
+tuning_notes = ["Bb4"]
+
+[[instrument]]
+name = "Piano"
+lowest = "A0"
+tuning_notes = ["A0", "A4", "C8"]
+
+[[instrument]]
+name = "Contrabassoon"
+lowest = "Bb0"
+tuning_notes = ["Bb0", "A4"]
