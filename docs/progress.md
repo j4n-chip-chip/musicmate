@@ -4,7 +4,7 @@ Updated after every task (AGENTS.md rule 5).
 
 | Task | Status | What was tested |
 |---|---|---|
-| T0.5 Score drawing | done (desktop); Android pending; iPhone blocked | 3 self-made MusicXML fixtures draw with the right note counts (`scripts/check-scores.cjs`, in CI). Desktop app screenshots in `docs/screens/`. Times in ADR-002. |
+| T0.5 Score drawing | done (desktop + Android); iPhone blocked | 3 self-made MusicXML fixtures draw with the right note counts (`scripts/check-scores.cjs`, in CI). Desktop and Android (Honor X9d: 24/21/16 ms) screenshots in `docs/screens/`. Times in ADR-002. |
 | T0.4 Pitch detection | done | Golden tests for every tuning note (pure ±1, overtones ±2, noise ±5 cents), no octave error at 41 Hz, window sizes, silence/noise, bad settings; reference crates; benchmark 0.026 ms. See ADR-005. |
 | T0.3 Test sound generators | done | 10 unit tests: frequency by zero crossings (22.05/44.1/48 kHz, 41.2 Hz double bass E), loudness by RMS (sine, square, noise at -20 dB), saw peak with 1/5/20 overtones, vibrato average pitch, fades, silence; 8 doc tests. |
 | T0.2 Dioxus + audio on phones | done (Android); iPhone pending | Unit tests for sine tone, RMS and meter. App builds for Android (APK in CI) and iOS simulator. Phone checks: see ADR-001-ui.md. |
@@ -37,7 +37,7 @@ Updated after every task (AGENTS.md rule 5).
 
 ## Questions for the owner
 
-- T0.5: on your Android phone, tap each of the 3 score buttons with Wi-Fi and data OFF. Do they look right? Write the "Drawn in" times into `docs/adr/ADR-002-score-render.md`.
+- T0.5: the phone test ran with Wi-Fi on. Once, with Wi-Fi and data OFF, tap the 3 score buttons to confirm it works offline.
 - T0.4: please check every note in `content/instruments.toml` (instruments, lowest notes, tuning notes, concert pitch).
 
 - T0.2: when you have time, fill in the latency, screen lock, call and headphones rows in `docs/adr/ADR-001-ui.md`.

@@ -1,6 +1,6 @@
 # ADR-002: Drawing sheet music (T0.5)
 
-**Status:** accepted for desktop. Android pending the owner's phone test. iPhone blocked (no Mac yet).
+**Status:** accepted for desktop and Android (all 3 scores look right on the owner's Honor X9d; offline run still to confirm). iPhone blocked (no Mac yet).
 
 ## Decision
 
@@ -37,10 +37,10 @@ draws the right number of notes.
 |---|---|---|---|
 | Node.js 22 (CI script, Linux) | 38 ms | 9 ms | 5 ms |
 | Desktop app (Linux WebKitGTK, software drawing) | 91–232 ms (first score, includes warm-up) | 25 ms | 46 ms |
-| Android (owner's Honor X9d) | _owner fills in_ | | |
+| Android (owner's Honor X9d, 18 Dec 2026) | 24 ms | 21 ms | 16 ms |
 | iPhone | _blocked: needs a Mac_ | | |
 
-Screenshots: `docs/screens/t0.5-*-desktop.png`.
+Screenshots: `docs/screens/t0.5-*-desktop.png` and `docs/screens/t0.5-*-android.jpg`.
 
 ## Notes
 
