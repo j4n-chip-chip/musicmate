@@ -1,6 +1,6 @@
 # ADR-003: Which sheet-music scanner (OMR) to use (T0.6)
 
-**Status:** proposed. The owner picks the winner.
+**Status:** accepted on 18 Dec 2026. The owner picked **Audiveris**. No paid partner will be tested for now.
 
 ## What we tested
 
@@ -90,6 +90,4 @@ Even Audiveris gets about 1 bar in 3 wrong. So the app must let the user fix not
 and it should show which bars look unsure, as the build plan already says. The fast Bach passages
 (16th-note runs with many ledger lines) were the hardest.
 
-Owner to decide:
-1. Pick Audiveris (recommended), or ask for more tests.
-2. Should we spend money to test a paid partner (Soundslice) on the same pages?
+Owner's decision (18 Dec 2026): **Audiveris**.
