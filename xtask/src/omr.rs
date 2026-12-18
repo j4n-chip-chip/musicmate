@@ -94,7 +94,7 @@ fn bars(xml: &str) -> Result<Vec<Vec<Note>>, String> {
 }
 
 /// Reads `.musicxml` / `.xml`, or the main score inside a compressed `.mxl`.
-fn read_score(path: &Path) -> Result<String, String> {
+pub(crate) fn read_score(path: &Path) -> Result<String, String> {
     let err = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
     if path.extension().is_some_and(|e| e == "mxl") {
         let file = fs::File::open(path).map_err(|e| err(&e))?;
