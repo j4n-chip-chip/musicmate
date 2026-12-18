@@ -30,6 +30,10 @@ dioxus = "0.7.10"
 uniffi = "0.33.0"
 # audio + DSP
 cpal = "0.18.2"
+# platform glue for mic permission / audio session (mm-audio only)
+jni = "0.22.5"
+ndk-context = "0.1.1"
+objc2-avf-audio = { version = "0.3.2", default-features = false, features = ["std", "AVAudioSession", "AVAudioSessionTypes"] }
 rtrb = "0.4.1"
 realfft = "3.5.1"
 rubato = "5.1.1"

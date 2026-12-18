@@ -4,6 +4,7 @@ Updated after every task (AGENTS.md rule 5).
 
 | Task | Status | What was tested |
 |---|---|---|
+| T0.2 Dioxus + audio on phones | done (Android); iPhone pending | Unit tests for sine tone, RMS and meter. App builds for Android (APK in CI) and iOS simulator. Phone checks: see ADR-001-ui.md. |
 | T0.1 Workspace and CI | done | `cargo xtask ci` passes locally. CI green on Windows, macOS, Linux; PR #1 (unwrap) fails clippy; PR #2 (fake key) fails gitleaks. |
 
 ## T0.1 notes
@@ -23,8 +24,12 @@ Updated after every task (AGENTS.md rule 5).
 
 ## Dependencies added
 
+- T0.2: `dioxus` 0.7.10 (app), `cpal` 0.18.2 (mm-audio), `jni` 0.22.5 + `ndk-context` 0.1.1 (Android mic permission), `objc2-avf-audio` 0.3.2 (iOS audio session), `tokio` (app timer only).
+- T0.2: `deny.toml` now allows NCSA (permissive license of `libfuzzer-sys`, pulled in by Dioxus desktop).
+
 - `serde_json` (xtask only): reads `cargo metadata` for `check-deps`.
 
 ## Questions for the owner
 
-- None yet.
+- T0.2: when you have time, fill in the latency, screen lock, call and headphones rows in `docs/adr/ADR-001-ui.md`.
+- T0.2: iPhone test needs a Mac or a paid Apple Developer account. Which one, and when?

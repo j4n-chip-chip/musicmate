@@ -24,6 +24,8 @@ allow = [
     "Unicode-3.0",
     "Unlicense",
     "MPL-2.0",
+    # Permissive (BSD-like). Needed by libfuzzer-sys, pulled in by Dioxus desktop (T0.2).
+    "NCSA",
 ]
 confidence-threshold = 0.9
 # Allowed licenses no crate uses yet are fine.
