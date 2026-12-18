@@ -1,6 +1,6 @@
 # ADR-001: UI choice (Dioxus) and phone audio check
 
-- **Status:** proposed. Android test pending; iPhone test blocked (no Mac yet).
+- **Status:** accepted for now (Android works). iPhone test still blocked (no Mac yet).
 - **Task:** T0.2
 
 ## Question
@@ -30,19 +30,22 @@ Real button-to-ear latency = both of these plus the phone's speaker delay, so we
 
 ## Results (fill in)
 
-| Check | Android (model: ...) | iPhone (model: ...) |
+| Check | Android (Honor X9d) | iPhone (model: ...) |
 |---|---|---|
 | Tap to first audio callback (ms) | | |
 | Output buffer (ms) | | |
 | Tap to sound, recorded (ms, avg of 5) | | |
-| Mic bar moves | | |
+| Plays 440 Hz | yes (18 Dec 2026) | |
+| Mic bar moves | yes (18 Dec 2026) | |
 | Sound continues with screen locked | | |
 | Recovers after phone call | | |
 | Recovers after unplugging headphones | | |
 
 ## Decision
 
-Pending the numbers. Keep Dioxus if: tap-to-sound under ~100 ms, the mic works, and audio recovers after a tap.
+**Keep Dioxus** (owner decision 18 Dec 2026: Android plays the tone and the mic works, so we go on).
+Still to measure when possible: the latency numbers, screen lock, phone call and headphones rows, and the whole iPhone column.
+Switch to the backup only if a later check fails. The bar for keeping it: : tap-to-sound under ~100 ms, the mic works, and audio recovers after a tap.
 
 ## Notes
 
