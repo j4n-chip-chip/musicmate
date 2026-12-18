@@ -27,6 +27,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --doc --workspace
       - run: cargo xtask check-deps
+      - run: node scripts/check-scores.cjs # T0.5: fixtures draw in the app's Verovio
 
   test:
     name: Tests (${{ matrix.os }})
