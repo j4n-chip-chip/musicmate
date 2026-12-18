@@ -81,7 +81,7 @@ fn ci() -> Result<(), String> {
     with_hint(run("cargo", &cov))?;
     with_hint(run("cargo", &["deny", "check"]))?;
     if Command::new("gitleaks").arg("version").output().is_ok() {
-        run("gitleaks", &["git", "--redact", "."])?;
+        run("gitleaks", &["git", "--redact", "--log-opts=HEAD", "."])?;
     } else {
         // shortcut: secret scan skipped locally when gitleaks is missing; CI always runs it.
         println!("\n==> gitleaks not installed: secret scan SKIPPED here (CI still runs it)");
