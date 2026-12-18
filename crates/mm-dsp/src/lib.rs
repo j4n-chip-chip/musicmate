@@ -1,6 +1,9 @@
 //! `mm-dsp`: sound analysis (no I/O). T0.2 adds the mic level meter math.
 #![forbid(unsafe_code)]
 
+mod pitch;
+pub use pitch::{Pitch, PitchDetector, PitchError};
+
 /// Root-mean-square loudness of samples in -1.0..=1.0. Empty input gives 0.0.
 ///
 /// Takes an iterator so the audio thread can call it without allocating.
