@@ -1,6 +1,6 @@
 # ADR-002: Drawing sheet music (T0.5)
 
-**Status:** accepted for desktop and Android (all 3 scores look right on the owner's Honor X9d; offline run still to confirm). iPhone blocked (no Mac yet).
+**Status:** accepted for desktop and Android (all 3 scores look right on the owner's Honor X9d; also in airplane mode, so offline works). iPhone blocked (no Mac yet).
 
 ## Decision
 
