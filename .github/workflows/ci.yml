@@ -99,7 +99,8 @@ jobs:
       - name: Build debug APK (64-bit ARM phones)
         working-directory: apps/app
         # The runner already has the Android SDK, NDK and Java 17 installed.
-        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" JAVA_HOME="$JAVA_HOME_17_X64" dx build --platform android
+        # --target: without it dx builds for the runner's x86_64 CPU, which real phones reject.
+        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" JAVA_HOME="$JAVA_HOME_17_X64" dx build --platform android --target aarch64-linux-android
       - name: Check the APK (signature, package, phone CPU type)
         run: |
           apk=$(find target/dx -name '*.apk' | head -1)
