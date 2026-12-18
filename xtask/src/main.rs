@@ -2,10 +2,13 @@
 //!
 //! - `cargo xtask ci`: runs CI steps 1-8 (build plan Part D3) on your computer.
 //! - `cargo xtask check-deps`: pure crates may not depend on I/O crates.
+//! - `cargo xtask accuracy omr <answer-keys> <results>`: score sheet-music scanners (T0.6).
 #![forbid(unsafe_code)]
 
 use std::collections::{HashMap, HashSet};
 use std::process::{Command, ExitCode};
+
+mod omr;
 
 /// Brain crates that must stay free of screens, sound cards and network.
 const PURE: &[&str] = &[
@@ -28,10 +31,15 @@ fn is_banned(name: &str) -> bool {
 }
 
 fn main() -> ExitCode {
-    let result = match std::env::args().nth(1).as_deref() {
-        Some("ci") => ci(),
-        Some("check-deps") => check_deps(),
-        _ => Err("usage: cargo xtask <ci|check-deps>".to_string()),
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let result = match args.as_slice() {
+        ["ci"] => ci(),
+        ["check-deps"] => check_deps(),
+        ["accuracy", "omr", keys, results] => omr::accuracy(keys.as_ref(), results.as_ref()),
+        _ => Err(
+            "usage: cargo xtask <ci|check-deps|accuracy omr <answer-keys> <results>>".to_string(),
+        ),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
