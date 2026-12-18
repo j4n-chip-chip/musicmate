@@ -87,6 +87,12 @@ fn ci() -> Result<(), String> {
         println!("\n==> gitleaks not installed: secret scan SKIPPED here (CI still runs it)");
     }
     check_deps()?;
+    if Command::new("node").arg("--version").output().is_ok() {
+        run("node", &["scripts/check-scores.cjs"])?;
+    } else {
+        // shortcut: score check skipped locally when Node.js is missing; CI always runs it.
+        println!("\n==> node not installed: score check SKIPPED here (CI still runs it)");
+    }
     println!("\nAll CI checks passed.");
     Ok(())
 }

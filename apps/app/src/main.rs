@@ -1,6 +1,7 @@
 //! MusicMate app (T0.2 sound check): play a tone, show the mic level.
 #![forbid(unsafe_code)]
 
+mod score;
 mod strings;
 
 use std::time::Duration;
@@ -100,6 +101,7 @@ fn App() -> Element {
             }
             if failed { p { style: "color: #b71c1c;", {strings::STOPPED} } }
             if !status().is_empty() { p { "{status}" } }
+            score::ScoreView {}
         }
     }
 }
