@@ -1,0 +1,14 @@
+[application]
+name = "MusicMate"
+
+[bundle]
+identifier = "io.github.j4nchipchip.musicmate"
+publisher = "J4nj4n"
+
+# Becomes RECORD_AUDIO on Android and NSMicrophoneUsageDescription on iOS.
+[permissions]
+microphone = { description = "MusicMate listens to your instrument to show how loud it is." }
+
+# iOS: keep sound playing when the screen locks (T0.2 test).
+[background]
+audio = true

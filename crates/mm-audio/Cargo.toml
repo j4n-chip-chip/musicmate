@@ -5,5 +5,18 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[dependencies]
+cpal.workspace = true
+thiserror.workspace = true
+mm-dsp.workspace = true
+mm-synth.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true
+ndk-context.workspace = true
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-avf-audio.workspace = true
+
 [lints]
 workspace = true

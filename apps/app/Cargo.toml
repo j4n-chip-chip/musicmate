@@ -5,5 +5,15 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[dependencies]
+dioxus.workspace = true
+mm-core.workspace = true
+tokio = { workspace = true, features = ["time"] }
+
+[features]
+default = ["desktop"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]
+
 [lints]
 workspace = true
