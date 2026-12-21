@@ -156,7 +156,7 @@ pub fn PresetPanel(names: Vec<String>, act: Callback<MetronomeAction>) -> Elemen
 
 /// A labelled number box that reports a new value when the user leaves it.
 #[component]
-fn Number(label: &'static str, value: f64, onset: EventHandler<f64>) -> Element {
+pub(crate) fn Number(label: &'static str, value: f64, onset: EventHandler<f64>) -> Element {
     rsx! {
         label { style: "display: flex; justify-content: space-between; align-items: center; margin: 6px 0;",
             "{label}"

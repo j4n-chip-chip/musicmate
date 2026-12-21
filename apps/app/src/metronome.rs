@@ -87,6 +87,7 @@ pub fn MetronomeScreen() -> Element {
     let bpm = s.setup.bpm;
     let tempo_name = mm_core::tempo_name(&names, bpm).unwrap_or("");
     let shown = lit();
+    crate::journal::use_practice(mm_core::journal::Source::Metronome, playing());
     let health = engine
         .borrow()
         .as_ref()

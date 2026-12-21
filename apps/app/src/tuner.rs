@@ -170,6 +170,7 @@ pub fn TunerScreen() -> Element {
         .as_ref()
         .and_then(AudioEngine::output_buffer_ms);
     let listening = live.read().is_some();
+    crate::journal::use_practice(mm_core::journal::Source::Tuner, listening);
     let transposes = instrument
         .as_ref()
         .is_some_and(|i| i.transposition.interval.semitones() != 0);
