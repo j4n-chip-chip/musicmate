@@ -19,7 +19,7 @@ const PDF_WORKER: Asset = asset!(
 const BOX: &str = "mm-library-view";
 
 #[component]
-pub fn LibraryView(entry: Entry, onclose: EventHandler<()>) -> Element {
+pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) -> Element {
     crate::journal::use_practice(Source::Score, true);
     let mut info = use_signal(|| strings::PDF_LOADING.to_string());
     let mut music = use_signal(|| None::<String>);
@@ -35,14 +35,10 @@ pub fn LibraryView(entry: Entry, onclose: EventHandler<()>) -> Element {
         spawn(async move {
             let text = match entry.kind {
                 FileKind::MusicXml | FileKind::Mxl => match library::musicxml_text(&dir, &entry) {
-                    Ok(xml) => match score::draw(&xml, BOX).await {
-                        Ok((ms, _)) if ms >= 0.0 => {
-                            music.set(Some(xml));
-                            String::new()
-                        }
-                        Ok(_) => strings::SCORE_BAD_FILE.to_string(),
-                        Err(e) => format!("{}: {e}", strings::ERROR),
-                    },
+                    Ok(xml) => {
+                        music.set(Some(xml)); // the review view draws it
+                        String::new()
+                    }
                     Err(e) => e.to_string(),
                 },
                 FileKind::Pdf => match library::read_file(&dir, &entry) {
@@ -67,22 +63,27 @@ pub fn LibraryView(entry: Entry, onclose: EventHandler<()>) -> Element {
         if !entry.composer.is_empty() {
             p { "{entry.composer}" }
         }
-        if let Some(xml) = music() {
-            crate::score_play::PlayControls { xml }
-        }
         if !info().is_empty() && entry.kind != FileKind::Image {
             p { role: "status", "{info}" }
         }
         if let Some(src) = image {
             img { src, alt: "{entry.title}", style: "width: 100%;" }
         }
-        div {
-            id: BOX,
-            role: "img",
-            aria_label: "{entry.title}",
-            style: "background: white; width: 100%; overflow-x: auto;",
+        if let Some(first) = music() {
+            crate::review::ReviewView {
+                entry: entry.clone(),
+                first,
+                music,
+                photos,
+            }
         }
         if entry.kind == FileKind::Pdf {
+            div {
+                id: BOX,
+                role: "img",
+                aria_label: "{entry.title}",
+                style: "background: white; width: 100%; overflow-x: auto;",
+            }
             p { style: "font-size: 12px; color: #555;", {strings::PDF_CREDIT} }
         }
     }
@@ -106,7 +107,7 @@ async fn pdf(bytes: &[u8]) -> String {
     }
 }
 
-fn mime(file: &str) -> &'static str {
+pub(crate) fn mime(file: &str) -> &'static str {
     if file.ends_with(".png") {
         "image/png"
     } else {
@@ -115,7 +116,7 @@ fn mime(file: &str) -> &'static str {
 }
 
 /// Standard base64, to hand files to the web view.
-fn base64(bytes: &[u8]) -> String {
+pub(crate) fn base64(bytes: &[u8]) -> String {
     const ABC: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {

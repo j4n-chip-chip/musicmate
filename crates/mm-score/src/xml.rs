@@ -57,6 +57,26 @@ impl Element {
         self.child(name).is_some()
     }
 
+    pub fn elements_mut(&mut self) -> impl Iterator<Item = &mut Element> {
+        self.children
+            .iter_mut()
+            .filter_map(|n| if let Node::El(e) = n { Some(e) } else { None })
+    }
+
+    pub fn child_mut(&mut self, name: &str) -> Option<&mut Element> {
+        self.elements_mut().find(|e| e.name == name)
+    }
+
+    /// Remove every direct child called one of `names`.
+    pub fn remove(&mut self, names: &[&str]) {
+        self.children
+            .retain(|n| !matches!(n, Node::El(e) if names.contains(&e.name.as_str())));
+    }
+
+    pub fn set_text(&mut self, text: &str) {
+        self.children = vec![Node::Text(text.to_string())];
+    }
+
     /// The element's own text.
     pub fn text(&self) -> String {
         self.children

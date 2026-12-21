@@ -14,11 +14,7 @@ const NUM: &str = "width: 70px; padding: 6px; font-size: 16px;";
 
 #[component]
 pub fn PlayControls(xml: String) -> Element {
-    let first = use_hook({
-        let xml = xml.clone();
-        move || lay_out(&xml, 1.0).ok()
-    });
-    let Some((playback, names)) = first else {
+    let Some((playback, names)) = lay_out(&xml, 1.0).ok() else {
         return rsx! {};
     };
     let bars = playback.bars.len().max(1);
