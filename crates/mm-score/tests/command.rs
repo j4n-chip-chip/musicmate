@@ -394,3 +394,14 @@ proptest! {
         prop_assert!(h.score() == &end);
     }
 }
+
+#[test]
+fn a_replaced_score_can_be_undone() {
+    let (a, b) = (plain(1), plain(2));
+    let mut h = History::new(a.clone());
+    h.put(a.clone());
+    assert!(!h.can_undo());
+    h.put(b.clone());
+    assert_eq!(h.score(), &b);
+    assert!(h.undo() && h.score() == &a);
+}

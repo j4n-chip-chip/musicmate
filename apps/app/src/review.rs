@@ -8,6 +8,7 @@ use mm_core::journal::open_store;
 use mm_core::library::{self, Entry};
 use mm_core::review::{Edit, Spot, spots, to_draw};
 use mm_core::transpose::unplayable;
+use mm_core::versions::{Version, restore};
 use mm_core::{AudioEngine, Command as Sound};
 
 use crate::library_view::{base64, mime};
@@ -186,6 +187,21 @@ pub fn ReviewView(
         }
     });
 
+    let bring_back = use_callback(move |v: Version| {
+        let old = restore(&entry.read(), &v)
+            .map_err(|e| e.to_string())
+            .and_then(|xml| Score::from_musicxml(&xml).map_err(|e| e.to_string()));
+        match old {
+            Ok(score) if save.call(score.to_musicxml()) => {
+                if let Some(h) = history.write().as_mut() {
+                    h.put(score);
+                }
+                selected.set(None);
+            }
+            Ok(_) => {}
+            Err(e) => status.set(e),
+        }
+    });
     let next = move |_| {
         let list = to_check.read();
         let after = current.read().as_ref().and_then(|c| {
@@ -219,6 +235,11 @@ pub fn ReviewView(
     rsx! {
         crate::score_play::PlayControls { xml: xml.clone() }
         crate::transpose::TransposePanel { entry: entry(), xml: xml.clone() }
+        crate::versions::VersionsPanel {
+            entry: entry(),
+            xml: xml.clone(),
+            onrestore: move |v| bring_back.call(v),
+        }
         crate::export::ExportPanel { title: entry.read().title.clone(), xml }
         for u in red.read().iter() {
             p { "{strings::UNPLAYABLE} {u.instrument}: {u.notes.len()}" }

@@ -96,9 +96,13 @@ pub fn read(dir: &Path, name: &str) -> Option<String> {
 /// # std::fs::remove_dir_all(dir).unwrap();
 /// ```
 pub fn write_bytes(dir: &Path, name: &str, bytes: &[u8]) -> io::Result<()> {
+    use std::io::Write;
     std::fs::create_dir_all(dir)?;
     let tmp = dir.join(format!("{name}.tmp"));
-    std::fs::write(&tmp, bytes)?;
+    let mut file = std::fs::File::create(&tmp)?;
+    file.write_all(bytes)?;
+    file.sync_all()?; // on the disk before the name changes, also if the power fails
+    drop(file); // Windows can't rename an open file
     std::fs::rename(tmp, dir.join(name))
 }
 
