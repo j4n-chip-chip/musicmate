@@ -1,6 +1,12 @@
 //! `mm-theory`: notes and other music facts (no I/O).
 #![forbid(unsafe_code)]
 
+mod key;
+mod pitch;
+
+pub use key::{ChordQuality, Clef, Key, Mode, Scale, ScaleKind};
+pub use pitch::{Interval, Pitch, Quality, Step, hz_to_midi, midi_to_hz_with};
+
 /// MIDI note number for a scientific pitch name like `"A4"`, `"Bb0"` or `"F#3"`.
 /// Middle C (`"C4"`) is 60. Returns `None` for anything else.
 ///
@@ -40,7 +46,7 @@ pub fn note_to_midi(name: &str) -> Option<u8> {
 /// assert_eq!(mm_theory::midi_to_hz(69), 440.0);
 /// ```
 pub fn midi_to_hz(midi: u8) -> f64 {
-    440.0 * 2_f64.powf((f64::from(midi) - 69.0) / 12.0)
+    midi_to_hz_with(f64::from(midi), 440.0)
 }
 
 /// How far `hz` is from `reference_hz`, in cents (100 cents = 1 semitone).
