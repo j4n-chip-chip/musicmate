@@ -8,6 +8,7 @@ mod journal;
 mod library;
 mod library_parts;
 mod library_view;
+mod listen;
 mod metronome;
 mod metronome_parts;
 mod quest;

@@ -390,3 +390,18 @@ pub const NOT_OPENED: &str =
 pub const VERSIONS: &str = "Earlier versions";
 pub const VERSIONS_HINT: &str = "Each change is saved at once. Tap a time to bring back the score from just before that change. You can undo this.";
 pub const VERSION_RESTORE: &str = "Bring back the score from";
+
+// Listen & Write (T3.4)
+pub const TAKE: &str = "Write down what I play";
+pub const TAKE_HINT: &str = "Play or sing one note at a time. Start right on the first beat. The app writes the notes as a score that you can fix.";
+pub const TAKE_BEATS: &str = "Beats in a bar";
+pub const TAKE_SPEED: &str = "Speed in beats a minute (leave empty if you don't know)";
+pub const TAKE_TUNE: &str = "My tune";
+pub const TAKE_RECORD: &str = "Record";
+pub const TAKE_STOP: &str = "Stop and write";
+pub const TAKE_RECORDING: &str = "Recording";
+pub const TAKE_WRITING: &str = "Writing the notes...";
+pub const TAKE_SAVED: &str = "Saved in the library";
+pub const TAKE_AGAIN: &str = "Write the last recording again";
+pub const TAKE_ASKED: &str = "Allow the microphone, then tap Record again.";
+pub const TAKE_OPEN: &str = "Open";

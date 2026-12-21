@@ -12,6 +12,7 @@ pub mod editor;
 pub mod export;
 pub mod journal;
 pub mod library;
+pub mod listen;
 mod metronome;
 pub mod photo;
 pub mod playback;

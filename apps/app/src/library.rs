@@ -21,6 +21,7 @@ pub fn LibraryScreen() -> Element {
     let mut query = use_signal(String::new);
     let mut folder = use_signal(String::new);
     let mut open = use_signal(|| None::<Entry>);
+    let take = use_signal(|| None::<crate::listen::Take>);
     let dir = mm_core::data_dir().unwrap_or_default();
 
     let mut reload = move || {
@@ -101,71 +102,76 @@ pub fn LibraryScreen() -> Element {
     drop(all);
 
     rsx! {
-        h1 { {strings::LIBRARY_TITLE} }
-        label { style: "display: block; margin: 8px 0;",
-            "{strings::IMPORT}"
-            input {
-                r#type: "file",
-                multiple: true,
-                accept: ".musicxml,.xml,.mxl,.pdf,.png,.jpg,.jpeg",
-                style: "display: block; font-size: 16px; margin-top: 4px;",
-                onchange: import,
-            }
-        }
-        if !status().is_empty() {
-            p { role: "status", style: "font-weight: bold;", "{status}" }
-        }
-        details { style: "margin: 8px 0;",
-            summary { {strings::SCAN_TITLE} }
-            crate::scan::ScanPanel {}
-        }
-        input {
-            r#type: "search",
-            aria_label: strings::SEARCH,
-            placeholder: strings::SEARCH,
-            value: "{query}",
-            style: "width: 100%; padding: 10px; font-size: 16px; box-sizing: border-box;",
-            oninput: move |e| query.set(e.value()),
-        }
-        select {
-            aria_label: strings::FOLDER,
-            style: "margin: 8px 0; padding: 8px; font-size: 16px;",
-            onchange: move |e| folder.set(e.value()),
-            option { value: "", selected: folder().is_empty(), {strings::ALL_FOLDERS} }
-            for f in folders() {
-                option { value: "{f}", selected: folder() == f, "{f}" }
-            }
-        }
-        NameInput {
-            label: strings::NEW_FOLDER,
-            button: strings::ADD_FOLDER,
-            onadd: move |n: String| change(
-                Box::new(move |s| library::save_folder(s, &n).map_err(|e| e.to_string())),
-            ),
-        }
-        if empty {
-            p { {strings::LIBRARY_EMPTY} }
-        } else if shown.is_empty() {
-            p { {strings::NOTHING_FOUND} }
-        }
-        ul { style: "list-style: none; padding: 0;",
-            for (id, e) in shown {
-                Row {
-                    key: "{id}",
-                    id: id.clone(),
-                    entry: e,
-                    folders: folders(),
-                    setlists: setlists(),
-                    onopen: move |e| open.set(Some(e)),
-                    onchange: move |f: Change| change(f),
-                }
-            }
-        }
-        Setlists {
-            entries: entries(),
-            setlists: setlists(),
-            onopen: move |e| open.set(Some(e)),
-            onchange: move |f: Change| change(f),
-        }
-    }
+           h1 { {strings::LIBRARY_TITLE} }
+           label { style: "display: block; margin: 8px 0;",
+               "{strings::IMPORT}"
+               input {
+                   r#type: "file",
+                   multiple: true,
+                   accept: ".musicxml,.xml,.mxl,.pdf,.png,.jpg,.jpeg",
+                   style: "display: block; font-size: 16px; margin-top: 4px;",
+                   onchange: import,
+               }
+           }
+           if !status().is_empty() {
+               p { role: "status", style: "font-weight: bold;", "{status}" }
+           }
+           details { style: "margin: 8px 0;",
+               summary { {strings::SCAN_TITLE} }
+               crate::scan::ScanPanel {}
+           }
+           details { style: "margin: 8px 0;",
+               summary { {strings::TAKE} }
+               crate::listen::ListenPanel {
+    sound: take, onsaved: move |()| reload(), onopen: move |e| open.set(Some(e)) }
+           }
+           input {
+               r#type: "search",
+               aria_label: strings::SEARCH,
+               placeholder: strings::SEARCH,
+               value: "{query}",
+               style: "width: 100%; padding: 10px; font-size: 16px; box-sizing: border-box;",
+               oninput: move |e| query.set(e.value()),
+           }
+           select {
+               aria_label: strings::FOLDER,
+               style: "margin: 8px 0; padding: 8px; font-size: 16px;",
+               onchange: move |e| folder.set(e.value()),
+               option { value: "", selected: folder().is_empty(), {strings::ALL_FOLDERS} }
+               for f in folders() {
+                   option { value: "{f}", selected: folder() == f, "{f}" }
+               }
+           }
+           NameInput {
+               label: strings::NEW_FOLDER,
+               button: strings::ADD_FOLDER,
+               onadd: move |n: String| change(
+                   Box::new(move |s| library::save_folder(s, &n).map_err(|e| e.to_string())),
+               ),
+           }
+           if empty {
+               p { {strings::LIBRARY_EMPTY} }
+           } else if shown.is_empty() {
+               p { {strings::NOTHING_FOUND} }
+           }
+           ul { style: "list-style: none; padding: 0;",
+               for (id, e) in shown {
+                   Row {
+                       key: "{id}",
+                       id: id.clone(),
+                       entry: e,
+                       folders: folders(),
+                       setlists: setlists(),
+                       onopen: move |e| open.set(Some(e)),
+                       onchange: move |f: Change| change(f),
+                   }
+               }
+           }
+           Setlists {
+               entries: entries(),
+               setlists: setlists(),
+               onopen: move |e| open.set(Some(e)),
+               onchange: move |f: Change| change(f),
+           }
+       }
 }
