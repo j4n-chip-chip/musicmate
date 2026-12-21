@@ -10,7 +10,7 @@ serde_json.workspace = true
 quick-xml.workspace = true
 mm-transcribe.workspace = true
 symphonia = { workspace = true, default-features = false, features = ["mp3", "wav", "pcm"] }
-zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
+zip.workspace = true
 
 [lints]
 workspace = true

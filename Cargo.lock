@@ -3168,6 +3168,12 @@ version = "0.1.0"
 [[package]]
 name = "mm-score"
 version = "0.1.0"
+dependencies = [
+ "proptest",
+ "quick-xml",
+ "thiserror 2.0.21",
+ "zip 9.10.0",
+]
 
 [[package]]
 name = "mm-store"

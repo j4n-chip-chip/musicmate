@@ -1,19 +1,93 @@
-//! `mm-score`: placeholder crate created by task T0.1. Real code comes in later tasks.
+//! `mm-score`: the score model, and reading and writing MusicXML (`.musicxml`
+//! and zipped `.mxl`). Everything in the file is kept, also parts the app
+//! does not understand, so saving never loses anything.
 #![forbid(unsafe_code)]
 
-/// Returns the crate name. Placeholder so the crate has one tested function.
-///
-/// ```
-/// assert_eq!(mm_score::name(), "mm-score");
-/// ```
-pub fn name() -> &'static str {
-    "mm-score"
+mod model;
+mod mxl;
+mod read;
+mod xml;
+
+pub use model::{Fraction, Item, Measure, Note, Part, Pitch};
+
+const DOCTYPE: &str = "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">";
+
+/// Why a score could not be read or written.
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    /// The file is not well-formed XML.
+    #[error("not readable XML: {0}")]
+    Xml(String),
+    /// The XML is not a MusicXML score.
+    #[error("not a MusicXML score (starts with <{0}>)")]
+    NotMusicXml(String),
+    /// A value in the score is wrong.
+    #[error("bad value in the score: {0}")]
+    Bad(String),
+    /// The `.mxl` zip file is broken.
+    #[error("broken .mxl file: {0}")]
+    Zip(String),
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn name_is_crate_name() {
-        assert_eq!(super::name(), "mm-score");
+/// A score read from MusicXML.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Score {
+    /// Title of the work, or "".
+    pub title: String,
+    /// The parts, top to bottom.
+    pub parts: Vec<Part>,
+    // shortcut: writing saves this document as read, not the fields above; write from the model once editing arrives (transposition, Phase 3).
+    doc: xml::Element,
+}
+
+impl Score {
+    /// Read MusicXML text (partwise or timewise).
+    ///
+    /// ```
+    /// let xml = r#"<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Flute</part-name></score-part></part-list>
+    /// <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+    /// <note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>"#;
+    /// let s = mm_score::Score::from_musicxml(xml).unwrap();
+    /// assert_eq!(s.parts[0].name, "Flute");
+    /// ```
+    pub fn from_musicxml(text: &str) -> Result<Score, Error> {
+        let mut root = xml::parse(text)?;
+        match root.name.as_str() {
+            "score-partwise" => {}
+            "score-timewise" => root = read::to_partwise(root),
+            other => return Err(Error::NotMusicXml(other.to_string())),
+        }
+        Ok(Score {
+            title: read::title(&root),
+            parts: read::parts(&root)?,
+            doc: root,
+        })
+    }
+
+    /// Write MusicXML 4.0 text (always partwise).
+    ///
+    /// ```
+    /// let xml = r#"<score-partwise version="4.0"><part id="P1"><measure number="1"/></part></score-partwise>"#;
+    /// let s = mm_score::Score::from_musicxml(xml).unwrap();
+    /// assert_eq!(mm_score::Score::from_musicxml(&s.to_musicxml()).unwrap(), s);
+    /// ```
+    pub fn to_musicxml(&self) -> String {
+        xml::write(&self.doc, DOCTYPE)
+    }
+
+    /// Read a zipped `.mxl` file.
+    ///
+    /// ```
+    /// let xml = r#"<score-partwise version="4.0"><part id="P1"><measure number="1"/></part></score-partwise>"#;
+    /// let s = mm_score::Score::from_musicxml(xml).unwrap();
+    /// assert_eq!(mm_score::Score::from_mxl(&s.to_mxl().unwrap()).unwrap(), s);
+    /// ```
+    pub fn from_mxl(bytes: &[u8]) -> Result<Score, Error> {
+        Score::from_musicxml(&mxl::unzip(bytes)?)
+    }
+
+    /// Write a zipped `.mxl` file. See [`Score::from_mxl`] for an example.
+    pub fn to_mxl(&self) -> Result<Vec<u8>, Error> {
+        mxl::zip(&self.to_musicxml())
     }
 }

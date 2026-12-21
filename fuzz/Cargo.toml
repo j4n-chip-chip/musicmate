@@ -1,0 +1,23 @@
+[package]
+name = "mm-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+mm-score = { path = "../crates/mm-score" }
+
+# Its own workspace: needs nightly Rust, so it stays out of the normal build.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "score_read"
+path = "fuzz_targets/score_read.rs"
+test = false
+doc = false
+bench = false
