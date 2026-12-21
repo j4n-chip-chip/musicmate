@@ -1,8 +1,10 @@
-//! `mm-dsp`: sound analysis (no I/O). T0.2 adds the mic level meter math.
+//! `mm-dsp`: sound analysis (no I/O): level meter, pitch detection, tuner engine.
 #![forbid(unsafe_code)]
 
 mod pitch;
+mod tuner;
 pub use pitch::{Pitch, PitchDetector, PitchError};
+pub use tuner::{Reading, Tuner};
 
 /// Root-mean-square loudness of samples in -1.0..=1.0. Empty input gives 0.0.
 ///
