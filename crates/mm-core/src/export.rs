@@ -263,7 +263,9 @@ fn pdf(title: &str, pages: &[String]) -> Result<Vec<u8>, ExportError> {
         .count(i32::try_from(ids.len()).map_err(|e| fail(&e))?)
         .kids(ids.iter().copied());
     for (svg, &id) in pages.iter().zip(&ids) {
-        let tree = Tree::from_str(svg, &options).map_err(|e| fail(&e))?;
+        // Verovio asks for Times, which Macs have: use our font on every device.
+        let svg = svg.replace("Times, serif", "Liberation Serif, serif");
+        let tree = Tree::from_str(&svg, &options).map_err(|e| fail(&e))?;
         let (chunk, drawing) =
             svg2pdf::to_chunk(&tree, Default::default()).map_err(|e| fail(&e))?;
         let mut new_ids = HashMap::new();
