@@ -1,19 +1,16 @@
-//! `mm-quest`: placeholder crate created by task T0.1. Real code comes in later tasks.
+//! `mm-quest`: the Theory Quest engine (T1.12): worlds and levels as data,
+//! seeded question generators, mastery gate, placement test, XP, badges,
+//! certificates and FSRS spaced review. No screens here.
 #![forbid(unsafe_code)]
 
-/// Returns the crate name. Placeholder so the crate has one tested function.
-///
-/// ```
-/// assert_eq!(mm_quest::name(), "mm-quest");
-/// ```
-pub fn name() -> &'static str {
-    "mm-quest"
-}
+mod content;
+mod progress;
+mod question;
+mod review;
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn name_is_crate_name() {
-        assert_eq!(super::name(), "mm-quest");
-    }
-}
+pub use content::{Level, Quest, QuestError, World};
+pub use progress::{
+    PASS_PERCENT, PLACEMENT_PER_LEVEL, Progress, ROUND_LEN, RoundResult, placement_questions, round,
+};
+pub use question::{Prompt, Question, Topic, generate, key_name, major_key, note_name};
+pub use review::{Card, Grade};

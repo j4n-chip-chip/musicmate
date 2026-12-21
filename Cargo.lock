@@ -3166,6 +3166,13 @@ dependencies = [
 [[package]]
 name = "mm-quest"
 version = "0.1.0"
+dependencies = [
+ "mm-theory",
+ "proptest",
+ "serde",
+ "thiserror 2.0.21",
+ "toml 1.2.3+spec-1.1.0",
+]
 
 [[package]]
 name = "mm-score"
