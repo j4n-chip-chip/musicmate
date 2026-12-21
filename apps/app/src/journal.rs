@@ -169,6 +169,7 @@ fn source_name(s: Source) -> &'static str {
         Source::Metronome => strings::SOURCE_METRONOME,
         Source::Drone => strings::SOURCE_DRONE,
         Source::Manual => strings::SOURCE_MANUAL,
+        Source::Score => strings::SOURCE_SCORE,
     }
 }
 

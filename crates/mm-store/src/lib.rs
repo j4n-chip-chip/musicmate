@@ -34,13 +34,25 @@ pub fn read(dir: &Path, name: &str) -> Option<String> {
     std::fs::read_to_string(dir.join(name)).ok()
 }
 
+/// Save a binary file the same safe way as [`write`].
+///
+/// ```
+/// let dir = std::env::temp_dir().join(format!("mm-store-bytes-{}", std::process::id()));
+/// mm_store::write_bytes(&dir, "a.bin", &[1, 2]).unwrap();
+/// assert_eq!(std::fs::read(dir.join("a.bin")).unwrap(), [1, 2]);
+/// # std::fs::remove_dir_all(dir).unwrap();
+/// ```
+pub fn write_bytes(dir: &Path, name: &str, bytes: &[u8]) -> io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let tmp = dir.join(format!("{name}.tmp"));
+    std::fs::write(&tmp, bytes)?;
+    std::fs::rename(tmp, dir.join(name))
+}
+
 /// Save a text file. Writes a temporary file first and then renames it, so a
 /// crash half-way never leaves a broken file behind.
 pub fn write(dir: &Path, name: &str, text: &str) -> io::Result<()> {
-    std::fs::create_dir_all(dir)?;
-    let tmp = dir.join(format!("{name}.tmp"));
-    std::fs::write(&tmp, text)?;
-    std::fs::rename(tmp, dir.join(name))
+    write_bytes(dir, name, text.as_bytes())
 }
 
 #[cfg(test)]

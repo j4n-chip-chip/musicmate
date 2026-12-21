@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 
 use crate::strings;
 
-const VEROVIO: Asset = asset!(
+pub(crate) const VEROVIO: Asset = asset!(
     "/assets/verovio/verovio-toolkit-wasm.js",
     AssetOptions::js().with_minify(false) // already minified; 7 MB
 );
@@ -25,6 +25,16 @@ const SCORES: [(&str, &str); 3] = [
     ),
 ];
 
+/// Draw MusicXML with Verovio into the element with id `box_id`.
+/// Gives (milliseconds, Verovio version); a negative time means a bad file.
+pub(crate) async fn draw(xml: &str, box_id: &str) -> Result<(f64, String), String> {
+    let eval = document::eval(include_str!("score.js"));
+    eval.send((xml, box_id)).map_err(|e| e.to_string())?;
+    eval.join::<(f64, String)>()
+        .await
+        .map_err(|e| e.to_string())
+}
+
 #[component]
 pub fn ScoreView() -> Element {
     let mut info = use_signal(String::new);
@@ -32,15 +42,7 @@ pub fn ScoreView() -> Element {
 
     let show = move |xml: &'static str| async move {
         info.set(strings::SCORE_LOADING.to_string());
-        let eval = document::eval(include_str!("score.js"));
-        let result = match eval.send(xml) {
-            Ok(()) => eval
-                .join::<(f64, String)>()
-                .await
-                .map_err(|e| e.to_string()),
-            Err(e) => Err(e.to_string()),
-        };
-        match result {
+        match draw(xml, "mm-score").await {
             Ok((ms, v)) if ms >= 0.0 => {
                 info.set(format!("{}: {ms:.0} ms", strings::SCORE_TIME));
                 version.set(v);

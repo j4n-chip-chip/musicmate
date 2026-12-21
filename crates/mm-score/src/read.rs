@@ -87,6 +87,16 @@ pub(crate) fn title(root: &Element) -> String {
         .unwrap_or_default()
 }
 
+pub(crate) fn composer(root: &Element) -> String {
+    root.child("identification")
+        .and_then(|i| {
+            i.all("creator")
+                .find(|c| c.attr("type") == Some("composer"))
+        })
+        .map(|c| c.text().trim().to_string())
+        .unwrap_or_default()
+}
+
 pub(crate) fn parts(root: &Element) -> Result<Vec<Part>, Error> {
     let names = root.child("part-list");
     root.all("part")

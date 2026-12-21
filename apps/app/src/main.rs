@@ -1,8 +1,11 @@
-//! MusicMate app: tuner (T1.5), metronome (T1.7) and drone (T1.8), journal (T1.10), plus the sheet-music test from T0.5.
+//! MusicMate app: tuner (T1.5), metronome (T1.7) and drone (T1.8), journal (T1.10), library (T1.11), plus the sheet-music test from T0.5.
 #![forbid(unsafe_code)]
 
 mod drone;
 mod journal;
+mod library;
+mod library_parts;
+mod library_view;
 mod metronome;
 mod metronome_parts;
 mod score;
@@ -26,6 +29,7 @@ fn App() -> Element {
         strings::TAB_METRONOME,
         strings::TAB_DRONE,
         strings::TAB_JOURNAL,
+        strings::TAB_LIBRARY,
     ];
     rsx! {
         main { style: "font-family: sans-serif; padding: 16px; max-width: 520px; margin: auto;",
@@ -35,7 +39,7 @@ fn App() -> Element {
                         aria_label: name,
                         aria_pressed: screen() == i,
                         // Both styles set the same properties: the webview keeps old ones otherwise.
-                        style: if screen() == i { "flex: 1; padding: 12px; font-size: 18px; font-weight: bold; border: 3px solid #333;" } else { "flex: 1; padding: 12px; font-size: 18px; font-weight: normal; border: 1px solid #999;" },
+                        style: if screen() == i { "flex: 1; padding: 12px 2px; font-size: 15px; font-weight: bold; border: 3px solid #333;" } else { "flex: 1; padding: 12px 2px; font-size: 15px; font-weight: normal; border: 1px solid #999;" },
                         onclick: move |_| screen.set(i),
                         {name}
                     }
@@ -46,6 +50,7 @@ fn App() -> Element {
                 1 => rsx! { metronome::MetronomeScreen {} },
                 2 => rsx! { drone::DroneScreen {} },
                 3 => rsx! { journal::JournalScreen {} },
+                4 => rsx! { library::LibraryScreen {} },
                 _ => rsx! { tuner::TunerScreen {} },
             }
             details { style: "margin-top: 24px;",
