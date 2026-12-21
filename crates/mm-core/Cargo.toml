@@ -14,6 +14,10 @@ mm-clock.workspace = true
 mm-synth.workspace = true
 serde.workspace = true
 toml.workspace = true
+jiff = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+proptest.workspace = true
 
 [lints]
 workspace = true

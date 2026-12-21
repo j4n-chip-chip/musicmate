@@ -7,6 +7,7 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 mod drone;
+pub mod journal;
 mod metronome;
 mod tuner;
 

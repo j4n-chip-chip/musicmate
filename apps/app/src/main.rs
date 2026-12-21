@@ -1,7 +1,8 @@
-//! MusicMate app: tuner (T1.5), metronome (T1.7) and drone (T1.8), plus the sheet-music test from T0.5.
+//! MusicMate app: tuner (T1.5), metronome (T1.7) and drone (T1.8), journal (T1.10), plus the sheet-music test from T0.5.
 #![forbid(unsafe_code)]
 
 mod drone;
+mod journal;
 mod metronome;
 mod metronome_parts;
 mod score;
@@ -24,6 +25,7 @@ fn App() -> Element {
         strings::TAB_TUNER,
         strings::TAB_METRONOME,
         strings::TAB_DRONE,
+        strings::TAB_JOURNAL,
     ];
     rsx! {
         main { style: "font-family: sans-serif; padding: 16px; max-width: 520px; margin: auto;",
@@ -43,6 +45,7 @@ fn App() -> Element {
             match screen() {
                 1 => rsx! { metronome::MetronomeScreen {} },
                 2 => rsx! { drone::DroneScreen {} },
+                3 => rsx! { journal::JournalScreen {} },
                 _ => rsx! { tuner::TunerScreen {} },
             }
             details { style: "margin-top: 24px;",

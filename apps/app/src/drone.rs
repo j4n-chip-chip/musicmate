@@ -54,6 +54,7 @@ pub fn DroneScreen() -> Element {
     };
 
     let s = settings.read().clone();
+    crate::journal::use_practice(mm_core::journal::Source::Drone, playing());
     let health = engine
         .read()
         .as_ref()
