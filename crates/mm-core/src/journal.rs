@@ -25,6 +25,8 @@ pub enum Source {
     Drone,
     /// Typed in by the player.
     Manual,
+    /// A score from the library was open.
+    Score,
 }
 
 /// One practice session.

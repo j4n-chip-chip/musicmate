@@ -1,6 +1,6 @@
-// Draw one MusicXML score with Verovio (a local file, no internet).
-// Gets the MusicXML from Rust, returns [milliseconds, verovio version].
-const xml = await dioxus.recv();
+// Draw one MusicXML score with Verovio (a local file, no internet), every page.
+// Gets [MusicXML, id of the box to draw in] from Rust, returns [milliseconds, verovio version].
+const [xml, boxId] = await dioxus.recv();
 while (typeof verovio === "undefined") {
   await new Promise((r) => setTimeout(r, 50)); // the 7 MB script is still loading
 }
@@ -13,7 +13,7 @@ if (!window.mmVerovio) {
   })();
 }
 const tk = await window.mmVerovio;
-const box = document.getElementById("mm-score");
+const box = document.getElementById(boxId);
 const scale = 40;
 tk.setOptions({
   scale,
@@ -23,5 +23,7 @@ tk.setOptions({
 });
 const start = performance.now();
 if (!tk.loadData(xml)) return [-1, tk.getVersion()];
-box.innerHTML = tk.renderToSVG(1);
+let svg = "";
+for (let p = 1; p <= tk.getPageCount(); p++) svg += tk.renderToSVG(p);
+box.innerHTML = svg;
 return [performance.now() - start, tk.getVersion()];

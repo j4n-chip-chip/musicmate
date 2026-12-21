@@ -34,6 +34,8 @@ pub enum Error {
 pub struct Score {
     /// Title of the work, or "".
     pub title: String,
+    /// Composer, or "".
+    pub composer: String,
     /// The parts, top to bottom.
     pub parts: Vec<Part>,
     // shortcut: writing saves this document as read, not the fields above; write from the model once editing arrives (transposition, Phase 3).
@@ -59,6 +61,7 @@ impl Score {
         }
         Ok(Score {
             title: read::title(&root),
+            composer: read::composer(&root),
             parts: read::parts(&root)?,
             doc: root,
         })

@@ -8,6 +8,7 @@ use std::time::Duration;
 
 mod drone;
 pub mod journal;
+pub mod library;
 mod metronome;
 mod tuner;
 
@@ -26,6 +27,7 @@ pub use mm_audio::{
 };
 pub use mm_clock::{Accent, GapTrainer, Level, Meter, SpeedTrainer, TEMPO_RANGE, TapTempo};
 pub use mm_dsp::{PitchError, Reading, meter_fraction};
+pub use mm_store::{Store, data_dir};
 pub use mm_synth::{Sound, Timbre};
 pub use mm_theory::{Instrument, InstrumentError, Pitch, instruments, tempo_name, tempo_names};
 
