@@ -9,7 +9,9 @@ use std::time::Duration;
 
 use musicmate_server::auth::Quotas;
 use musicmate_server::config::Config;
+use musicmate_server::recognizer::{HttpWorker, Recognizer, run_omr};
 use musicmate_server::{AppState, jobs, migrate, open_store, rate::RateLimit, routes};
+use object_store::ObjectStore;
 
 /// Longest one job may run.
 const JOB_LIMIT: Duration = Duration::from_secs(300);
@@ -51,7 +53,11 @@ async fn run() -> Result<(), String> {
             plus: config.plus_pages,
         },
     };
-    tokio::spawn(worker(db));
+    let scanner: Option<Arc<dyn Recognizer>> = match &config.recognizer_url {
+        Some(url) => Some(Arc::new(HttpWorker::new(url, JOB_LIMIT)?)),
+        None => None,
+    };
+    tokio::spawn(worker(db, state.store.clone(), scanner));
     let listener = tokio::net::TcpListener::bind(config.bind)
         .await
         .map_err(|e| format!("{}: {e}", config.bind))?;
@@ -64,11 +70,26 @@ async fn run() -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
-/// Takes jobs one at a time. No job kinds exist yet: the OMR worker comes in T2.3.
-async fn worker(db: sqlx::PgPool) {
+/// Takes jobs one at a time.
+async fn worker(
+    db: sqlx::PgPool,
+    store: Arc<dyn ObjectStore>,
+    scanner: Option<Arc<dyn Recognizer>>,
+) {
     loop {
-        let ran = jobs::run_one(&db, JOB_LIMIT, |j| async move {
-            Err(format!("no worker for job kind '{}' yet", j.kind))
+        let ran = jobs::run_one(&db, JOB_LIMIT, |j| {
+            let (store, scanner) = (store.clone(), scanner.clone());
+            async move {
+                match (j.kind.as_str(), scanner) {
+                    ("omr", Some(scanner)) => {
+                        run_omr(store.as_ref(), scanner.as_ref(), &j.input).await
+                    }
+                    ("omr", None) => {
+                        Err("no scanner is set up on this server (RECOGNIZER_URL)".to_string())
+                    }
+                    (kind, _) => Err(format!("no worker for job kind '{kind}'")),
+                }
+            }
         })
         .await;
         match ran {

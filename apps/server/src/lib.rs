@@ -6,6 +6,7 @@ pub mod auth;
 pub mod config;
 pub mod jobs;
 pub mod rate;
+pub mod recognizer;
 pub mod routes;
 
 use std::sync::Arc;

@@ -189,7 +189,8 @@ fn scanned(engine: &Path, piece: &str) -> Result<Vec<Vec<Note>>, String> {
 }
 
 /// Prints one table row per scanner and piece, then a total per scanner.
-pub fn accuracy(keys: &Path, results: &Path) -> Result<(), String> {
+/// With `min_notes` (percent), fails if any scanner's total is below it.
+pub fn accuracy(keys: &Path, results: &Path, min_notes: Option<f64>) -> Result<(), String> {
     let mut pieces: Vec<String> = fs::read_dir(keys)
         .map_err(|e| format!("{}: {e}", keys.display()))?
         .filter_map(|e| e.ok()?.path().file_stem()?.to_str().map(String::from))
@@ -249,6 +250,18 @@ pub fn accuracy(keys: &Path, results: &Path) -> Result<(), String> {
             pct(bad, nbars),
             per_page(secs, pages)
         );
+        if let Some(min) = min_notes {
+            let got = if total == 0 {
+                0.0
+            } else {
+                100.0 * ok as f64 / total as f64
+            };
+            if got < min {
+                return Err(format!(
+                    "{name}: {got:.1}% notes right, below the expected {min}%"
+                ));
+            }
+        }
     }
     Ok(())
 }
