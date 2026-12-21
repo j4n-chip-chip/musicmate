@@ -22,6 +22,7 @@ const BOX: &str = "mm-library-view";
 pub fn LibraryView(entry: Entry, onclose: EventHandler<()>) -> Element {
     crate::journal::use_practice(Source::Score, true);
     let mut info = use_signal(|| strings::PDF_LOADING.to_string());
+    let mut music = use_signal(|| None::<String>);
     let dir = mm_core::data_dir().unwrap_or_default();
     let image = (entry.kind == FileKind::Image)
         .then(|| library::read_file(&dir, &entry).ok())
@@ -35,7 +36,10 @@ pub fn LibraryView(entry: Entry, onclose: EventHandler<()>) -> Element {
             let text = match entry.kind {
                 FileKind::MusicXml | FileKind::Mxl => match library::musicxml_text(&dir, &entry) {
                     Ok(xml) => match score::draw(&xml, BOX).await {
-                        Ok((ms, _)) if ms >= 0.0 => String::new(),
+                        Ok((ms, _)) if ms >= 0.0 => {
+                            music.set(Some(xml));
+                            String::new()
+                        }
                         Ok(_) => strings::SCORE_BAD_FILE.to_string(),
                         Err(e) => format!("{}: {e}", strings::ERROR),
                     },
@@ -62,6 +66,9 @@ pub fn LibraryView(entry: Entry, onclose: EventHandler<()>) -> Element {
         h2 { "{entry.title}" }
         if !entry.composer.is_empty() {
             p { "{entry.composer}" }
+        }
+        if let Some(xml) = music() {
+            crate::score_play::PlayControls { xml }
         }
         if !info().is_empty() && entry.kind != FileKind::Image {
             p { role: "status", "{info}" }

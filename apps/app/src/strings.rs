@@ -291,3 +291,16 @@ pub const SCAN_BUTTON: &str = "Scan";
 pub const SCAN_NOT_YET: &str =
     "Scanning needs the MusicMate server, which is not online yet. Nothing has been sent.";
 pub const SCAN_FIX_FIRST: &str = "Retake the pages marked above first.";
+
+// Score playback (T2.5)
+pub const PLAY_SPEED: &str = "Speed";
+pub const PLAY_FROM: &str = "Start at bar";
+pub const PLAY_LOOP: &str = "Loop bars";
+pub const PLAY_LOOP_TO: &str = "to bar";
+pub const PLAY_COUNT_IN: &str = "Count in 4 beats";
+pub const PLAY_MUTE: &str = "Mute";
+pub const PLAY_SOLO: &str = "Solo";
+pub const PLAY_SOLO_LABEL: &str = "Play only";
+pub const PLAY_BAR: &str = "Bar";
+pub const PLAY_COUNTING: &str = "Counting in...";
+pub const PLAY_SOUND_NOTE: &str = "Playback uses a simple built-in sound.";

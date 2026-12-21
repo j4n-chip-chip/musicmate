@@ -8,5 +8,8 @@ publish.workspace = true
 [dependencies]
 serde.workspace = true
 
+[dev-dependencies]
+mm-dsp.workspace = true
+
 [lints]
 workspace = true

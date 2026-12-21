@@ -147,6 +147,25 @@ pub enum Item {
         /// Ending (number, type).
         ending: Option<(String, String)>,
     },
+    /// A road sign for playback: segno, coda, D.C., D.S., To Coda, Fine.
+    Jump(Jump),
+}
+
+/// Playback road signs, from MusicXML `<sound>` attributes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Jump {
+    /// A segno sign is here (with its name).
+    Segno(String),
+    /// A coda sign is here (with its name).
+    Coda(String),
+    /// Da capo: go back to the start.
+    DaCapo,
+    /// Dal segno: go back to the named segno.
+    DalSegno(String),
+    /// To coda: after a jump back, go to the named coda.
+    ToCoda(String),
+    /// Fine: after a jump back, stop at the end of this bar.
+    Fine,
 }
 
 /// One measure of one part.

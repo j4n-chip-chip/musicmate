@@ -12,6 +12,7 @@ pub mod journal;
 pub mod library;
 mod metronome;
 pub mod photo;
+pub mod playback;
 pub mod quest;
 mod tuner;
 
@@ -26,7 +27,7 @@ pub use tuner::{
 };
 
 pub use mm_audio::{
-    AudioEngine, AudioError, Command, Health, Hit, MicPermission, MicSamples,
+    AudioEngine, AudioError, Command, Event, Health, Hit, MicPermission, MicSamples, Player,
     request_mic_permission, vibrate,
 };
 pub use mm_clock::{Accent, GapTrainer, Level, Meter, Setup, SpeedTrainer, TEMPO_RANGE, TapTempo};
