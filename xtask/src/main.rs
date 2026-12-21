@@ -3,12 +3,14 @@
 //! - `cargo xtask ci`: runs CI steps 1-8 (build plan Part D3) on your computer.
 //! - `cargo xtask check-deps`: pure crates may not depend on I/O crates.
 //! - `cargo xtask accuracy omr <answer-keys> <results>`: score sheet-music scanners (T0.6).
+//! - `cargo xtask accuracy transcription <answer-keys> <audio>`: score audio-to-notes (T0.7).
 #![forbid(unsafe_code)]
 
 use std::collections::{HashMap, HashSet};
 use std::process::{Command, ExitCode};
 
 mod omr;
+mod transcription;
 
 /// Brain crates that must stay free of screens, sound cards and network.
 const PURE: &[&str] = &[
@@ -37,8 +39,11 @@ fn main() -> ExitCode {
         ["ci"] => ci(),
         ["check-deps"] => check_deps(),
         ["accuracy", "omr", keys, results] => omr::accuracy(keys.as_ref(), results.as_ref()),
+        ["accuracy", "transcription", keys, audio] => {
+            transcription::accuracy(keys.as_ref(), audio.as_ref())
+        }
         _ => Err(
-            "usage: cargo xtask <ci|check-deps|accuracy omr <answer-keys> <results>>".to_string(),
+            "usage: cargo xtask <ci|check-deps|accuracy omr <answer-keys> <results>|accuracy transcription <answer-keys> <audio>>".to_string(),
         ),
     };
     match result {

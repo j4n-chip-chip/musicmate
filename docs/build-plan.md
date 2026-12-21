@@ -54,13 +54,13 @@ If a task puts logic in the shell, it is wrong. Move the logic into a brain crat
 | Score drawing | **Verovio** JavaScript/WASM toolkit inside the web view | LGPL-3.0 (unchanged, separate file, visible credit) | Best free engraving; Rust bindings (`verovio` crate) are too new to trust |
 | PDF viewing | pdf.js inside the web view | Apache-2.0 | Android web view cannot show PDFs alone |
 | PDF export | Verovio SVG → `svg2pdf` / `usvg` | 0.13.0 / 0.51.0, MIT/Apache | Pure Rust |
-| Machine learning on device | `ort` (ONNX Runtime) | 2.0.0-rc.15, MIT/Apache (still "rc": pin exact) | Runs Basic Pitch model; fallback `tract-onnx` 0.23.11 (pure Rust) |
+| Machine learning on device | `tract-onnx` (pure Rust) | 0.23.12, MIT/Apache | Runs Basic Pitch model (chosen in T0.7; `ort` dropped) |
 | Local database | `rusqlite` (bundled SQLite) + `refinery` migrations | 0.44.0 / 0.10.0, MIT | Offline, one file |
 | Spaced repetition (theory game) | `fsrs` | 7.0.0, BSD-3 | Modern review scheduling |
 | Server | `axum` + `tokio` + `sqlx` (PostgreSQL) | 0.8.9 / 1.54.2 / 0.9.1, MIT | Standard Rust web stack |
 | HTTP client | `reqwest` | 0.13.5, MIT/Apache | App → server |
 | OMR (photo → notes) | Audiveris (Java, **AGPL**) and oemer (Python, MIT) as **separate worker programs** on the server, behind one Rust "Recognizer" trait | | No Rust OMR exists. Run them unchanged in their own containers. Legal check before launch (Idea 5.4) |
-| Audio → notes (many notes) | Spotify Basic Pitch ONNX model (Apache-2.0) via `ort` | | Small and fast; can run on the phone |
+| Audio → notes (many notes) | Spotify Basic Pitch ONNX model (Apache-2.0) via `tract-onnx` | | Small and fast; can run on the phone |
 | Errors / logs | `thiserror` 2, `anyhow` 1 (apps only), `tracing` 0.1 | MIT/Apache | Standard |
 | Data / IDs / time | `serde` 1, `serde_json` 1, `uuid` 1, `jiff` 1 | MIT/Apache | Standard |
 | Tests | `cargo-nextest`, `proptest` 1.12, `insta` 1.49, `approx` 0.7, `criterion` 0.8, `cargo-fuzz`, `cargo-mutants` 27, `cargo-llvm-cov` | MIT/Apache | See Part D |
@@ -246,6 +246,11 @@ Goal: prove the risky parts work **before** building the app. No public release.
 
 **Phase 0 exit gate (owner decides):** UI choice confirmed, OMR choice made, transcription numbers known. Update this plan with the results before Phase 1.
 
+**Phase 0 results (owner closed Phase 0 on 2026-12-21):**
+- UI: Dioxus kept. Works on the owner's Android phone (sound + mic, scores offline). iPhone not tested yet (needs a Mac); ADR-001 rows for latency, screen lock, calls and headphones still open.
+- OMR: owner picked **Audiveris** (83% correct notes, 9 s a page; oemer 31%, 4.5 min a page). No paid partner for now. See ADR-003.
+- Transcription: Basic Pitch runs through **`tract-onnx`** (pure Rust), not `ort` (its download host is blocked in our build setup, and pure Rust is simpler on phones). 51–77% notes on MuseScore recordings; owner's violin scale 8/8 slow, 7/8 fast. Phone vs. server decided when T3.5 measures speed on the phone. See ADR-004.
+
 ---
 
 ### Phase 1. Daily tools, fully offline (≈ 2–3 months)
@@ -395,7 +400,7 @@ Ships: photo → score → playback, review mode, Transpose, exports, private sh
 - **Done when:** golden tests: owner's slow C major scales on 5 instruments give the right 8 notes and rhythm; synthetic melodies with known notes ≥ 95% right.
 
 **T3.5 Listen & Write, level B (many notes: piano, guitar)**
-- Basic Pitch ONNX via `ort` (on device if fast enough, else on the server, decided by T0.7 numbers) → note events → quantize → split piano hands (around middle C + rules) → score marked "draft".
+- Basic Pitch ONNX via `tract-onnx` (on device if fast enough, else on the server, decided by T0.7 numbers) → note events → quantize → split piano hands (around middle C + rules) → score marked "draft".
 - **Done when:** simple piano fixtures ≥ 80% notes right before fixes (Idea 5.6 target); every output marked as draft with yellow unsure notes.
 
 **T3.6 Chord names (level C)**
