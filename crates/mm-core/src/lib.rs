@@ -10,6 +10,7 @@ mod drone;
 pub mod journal;
 pub mod library;
 mod metronome;
+pub mod quest;
 mod tuner;
 
 pub use drone::{DRONE_RANGE, DroneAction, DroneSettings};
@@ -25,11 +26,13 @@ pub use mm_audio::{
     AudioEngine, AudioError, Command, Health, Hit, MicPermission, MicSamples,
     request_mic_permission, vibrate,
 };
-pub use mm_clock::{Accent, GapTrainer, Level, Meter, SpeedTrainer, TEMPO_RANGE, TapTempo};
+pub use mm_clock::{Accent, GapTrainer, Level, Meter, Setup, SpeedTrainer, TEMPO_RANGE, TapTempo};
 pub use mm_dsp::{PitchError, Reading, meter_fraction};
 pub use mm_store::{Store, data_dir};
 pub use mm_synth::{Sound, Timbre};
-pub use mm_theory::{Instrument, InstrumentError, Pitch, instruments, tempo_name, tempo_names};
+pub use mm_theory::{
+    Clef, Instrument, InstrumentError, Pitch, instruments, tempo_name, tempo_names,
+};
 
 const SETTINGS_FILE: &str = "tuner.toml";
 const METRONOME_FILE: &str = "metronome.toml";
