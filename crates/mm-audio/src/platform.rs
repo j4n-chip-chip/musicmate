@@ -56,6 +56,50 @@ pub fn request_mic_permission() -> Result<MicPermission, AudioError> {
     .map_err(|e| AudioError::Platform(e.to_string()))
 }
 
+/// Buzz the phone for `ms` milliseconds (metronome vibration). Does
+/// nothing on computers and iPhone.
+// shortcut: iPhone vibration needs Core Haptics; add it when the owner has an iPhone to test.
+#[cfg(not(target_os = "android"))]
+pub fn vibrate(ms: i64) -> Result<(), AudioError> {
+    let _ = ms;
+    Ok(())
+}
+
+/// Buzz the phone for `ms` milliseconds (needs the VIBRATE permission).
+#[cfg(target_os = "android")]
+pub fn vibrate(ms: i64) -> Result<(), AudioError> {
+    use jni::objects::JObject;
+    use jni::{Env, JValue, JavaVM, jni_sig, jni_str};
+
+    let ctx = ndk_context::android_context();
+    // SAFETY: see request_mic_permission: the runtime's JavaVM, valid for the app's lifetime.
+    let vm = unsafe { JavaVM::from_raw(ctx.vm().cast()) };
+    vm.attach_current_thread(|env: &mut Env<'_>| -> jni::errors::Result<()> {
+        // SAFETY: see request_mic_permission: the app's Activity, valid for its lifetime.
+        let activity = unsafe { JObject::from_raw(env, ctx.context() as jni::sys::jobject) };
+        let name = env.new_string("vibrator")?;
+        let vibrator = env
+            .call_method(
+                &activity,
+                jni_str!("getSystemService"),
+                jni_sig!("(Ljava/lang/String;)Ljava/lang/Object;"),
+                &[JValue::from(&name)],
+            )?
+            .l()?;
+        if vibrator.is_null() {
+            return Ok(()); // no vibration motor
+        }
+        env.call_method(
+            &vibrator,
+            jni_str!("vibrate"),
+            jni_sig!("(J)V"),
+            &[JValue::Long(ms)],
+        )?;
+        Ok(())
+    })
+    .map_err(|e| AudioError::Platform(e.to_string()))
+}
+
 /// iOS: play and record at once, sound from the loudspeaker (not the earpiece).
 #[cfg(target_os = "ios")]
 pub(crate) fn prepare_session() -> Result<(), AudioError> {

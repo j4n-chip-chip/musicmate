@@ -4,12 +4,14 @@
 mod instrument;
 mod key;
 mod pitch;
+mod tempo;
 
 pub use instrument::{
     Drum, Instrument, InstrumentError, Transposition, instruments, parse_instruments,
 };
 pub use key::{ChordQuality, Clef, Key, Mode, Scale, ScaleKind};
 pub use pitch::{BadNoteName, Interval, Pitch, Quality, Step, hz_to_midi, midi_to_hz_with};
+pub use tempo::{tempo_name, tempo_names};
 
 /// MIDI note number for a scientific pitch name like `"A4"`, `"Bb0"` or `"F#3"`.
 /// Middle C (`"C4"`) is 60. Returns `None` for anything else.

@@ -3024,6 +3024,7 @@ version = "0.1.0"
 dependencies = [
  "cpal",
  "jni 0.22.5",
+ "mm-clock",
  "mm-synth",
  "ndk-context",
  "objc2-avf-audio",
@@ -3036,6 +3037,7 @@ name = "mm-clock"
 version = "0.1.0"
 dependencies = [
  "proptest",
+ "serde",
 ]
 
 [[package]]
@@ -3043,8 +3045,10 @@ name = "mm-core"
 version = "0.1.0"
 dependencies = [
  "mm-audio",
+ "mm-clock",
  "mm-dsp",
  "mm-store",
+ "mm-synth",
  "mm-theory",
  "serde",
  "toml 1.2.3+spec-1.1.0",
@@ -3080,6 +3084,9 @@ version = "0.1.0"
 [[package]]
 name = "mm-synth"
 version = "0.1.0"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "mm-test-support"

@@ -7,6 +7,8 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 
 use mm_audio::{Command, MicSamples, Mixer, capture_input, render_output};
+use mm_clock::{Meter, Setup, Subdivision};
+use mm_synth::Sound;
 
 struct Counting;
 
@@ -46,6 +48,7 @@ fn callbacks_do_not_allocate() {
     // Everything the callbacks use is made before they start, as in the engine.
     let mut mixer = Mixer::new(48_000);
     let (mut commands, mut receiver) = rtrb::RingBuffer::new(64);
+    let (mut hit_sender, mut hits) = rtrb::RingBuffer::new(256);
     let (mut producer, mut mic) = MicSamples::queue(48_000, 48_000);
     let mut out_f32 = vec![0.0_f32; 512];
     let mut out_i16 = vec![0_i16; 512];
@@ -66,9 +69,16 @@ fn callbacks_do_not_allocate() {
             commands
                 .push(Command::Drone((i % 200 == 0).then_some(220.0)))
                 .unwrap();
+            // A fast metronome with subdivisions, changed while it plays.
+            let mut setup = Setup::new(300.0 + f64::from(i % 7), Meter::grouped(&[3, 2]).unwrap());
+            setup.sub = Subdivision::even(4);
+            commands
+                .push(Command::Metronome(Some((setup, Sound::Cowbell))))
+                .unwrap();
         }
-        render_output(&mut mixer, &mut receiver, &mut out_f32, 2);
-        render_output(&mut mixer, &mut receiver, &mut out_i16, 1);
+        render_output(&mut mixer, &mut receiver, &mut hit_sender, &mut out_f32, 2);
+        render_output(&mut mixer, &mut receiver, &mut hit_sender, &mut out_i16, 1);
+        while hits.pop().is_ok() {}
         capture_input(&in_f32, 2, &mut producer);
         capture_input(&in_i16, 1, &mut producer);
         // The analysis thread empties the queue into its own buffer.

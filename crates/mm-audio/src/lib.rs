@@ -17,12 +17,15 @@ use cpal::{ErrorKind, FromSample, Sample, SampleFormat, SizedSample};
 use rtrb::{Consumer, Producer, RingBuffer};
 
 pub use mixer::{Command, Mixer};
-pub use platform::{MicPermission, request_mic_permission};
+pub use mm_clock::Hit;
+pub use platform::{MicPermission, request_mic_permission, vibrate};
 
 /// Room for this many commands between two audio callbacks.
 const COMMAND_SLOTS: usize = 64;
 /// Mic samples kept waiting for the analysis thread, in seconds.
 const MIC_BUFFER_SECONDS: u32 = 1;
+/// Metronome hits waiting for the screen (a few seconds' worth).
+const HIT_SLOTS: usize = 256;
 
 /// Something went wrong opening audio.
 #[derive(Debug, thiserror::Error)]
@@ -112,6 +115,10 @@ struct Shared {
     output_buffer_us: AtomicU64,
     level_bits: AtomicU32,
     health: AtomicU8,
+    /// Mixer position at the start of the latest output buffer.
+    callback_position: AtomicU64,
+    /// When that buffer was asked for, µs after start (0 = not yet).
+    callback_us: AtomicU64,
 }
 
 impl Shared {
@@ -124,9 +131,12 @@ impl Shared {
 
 /// Fill one output buffer: apply waiting commands, then mix. This is the
 /// whole output callback; it never allocates.
+/// Metronome hits go to `hits` so the screen can flash in time (dropped if
+/// the screen is behind).
 pub fn render_output<T: Sample + FromSample<f32>>(
     mixer: &mut Mixer,
     commands: &mut Consumer<Command>,
+    hits: &mut Producer<Hit>,
     data: &mut [T],
     channels: usize,
 ) {
@@ -135,6 +145,9 @@ pub fn render_output<T: Sample + FromSample<f32>>(
     }
     for frame in data.chunks_mut(channels.max(1)) {
         frame.fill(T::from_sample(mixer.next_sample()));
+        if let Some(hit) = mixer.take_hit() {
+            let _ = hits.push(hit);
+        }
     }
 }
 
@@ -193,7 +206,10 @@ pub struct AudioEngine {
     _output: cpal::Stream,
     input: Option<cpal::Stream>,
     commands: Producer<Command>,
+    hits: Consumer<Hit>,
     shared: Arc<Shared>,
+    rate: u32,
+    started: Instant,
 }
 
 impl AudioEngine {
@@ -207,12 +223,15 @@ impl AudioEngine {
         let config = device.default_output_config()?;
         let shared = Arc::new(Shared::default());
         let (commands, receiver) = RingBuffer::new(COMMAND_SLOTS);
+        let (hit_sender, hits) = RingBuffer::new(HIT_SLOTS);
+        let rate = config.sample_rate();
+        let queues = (receiver, hit_sender);
         let stream = match config.sample_format() {
             SampleFormat::F32 => {
-                output_stream::<f32>(&device, config.into(), receiver, &shared, started)?
+                output_stream::<f32>(&device, config.into(), queues, &shared, started)?
             }
             SampleFormat::I16 => {
-                output_stream::<i16>(&device, config.into(), receiver, &shared, started)?
+                output_stream::<i16>(&device, config.into(), queues, &shared, started)?
             }
             other => return Err(AudioError::UnsupportedFormat(other)),
         };
@@ -221,7 +240,10 @@ impl AudioEngine {
             _output: stream,
             input: None,
             commands,
+            hits,
             shared,
+            rate,
+            started,
         })
     }
 
@@ -283,12 +305,49 @@ impl AudioEngine {
     pub fn output_buffer_ms(&self) -> Option<f64> {
         micros_to_ms(self.shared.output_buffer_us.load(Ordering::Relaxed))
     }
+
+    /// Output samples per second.
+    pub fn rate(&self) -> u32 {
+        self.rate
+    }
+
+    /// Move the metronome hits played since the last call into `out`.
+    pub fn take_hits(&mut self, out: &mut Vec<Hit>) {
+        while let Ok(hit) = self.hits.pop() {
+            out.push(hit);
+        }
+    }
+
+    /// The mixer sample coming out of the speaker right now: the latest
+    /// buffer's start, plus the time since, minus the output latency.
+    /// `None` before the first buffer.
+    pub fn audible_sample(&self) -> Option<u64> {
+        let at_us = self.shared.callback_us.load(Ordering::Relaxed);
+        if at_us == 0 {
+            return None;
+        }
+        let now_us = u64::try_from(self.started.elapsed().as_micros()).unwrap_or(u64::MAX);
+        let ahead_us = self.shared.output_buffer_us.load(Ordering::Relaxed);
+        let position = self.shared.callback_position.load(Ordering::Relaxed);
+        Some(audible(
+            position,
+            now_us.saturating_sub(at_us),
+            ahead_us,
+            self.rate,
+        ))
+    }
+}
+
+/// Sample at the speaker: `position` plus `since_us`, minus `ahead_us`.
+fn audible(position: u64, since_us: u64, ahead_us: u64, rate: u32) -> u64 {
+    let samples = |us: u64| us * u64::from(rate) / 1_000_000;
+    (position + samples(since_us)).saturating_sub(samples(ahead_us))
 }
 
 fn output_stream<T: SizedSample + FromSample<f32>>(
     device: &cpal::Device,
     config: cpal::StreamConfig,
-    mut commands: Consumer<Command>,
+    (mut commands, mut hits): (Consumer<Command>, Producer<Hit>),
     shared: &Arc<Shared>,
     started: Instant,
 ) -> Result<cpal::Stream, AudioError> {
@@ -299,19 +358,21 @@ fn output_stream<T: SizedSample + FromSample<f32>>(
     let stream = device.build_output_stream(
         config,
         move |data: &mut [T], info: &cpal::OutputCallbackInfo| {
+            // Reading the clock is a system call, not an allocation or a lock.
+            let us = u64::try_from(started.elapsed().as_micros().max(1)).unwrap_or(u64::MAX);
             if data_shared.first_callback_us.load(Ordering::Relaxed) == 0 {
-                // Measured once only (T0.2 latency number); later callbacks skip the clock.
-                let us = started.elapsed().as_micros().max(1);
-                data_shared
-                    .first_callback_us
-                    .store(u64::try_from(us).unwrap_or(u64::MAX), Ordering::Relaxed);
+                data_shared.first_callback_us.store(us, Ordering::Relaxed);
             }
+            data_shared.callback_us.store(us, Ordering::Relaxed);
+            data_shared
+                .callback_position
+                .store(mixer.position(), Ordering::Relaxed);
             let ts = info.timestamp();
             let ahead = ts.playback.duration_since(ts.callback).as_micros();
             data_shared
                 .output_buffer_us
                 .store(u64::try_from(ahead).unwrap_or(u64::MAX), Ordering::Relaxed);
-            render_output(&mut mixer, &mut commands, data, channels);
+            render_output(&mut mixer, &mut commands, &mut hits, data, channels);
         },
         move |e| error_shared.report(&e),
         None,
@@ -435,12 +496,25 @@ mod tests {
     fn render_applies_commands_then_fills_every_channel() {
         let mut mixer = Mixer::new(48_000);
         let (mut send, mut receive) = RingBuffer::new(4);
+        let (mut hit_sender, mut hits) = RingBuffer::new(4);
         let mut out = [1.0_f32; 8];
-        render_output(&mut mixer, &mut receive, &mut out, 2);
+        render_output(&mut mixer, &mut receive, &mut hit_sender, &mut out, 2);
         assert_eq!(out, [0.0; 8]);
         send.push(Command::Tone(Some(1_000.0))).unwrap();
-        render_output(&mut mixer, &mut receive, &mut out, 2);
+        send.push(Command::Metronome(Some(Default::default())))
+            .unwrap();
+        render_output(&mut mixer, &mut receive, &mut hit_sender, &mut out, 2);
         assert!(out.chunks(2).all(|f| f[0] == f[1]));
         assert!(out.iter().any(|s| *s != 0.0));
+        // The metronome's first hit (at mixer sample 4) is passed on.
+        assert_eq!(hits.pop().unwrap().sample, 4);
+        assert!(hits.pop().is_err());
+    }
+
+    #[test]
+    fn audible_sample_subtracts_the_output_latency() {
+        // Buffer started at 48 000; 10 ms later; speaker 20 ms behind.
+        assert_eq!(audible(48_000, 10_000, 20_000, 48_000), 47_520);
+        assert_eq!(audible(100, 0, 20_000, 48_000), 0);
     }
 }

@@ -59,7 +59,7 @@ pub fn SettingsPanel(s: TunerSettings, act: Callback<TunerAction>) -> Element {
             button {
                 aria_label: "{strings::A4} {hz:.0} Hz",
                 aria_pressed: s.a4_hz == hz,
-                style: if s.a4_hz == hz { "font-weight: bold;" } else { "" },
+                style: if s.a4_hz == hz { "font-weight: bold;" } else { "font-weight: normal;" },
                 onclick: move |_| act(TunerAction::A4(hz)),
                 "{hz:.0}"
             }
@@ -88,7 +88,7 @@ pub fn SettingsPanel(s: TunerSettings, act: Callback<TunerAction>) -> Element {
         p { {strings::CLASS_HELP} }
         for (i, name) in s.class_list.iter().enumerate() {
             div { style: "display: flex; justify-content: space-between; align-items: center;",
-                span { style: if *name == s.instrument { "font-weight: bold;" } else { "" }, "{name}" }
+                span { style: if *name == s.instrument { "font-weight: bold;" } else { "font-weight: normal;" }, "{name}" }
                 button {
                     aria_label: "{strings::CLASS_REMOVE} {name}",
                     onclick: move |_| act(TunerAction::ClassRemove(i)),
@@ -125,7 +125,7 @@ pub fn SettingsPanel(s: TunerSettings, act: Callback<TunerAction>) -> Element {
 
 /// Pick one of several options (a row of buttons that act like radio buttons).
 #[component]
-fn Choice(
+pub(crate) fn Choice(
     label: &'static str,
     options: Vec<(&'static str, bool)>,
     onpick: EventHandler<usize>,
@@ -138,7 +138,8 @@ fn Choice(
                     button {
                         role: "radio",
                         aria_checked: on,
-                        style: if on { "flex: 1; padding: 10px; font-weight: bold; border: 3px solid #333;" } else { "flex: 1; padding: 10px;" },
+                        // Both styles set the same properties: the webview keeps old ones otherwise.
+                        style: if on { "flex: 1; padding: 10px; font-weight: bold; border: 3px solid #333;" } else { "flex: 1; padding: 10px; font-weight: normal; border: 1px solid #999;" },
                         onclick: move |_| onpick.call(i),
                         {text}
                     }
@@ -150,7 +151,7 @@ fn Choice(
 
 /// An on/off switch.
 #[component]
-fn Toggle(label: &'static str, on: bool, onflip: EventHandler<bool>) -> Element {
+pub(crate) fn Toggle(label: &'static str, on: bool, onflip: EventHandler<bool>) -> Element {
     rsx! {
         label { style: "display: flex; gap: 8px; align-items: center; margin: 10px 0; font-size: 18px;",
             input {

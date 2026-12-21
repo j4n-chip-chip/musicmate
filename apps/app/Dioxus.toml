@@ -12,3 +12,7 @@ microphone = { description = "MusicMate listens to your instrument to tune it." 
 # iOS: keep sound playing when the screen locks (T0.2 test).
 [background]
 audio = true
+
+# Android: let the metronome buzz the phone on each beat (T1.7).
+[android.raw]
+manifest = '<uses-permission android:name="android.permission.VIBRATE" />'

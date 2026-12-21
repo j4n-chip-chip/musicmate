@@ -1,5 +1,10 @@
-//! `mm-synth`: turns notes into samples. T0.2 adds a plain sine tone.
+//! `mm-synth`: turns notes into samples. T0.2 adds a plain sine tone,
+//! T1.7 the metronome sounds.
 #![forbid(unsafe_code)]
+
+mod percussion;
+
+pub use percussion::{Percussion, Sound};
 
 /// A sine wave oscillator. Allocation-free, so it is safe on the audio thread.
 ///
