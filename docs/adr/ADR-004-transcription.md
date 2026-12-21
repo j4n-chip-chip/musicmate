@@ -54,6 +54,8 @@ What this shows:
 1. **Owner's real phone recordings:** a slow C major scale on up to 5 instruments, 3 sung
    melodies, 3 simple piano pieces. First one in (2026-12-21): the owner's violin C major
    scale (C4 to C5, phone recorder, 8.5 s) came out as **8 of 8 right notes, no extras**.
-   Still to do: more instruments, singing, piano.
+   The same scale played fast (3.7 s, about 0.2 s a note) found 7 of 8: G was missed (likely
+   shorter than the 11-frame / 0.13 s minimum note), plus 2 extras (an A5 overtone and a low
+   noise note at the end). Still to do: more instruments, singing, piano.
 2. **Speed on the phone** (Honor X9d), to decide whether this runs on the phone or on the server.
 3. Our note-making port hasn't been checked note-for-note against the Python basic-pitch output.
