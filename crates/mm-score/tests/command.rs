@@ -93,6 +93,51 @@ fn title_and_composer() {
 }
 
 #[test]
+fn a_dragged_note_follows_the_key() {
+    let d = run(
+        &plain(1),
+        Command::Key {
+            measure: 0,
+            fifths: 2,
+        },
+    );
+    let s = run(&d, Command::Move(at(0, 0), 3)); // C#5 to F#5
+    assert_eq!(mm_score::sounding_key(&s, at(0, 0)), Some(78));
+    assert_eq!(
+        run(&s, Command::Move(at(0, 0), -3)),
+        run(&d, Command::Move(at(0, 0), 0))
+    );
+    assert!(s.apply(&Command::Move(at(0, 0), 60)).is_err());
+}
+
+#[test]
+fn the_sounding_key_matches_playback() {
+    for s in fixtures() {
+        let heard = playback(&s, 1.0);
+        for (part, p) in s.parts.iter().enumerate() {
+            for (measure, m) in p.measures.iter().enumerate() {
+                let notes = m.items.iter().filter_map(|i| match i {
+                    Item::Note(n) => Some(n),
+                    _ => None,
+                });
+                for (note, n) in notes.enumerate() {
+                    let at = NoteRef {
+                        part,
+                        measure,
+                        note,
+                    };
+                    let Some(key) = mm_score::sounding_key(&s, at) else {
+                        continue;
+                    };
+                    let played = heard.notes.iter().any(|h| h.part == part && h.key == key);
+                    assert!(n.grace || played, "{at}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn a_rest_and_a_note_swap() {
     let s = run(&plain(1), Command::ToRest(at(0, 1)));
     assert!(notes(&s, 0)[1].pitch.is_none());
@@ -294,6 +339,7 @@ fn command() -> impl Strategy<Value = Command> {
     let text = "[a-zA-Z <&\"]{0,6}";
     prop_oneof![
         (note(), edit).prop_map(|(n, e)| Command::Note(n, e)),
+        (note(), -9..=9i8).prop_map(|(n, s)| Command::Move(n, s)),
         note().prop_map(Command::ToRest),
         note().prop_map(Command::ToNote),
         note().prop_map(Command::Tie),

@@ -14,7 +14,7 @@ const SELECT: &str = "padding: 8px; font-size: 16px; max-width: 100%;";
 
 /// A labelled menu; gives the place of the chosen name.
 #[component]
-fn Menu(
+pub(crate) fn Menu(
     label: &'static str,
     names: Vec<String>,
     value: usize,
@@ -38,7 +38,7 @@ fn Menu(
     }
 }
 
-fn owned(names: &[&str]) -> Vec<String> {
+pub(crate) fn owned(names: &[&str]) -> Vec<String> {
     names.iter().map(ToString::to_string).collect()
 }
 

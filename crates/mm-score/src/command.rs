@@ -17,6 +17,9 @@ const UNDO_LIMIT: usize = 200;
 pub enum Command {
     /// Pitch, length, dot, repeat or delete one note.
     Note(NoteRef, Edit),
+    /// Move a note this many lines and spaces up (+) or down (-),
+    /// following the key signature.
+    Move(NoteRef, i8),
     /// Turn a note (and its chord) into a rest of the same length.
     ToRest(NoteRef),
     /// Turn a rest into a note: the last pitch before it, or the middle B.
@@ -80,6 +83,9 @@ impl Score {
         let mut doc = self.doc.clone();
         match command {
             Command::Note(..) => {}
+            Command::Move(at, steps) => {
+                crate::edit::step(part(&mut doc, at.part)?, *at, i64::from(*steps))?;
+            }
             Command::ToRest(at) => to_rest(part(&mut doc, at.part)?, *at)?,
             Command::ToNote(at) => to_note(part(&mut doc, at.part)?, *at)?,
             Command::Tie(at) => marks::tie(part(&mut doc, at.part)?, *at)?,
@@ -151,6 +157,16 @@ impl History {
         self.undo.push(std::mem::replace(&mut self.now, new));
         self.redo.clear();
         Ok(())
+    }
+
+    /// Is there a change to take back?
+    pub fn can_undo(&self) -> bool {
+        !self.undo.is_empty()
+    }
+
+    /// Is there an undone change to make again?
+    pub fn can_redo(&self) -> bool {
+        !self.redo.is_empty()
     }
 
     /// Take back the last change; false if there is none.
