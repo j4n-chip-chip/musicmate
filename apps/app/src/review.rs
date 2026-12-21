@@ -5,6 +5,7 @@ use dioxus::prelude::*;
 use mm_core::journal::open_store;
 use mm_core::library::{self, Entry};
 use mm_core::review::{Edit, Spot, fix, spots, to_draw};
+use mm_core::transpose::unplayable;
 
 use crate::library_view::{base64, mime};
 use crate::{score, strings};
@@ -59,11 +60,14 @@ pub fn ReviewView(
         spots(&xml, &entry.read().kept).unwrap_or_default()
     });
 
+    let red = use_memo(move || unplayable(&music().unwrap_or_default()));
+
     // Draw when the notes changed, then colour.
     use_effect(move || {
         let xml = music().unwrap_or_default();
         let mark = selected().unwrap_or_default();
         let bars: Vec<String> = to_check.read().iter().map(bar_prefix).collect();
+        let red: Vec<String> = red.read().iter().flat_map(|u| u.notes.clone()).collect();
         let scroll = current.read().as_ref().map(bar_prefix);
         spawn(async move {
             if *drawn.peek() != xml {
@@ -79,7 +83,7 @@ pub fn ReviewView(
             }
             let eval = document::eval(include_str!("review_mark.js"));
             // Losing the colours is not worth an error message.
-            let _ = eval.send((BOX, mark, bars, scroll));
+            let _ = eval.send((BOX, mark, bars, red, scroll));
         });
     });
     use_future(move || async move {
@@ -147,9 +151,14 @@ pub fn ReviewView(
         }
     };
     let left = to_check.read().len();
+    let xml = music().unwrap_or(first);
 
     rsx! {
-        crate::score_play::PlayControls { xml: music().unwrap_or(first) }
+        crate::score_play::PlayControls { xml: xml.clone() }
+        crate::transpose::TransposePanel { entry: entry(), xml }
+        for u in red.read().iter() {
+            p { "{strings::UNPLAYABLE} {u.instrument}: {u.notes.len()}" }
+        }
         if !photos.is_empty() {
             label { style: "display: block; margin: 8px 0;",
                 "{strings::REVIEW_PHOTO} "

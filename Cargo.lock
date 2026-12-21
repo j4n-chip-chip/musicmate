@@ -3646,6 +3646,7 @@ dependencies = [
  "mm-store",
  "mm-synth",
  "mm-theory",
+ "mm-transpose",
  "proptest",
  "serde",
  "thiserror 2.0.21",
@@ -3736,6 +3737,11 @@ dependencies = [
 [[package]]
 name = "mm-transpose"
 version = "0.1.0"
+dependencies = [
+ "mm-score",
+ "mm-theory",
+ "proptest",
+]
 
 [[package]]
 name = "moxcms"

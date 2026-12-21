@@ -12,7 +12,7 @@ const TYPES: [&str; 10] = [
     "breve", "whole", "half", "quarter", "eighth", "16th", "32nd", "64th", "128th", "256th",
 ];
 /// Letters by their place in the octave.
-const STEPS: [&str; 7] = ["C", "D", "E", "F", "G", "A", "B"];
+pub(crate) const STEPS: [&str; 7] = ["C", "D", "E", "F", "G", "A", "B"];
 /// Letters in the order key signatures add sharps (flats go backwards).
 const SHARPS: [&str; 7] = ["F", "C", "G", "D", "A", "E", "B"];
 
@@ -149,7 +149,7 @@ fn missing(at: NoteRef) -> Error {
     Error::Bad(format!("no note {at}"))
 }
 
-fn measures(part: &mut Element) -> impl Iterator<Item = &mut Element> {
+pub(crate) fn measures(part: &mut Element) -> impl Iterator<Item = &mut Element> {
     part.elements_mut().filter(|e| e.name == "measure")
 }
 
@@ -165,14 +165,14 @@ fn note(part: &mut Element, at: NoteRef) -> Result<&mut Element, Error> {
         .ok_or_else(|| missing(at))
 }
 
-fn int(e: &Element, child: &str) -> i64 {
+pub(crate) fn int(e: &Element, child: &str) -> i64 {
     e.child_text(child)
         .and_then(|t| t.parse::<f64>().ok())
         .map_or(0, |v| v.round() as i64)
 }
 
 /// Put `new` after the last child whose name is in `before` (MusicXML fixes the order).
-fn insert_after(e: &mut Element, before: &[&str], new: Element) {
+pub(crate) fn insert_after(e: &mut Element, before: &[&str], new: Element) {
     let at = e
         .children
         .iter()
@@ -181,7 +181,7 @@ fn insert_after(e: &mut Element, before: &[&str], new: Element) {
     e.children.insert(at, Node::El(new));
 }
 
-fn text_element(name: &str, text: &str) -> Element {
+pub(crate) fn text_element(name: &str, text: &str) -> Element {
     let mut e = Element::new(name);
     e.set_text(text);
     e
@@ -259,34 +259,42 @@ fn step(part: &mut Element, at: NoteRef, by: i64) -> Result<(), Error> {
     Ok(())
 }
 
+/// Children of a note that come before its `<accidental>`.
+pub(crate) const BEFORE_ACCIDENTAL: [&str; 9] = [
+    "grace",
+    "cue",
+    "chord",
+    "pitch",
+    "duration",
+    "instrument",
+    "voice",
+    "type",
+    "dot",
+];
+
+/// MusicXML name of the sign for this many sharps (+) or flats (-).
+pub(crate) fn accidental(sharps: f64) -> Option<&'static str> {
+    const NAMES: [(f64, &str); 5] = [
+        (-2.0, "flat-flat"),
+        (-1.0, "flat"),
+        (0.0, "natural"),
+        (1.0, "sharp"),
+        (2.0, "double-sharp"),
+    ];
+    NAMES.iter().find(|(n, _)| *n == sharps).map(|(_, s)| *s)
+}
+
 fn alter(part: &mut Element, at: NoteRef, by: i64) -> Result<(), Error> {
     let n = note(part, at)?;
     let pitch = n
         .child_mut("pitch")
         .ok_or_else(|| Error::Bad("a rest has no pitch".into()))?;
     let new = int(pitch, "alter") + by;
-    let sign = match new {
-        -2 => "flat-flat",
-        -1 => "flat",
-        0 => "natural",
-        1 => "sharp",
-        2 => "double-sharp",
-        _ => return Err(Error::Bad("no more than two sharps or flats".into())),
-    };
+    let sign = accidental(new as f64)
+        .ok_or_else(|| Error::Bad("no more than two sharps or flats".into()))?;
     set_alter(pitch, new);
     untie(n);
-    const BEFORE: [&str; 9] = [
-        "grace",
-        "cue",
-        "chord",
-        "pitch",
-        "duration",
-        "instrument",
-        "voice",
-        "type",
-        "dot",
-    ];
-    insert_after(n, &BEFORE, text_element("accidental", sign));
+    insert_after(n, &BEFORE_ACCIDENTAL, text_element("accidental", sign));
     Ok(())
 }
 

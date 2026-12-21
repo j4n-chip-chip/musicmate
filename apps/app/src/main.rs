@@ -16,6 +16,7 @@ mod score;
 mod score_play;
 mod settings;
 mod strings;
+mod transpose;
 mod tuner;
 mod tuner_settings;
 mod tuner_views;
