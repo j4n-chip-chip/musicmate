@@ -186,5 +186,6 @@ fn session_saves_and_loads_through_the_database() {
     };
     mm_core::journal::save_goals(&store, g).unwrap();
     assert_eq!(mm_core::journal::load_goals(&store).unwrap(), g);
+    drop(store); // Windows cannot delete an open file.
     std::fs::remove_dir_all(&dir).unwrap();
 }

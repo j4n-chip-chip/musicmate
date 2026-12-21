@@ -180,6 +180,7 @@ const GOALS_ID: &str = "goals";
 /// assert_eq!(load_sessions(&store).unwrap(), vec![s]);
 /// save_goals(&store, Goals { per_day: 20, per_week: 0 }).unwrap();
 /// assert_eq!(load_goals(&store).unwrap().per_day, 20);
+/// # drop(store);
 /// # std::fs::remove_dir_all(dir).unwrap();
 /// ```
 pub fn save_session(store: &Store, s: &Session) -> Result<(), StoreError> {
