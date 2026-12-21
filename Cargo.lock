@@ -3138,6 +3138,7 @@ dependencies = [
  "mm-audio",
  "mm-clock",
  "mm-dsp",
+ "mm-quest",
  "mm-score",
  "mm-store",
  "mm-synth",
