@@ -67,7 +67,11 @@ fn callbacks_do_not_allocate() {
         if i % 100 == 0 {
             commands.push(Command::Tone(Some(440.0))).unwrap();
             commands
-                .push(Command::Drone((i % 200 == 0).then_some(220.0)))
+                .push(Command::Drone((i % 200 == 0).then_some((
+                    220.0,
+                    mm_synth::Timbre::Cello,
+                    0.8,
+                ))))
                 .unwrap();
             // A fast metronome with subdivisions, changed while it plays.
             let mut setup = Setup::new(300.0 + f64::from(i % 7), Meter::grouped(&[3, 2]).unwrap());

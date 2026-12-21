@@ -1,6 +1,7 @@
-//! MusicMate app: tuner (T1.5) and metronome (T1.7), plus the sheet-music test from T0.5.
+//! MusicMate app: tuner (T1.5), metronome (T1.7) and drone (T1.8), plus the sheet-music test from T0.5.
 #![forbid(unsafe_code)]
 
+mod drone;
 mod metronome;
 mod metronome_parts;
 mod score;
@@ -18,34 +19,32 @@ fn main() {
 
 #[component]
 fn App() -> Element {
-    let mut metronome = use_signal(|| false);
-    let tab = |on: bool| {
-        if on {
-            "flex: 1; padding: 12px; font-size: 18px; font-weight: bold; border: 3px solid #333;"
-        } else {
-            "flex: 1; padding: 12px; font-size: 18px; font-weight: normal; border: 1px solid #999;"
-        }
-    };
+    let mut screen = use_signal(|| 0usize);
+    let tabs = [
+        strings::TAB_TUNER,
+        strings::TAB_METRONOME,
+        strings::TAB_DRONE,
+    ];
     rsx! {
         main { style: "font-family: sans-serif; padding: 16px; max-width: 520px; margin: auto;",
             nav { aria_label: strings::TABS_LABEL, style: "display: flex; gap: 6px;",
-                button {
-                    aria_label: strings::TAB_TUNER,
-                    aria_pressed: !metronome(),
-                    style: tab(!metronome()),
-                    onclick: move |_| metronome.set(false),
-                    {strings::TAB_TUNER}
-                }
-                button {
-                    aria_label: strings::TAB_METRONOME,
-                    aria_pressed: metronome(),
-                    style: tab(metronome()),
-                    onclick: move |_| metronome.set(true),
-                    {strings::TAB_METRONOME}
+                for (i, name) in tabs.into_iter().enumerate() {
+                    button {
+                        aria_label: name,
+                        aria_pressed: screen() == i,
+                        // Both styles set the same properties: the webview keeps old ones otherwise.
+                        style: if screen() == i { "flex: 1; padding: 12px; font-size: 18px; font-weight: bold; border: 3px solid #333;" } else { "flex: 1; padding: 12px; font-size: 18px; font-weight: normal; border: 1px solid #999;" },
+                        onclick: move |_| screen.set(i),
+                        {name}
+                    }
                 }
             }
             // Only one screen at a time: leaving a screen stops its sound.
-            if metronome() { metronome::MetronomeScreen {} } else { tuner::TunerScreen {} }
+            match screen() {
+                1 => rsx! { metronome::MetronomeScreen {} },
+                2 => rsx! { drone::DroneScreen {} },
+                _ => rsx! { tuner::TunerScreen {} },
+            }
             details { style: "margin-top: 24px;",
                 summary { {strings::SCORE_TITLE} }
                 score::ScoreView {}
