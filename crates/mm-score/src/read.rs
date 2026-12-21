@@ -1,7 +1,7 @@
 //! Turn the XML tree into the score model.
 
 use crate::Error;
-use crate::model::{Fraction, Item, Measure, Note, Part, Pitch};
+use crate::model::{Fraction, Item, Jump, Measure, Note, Part, Pitch};
 use crate::xml::{Element, Node};
 
 fn num<T: std::str::FromStr>(e: &Element, child: &str) -> Result<Option<T>, Error> {
@@ -131,7 +131,7 @@ fn measure(m: &Element, divisions: &mut u64) -> Result<Measure, Error> {
                 voice: e.child_text("voice").unwrap_or_else(|| "1".into()),
             }),
             "direction" => direction(e, &mut items)?,
-            "sound" => items.extend(tempo(e)?),
+            "sound" => sound(e, &mut items)?,
             "harmony" => items.extend(harmony(e)?),
             "barline" => items.push(barline(e)),
             _ => {}
@@ -260,7 +260,24 @@ fn direction(d: &Element, items: &mut Vec<Item>) -> Result<(), Error> {
         }
     }
     if let Some(s) = d.child("sound") {
-        items.extend(tempo(s)?);
+        sound(s, items)?;
+    }
+    Ok(())
+}
+
+/// Tempo and road signs from a `<sound>` element.
+fn sound(s: &Element, items: &mut Vec<Item>) -> Result<(), Error> {
+    items.extend(tempo(s)?);
+    let name = |k: &str| s.attr(k).map(str::to_string);
+    items.extend(name("segno").map(|n| Item::Jump(Jump::Segno(n))));
+    items.extend(name("coda").map(|n| Item::Jump(Jump::Coda(n))));
+    if s.attr("dacapo") == Some("yes") {
+        items.push(Item::Jump(Jump::DaCapo));
+    }
+    items.extend(name("dalsegno").map(|n| Item::Jump(Jump::DalSegno(n))));
+    items.extend(name("tocoda").map(|n| Item::Jump(Jump::ToCoda(n))));
+    if s.attr("fine").is_some() {
+        items.push(Item::Jump(Jump::Fine));
     }
     Ok(())
 }

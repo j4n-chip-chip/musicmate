@@ -6,11 +6,13 @@
 mod check;
 mod model;
 mod mxl;
+mod play;
 mod read;
 mod xml;
 
 pub use check::{BarProblem, bar_problems};
-pub use model::{Fraction, Item, Measure, Note, Part, Pitch};
+pub use model::{Fraction, Item, Jump, Measure, Note, Part, Pitch};
+pub use play::{Playback, PlayedBar, PlayedNote, bar_order, playback};
 
 const DOCTYPE: &str = "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">";
 

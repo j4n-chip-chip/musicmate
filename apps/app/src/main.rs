@@ -12,6 +12,7 @@ mod quest;
 mod quest_games;
 mod scan;
 mod score;
+mod score_play;
 mod settings;
 mod strings;
 mod tuner;

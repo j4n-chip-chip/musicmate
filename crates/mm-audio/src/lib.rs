@@ -18,6 +18,7 @@ use rtrb::{Consumer, Producer, RingBuffer};
 
 pub use mixer::{Command, Mixer};
 pub use mm_clock::Hit;
+pub use mm_synth::{Event, Player};
 pub use platform::{MicPermission, request_mic_permission, vibrate};
 
 /// Room for this many commands between two audio callbacks.
@@ -119,6 +120,8 @@ struct Shared {
     callback_position: AtomicU64,
     /// When that buffer was asked for, µs after start (0 = not yet).
     callback_us: AtomicU64,
+    /// Score position after the latest buffer, plus 1 (0 = no score).
+    score_position: AtomicU64,
 }
 
 impl Shared {
@@ -318,6 +321,16 @@ impl AudioEngine {
         }
     }
 
+    /// Where the playing score has been mixed up to, in samples from its
+    /// start (`None` when no score is playing). The speaker is about
+    /// one output buffer behind.
+    pub fn score_position(&self) -> Option<u64> {
+        self.shared
+            .score_position
+            .load(Ordering::Relaxed)
+            .checked_sub(1)
+    }
+
     /// The mixer sample coming out of the speaker right now: the latest
     /// buffer's start, plus the time since, minus the output latency.
     /// `None` before the first buffer.
@@ -373,6 +386,8 @@ fn output_stream<T: SizedSample + FromSample<f32>>(
                 .output_buffer_us
                 .store(u64::try_from(ahead).unwrap_or(u64::MAX), Ordering::Relaxed);
             render_output(&mut mixer, &mut commands, &mut hits, data, channels);
+            let score = mixer.score_position().map_or(0, |p| p.saturating_add(1));
+            data_shared.score_position.store(score, Ordering::Relaxed);
         },
         move |e| error_shared.report(&e),
         None,

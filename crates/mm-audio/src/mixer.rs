@@ -1,14 +1,14 @@
 //! The output mixer: every sound the app makes, summed in one callback.
 
 use mm_clock::{Accent, Hit, Metronome, Setup};
-use mm_synth::{Percussion, Sound, Timbre, Voice};
+use mm_synth::{Percussion, Player, Sound, Timbre, Voice};
 
 /// Loudness of the reference tone, and of the drone at full volume (0.0..=1.0 peak).
 const TONE_LEVEL: f32 = 0.3;
 const DRONE_LEVEL: f32 = 0.4;
 
 /// A change to what the speaker plays, sent from the app to the audio thread.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone)]
 pub enum Command {
     /// Reference tone at this frequency in Hz, or `None` to stop it.
     Tone(Option<f64>),
@@ -17,11 +17,16 @@ pub enum Command {
     Drone(Option<(f64, Timbre, f32)>),
     /// Start the metronome, change it while it plays, or `None` to stop it.
     Metronome(Option<(Setup, Sound)>),
+    /// Play a score from its start (made with [`Player::new`]), or `None` to stop.
+    Score(Option<Box<Player>>),
+    /// Move the playing score to this sample.
+    ScoreSeek(u64),
+    /// Loop the playing score between these samples, or `None` to stop looping.
+    ScoreLoop(Option<(u64, u64)>),
 }
 
 /// Sums all sounds into one sample stream. Lives on the audio thread:
 /// nothing here allocates.
-// shortcut: score playback slot comes with score playback (Phase 2).
 #[derive(Debug, Clone)]
 pub struct Mixer {
     rate: f64,
@@ -33,6 +38,7 @@ pub struct Mixer {
     hit: Option<Percussion>,
     played: Option<Hit>,
     position: u64,
+    score: Option<Box<Player>>,
 }
 
 impl Mixer {
@@ -48,6 +54,7 @@ impl Mixer {
             hit: None,
             played: None,
             position: 0,
+            score: None,
         }
     }
 
@@ -71,7 +78,18 @@ impl Mixer {
                     }
                 }
             }
+            // shortcut: the old score is freed here on the audio thread (once per
+            // Play/Stop, not per buffer); add a return queue if that ever glitches.
+            Command::Score(player) => self.score = player,
+            Command::ScoreSeek(pos) => self.score.iter_mut().for_each(|p| p.seek(pos)),
+            Command::ScoreLoop(range) => self.score.iter_mut().for_each(|p| p.set_loop(range)),
         }
+    }
+
+    /// Where the playing score is, in samples from its start (`None` when
+    /// no score is loaded).
+    pub fn score_position(&self) -> Option<u64> {
+        self.score.as_ref().map(|p| p.position())
     }
 
     /// The next output sample (mono).
@@ -90,6 +108,7 @@ impl Mixer {
         self.tone.next_sample()
             + self.drone.next_sample()
             + self.hit.as_mut().map_or(0.0, Percussion::next_sample)
+            + self.score.as_mut().map_or(0.0, |p| p.next_sample())
     }
 
     /// The metronome hit that started in the last sample, if any.
