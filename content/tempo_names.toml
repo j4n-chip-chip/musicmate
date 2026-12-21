@@ -1,0 +1,51 @@
+# Italian tempo names shown by the metronome (build plan T1.7).
+# OWNER MUST CHECK. Written by the developer AI on 21 Dec 2026 from common
+# metronome markings. Books give overlapping ranges; the app needs exactly one
+# name per tempo, so each range starts where the one before ends.
+#
+# name   shown under the tempo
+# from   lowest BPM with this name (the next name starts above it)
+
+[[tempo]]
+name = "Larghissimo"
+from = 20
+
+[[tempo]]
+name = "Grave"
+from = 25
+
+[[tempo]]
+name = "Largo"
+from = 40
+
+[[tempo]]
+name = "Larghetto"
+from = 60
+
+[[tempo]]
+name = "Adagio"
+from = 66
+
+[[tempo]]
+name = "Andante"
+from = 76
+
+[[tempo]]
+name = "Moderato"
+from = 108
+
+[[tempo]]
+name = "Allegro"
+from = 120
+
+[[tempo]]
+name = "Vivace"
+from = 156
+
+[[tempo]]
+name = "Presto"
+from = 176
+
+[[tempo]]
+name = "Prestissimo"
+from = 200

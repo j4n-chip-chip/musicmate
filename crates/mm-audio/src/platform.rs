@@ -56,6 +56,97 @@ pub fn request_mic_permission() -> Result<MicPermission, AudioError> {
     .map_err(|e| AudioError::Platform(e.to_string()))
 }
 
+/// Buzz the phone for `ms` milliseconds (metronome vibration). Does
+/// nothing on computers and iPhone.
+// shortcut: iPhone vibration needs Core Haptics; add it when the owner has an iPhone to test.
+#[cfg(not(target_os = "android"))]
+pub fn vibrate(ms: i64) -> Result<(), AudioError> {
+    let _ = ms;
+    Ok(())
+}
+
+/// Buzz the phone for `ms` milliseconds (needs the VIBRATE permission).
+/// Uses alarm-type vibration, which phones do not mute with touch feedback.
+#[cfg(target_os = "android")]
+pub fn vibrate(ms: i64) -> Result<(), AudioError> {
+    use jni::objects::JObject;
+    use jni::{Env, JavaVM};
+
+    let ctx = ndk_context::android_context();
+    // SAFETY: see request_mic_permission: the runtime's JavaVM, valid for the app's lifetime.
+    let vm = unsafe { JavaVM::from_raw(ctx.vm().cast()) };
+    vm.attach_current_thread(|env: &mut Env<'_>| -> jni::errors::Result<()> {
+        // SAFETY: see request_mic_permission: the app's Activity, valid for its lifetime.
+        let activity = unsafe { JObject::from_raw(env, ctx.context() as jni::sys::jobject) };
+        let result = buzz(env, &activity, ms);
+        if result.is_err() {
+            // A Java exception left pending would crash the next JNI call:
+            // clear it and report it instead.
+            env.exception_catch()?;
+        }
+        result
+    })
+    .map_err(|e| AudioError::Platform(e.to_string()))
+}
+
+#[cfg(target_os = "android")]
+fn buzz(
+    env: &mut jni::Env<'_>,
+    activity: &jni::objects::JObject<'_>,
+    ms: i64,
+) -> jni::errors::Result<()> {
+    use jni::{JValue, jni_sig, jni_str};
+
+    /// `AudioAttributes.USAGE_ALARM`.
+    const USAGE_ALARM: i32 = 4;
+    let name = env.new_string("vibrator")?;
+    let vibrator = env
+        .call_method(
+            activity,
+            jni_str!("getSystemService"),
+            jni_sig!("(Ljava/lang/String;)Ljava/lang/Object;"),
+            &[JValue::from(&name)],
+        )?
+        .l()?;
+    if vibrator.is_null() {
+        return Ok(()); // no vibration motor
+    }
+    let effect = env
+        .call_static_method(
+            jni_str!("android/os/VibrationEffect"),
+            jni_str!("createOneShot"),
+            jni_sig!("(JI)Landroid/os/VibrationEffect;"),
+            &[JValue::Long(ms), JValue::Int(-1)], // -1 = default strength
+        )?
+        .l()?;
+    let builder = env.new_object(
+        jni_str!("android/media/AudioAttributes$Builder"),
+        jni_sig!("()V"),
+        &[],
+    )?;
+    env.call_method(
+        &builder,
+        jni_str!("setUsage"),
+        jni_sig!("(I)Landroid/media/AudioAttributes$Builder;"),
+        &[JValue::Int(USAGE_ALARM)],
+    )?;
+    let attributes = env
+        .call_method(
+            &builder,
+            jni_str!("build"),
+            jni_sig!("()Landroid/media/AudioAttributes;"),
+            &[],
+        )?
+        .l()?;
+    env.call_method(
+        &vibrator,
+        jni_str!("vibrate"),
+        jni_sig!("(Landroid/os/VibrationEffect;Landroid/media/AudioAttributes;)V"),
+        &[JValue::from(&effect), JValue::from(&attributes)],
+    )?;
+    Ok(())
+}
+
 /// iOS: play and record at once, sound from the loudspeaker (not the earpiece).
 #[cfg(target_os = "ios")]
 pub(crate) fn prepare_session() -> Result<(), AudioError> {

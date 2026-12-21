@@ -5,6 +5,14 @@
 //! once, so rounding error never adds up over a long practice.
 #![forbid(unsafe_code)]
 
+mod metronome;
+mod tap;
+
+pub use metronome::{GapTrainer, Hit, Level, Metronome, Setup, SpeedTrainer};
+pub use tap::TapTempo;
+
+use serde::{Deserialize, Serialize};
+
 /// How far ahead [`Clock::schedule`] places ticks.
 pub const LOOKAHEAD_MS: u32 = 100;
 
@@ -39,33 +47,51 @@ pub struct Tick {
     pub accent: Accent,
 }
 
+/// Most beats one bar can hold.
+pub const MAX_BEATS: u32 = 32;
+
 /// Beats in a bar, split into groups (4 = one group of 4, 2+3 = two groups).
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// At most [`MAX_BEATS`] beats. `Copy`, so it can be sent to the audio thread.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Meter {
-    groups: Vec<u32>,
+    beats: u32,
+    // Bit n set = beat n starts a group.
+    group_starts: u32,
 }
 
 impl Meter {
-    /// A bar of `beats` beats in one group (at least 1).
+    /// A bar of `beats` beats in one group (1 to [`MAX_BEATS`]).
     ///
     /// ```
     /// assert_eq!(mm_clock::Meter::simple(3).beats(), 3);
     /// ```
     pub fn simple(beats: u32) -> Self {
         Self {
-            groups: vec![beats.max(1)],
+            beats: beats.clamp(1, MAX_BEATS),
+            group_starts: 1,
         }
     }
 
-    /// A bar made of groups, like `[2, 3]` for 2+3. `None` if empty or a group is 0.
+    /// A bar made of groups, like `[2, 3]` for 2+3. `None` if empty, a group
+    /// is 0, or there are more than [`MAX_BEATS`] beats.
     ///
     /// ```
     /// assert_eq!(mm_clock::Meter::grouped(&[3, 2, 2]).unwrap().beats(), 7);
     /// assert!(mm_clock::Meter::grouped(&[]).is_none());
     /// ```
     pub fn grouped(groups: &[u32]) -> Option<Self> {
-        (!groups.is_empty() && !groups.contains(&0)).then(|| Self {
-            groups: groups.to_vec(),
+        let mut beats = 0u32;
+        let mut group_starts = 0u32;
+        for &g in groups {
+            if g == 0 || beats + g > MAX_BEATS {
+                return None;
+            }
+            group_starts |= 1 << beats;
+            beats += g;
+        }
+        (beats > 0).then_some(Self {
+            beats,
+            group_starts,
         })
     }
 
@@ -75,21 +101,38 @@ impl Meter {
     /// assert_eq!(mm_clock::Meter::grouped(&[2, 2]).unwrap().beats(), 4);
     /// ```
     pub fn beats(&self) -> u32 {
-        self.groups.iter().sum()
+        self.beats
     }
 
-    fn starts_group(&self, pulse: u32) -> bool {
-        let mut at = 0;
-        self.groups.iter().any(|g| {
-            let hit = at == pulse;
-            at += g;
-            hit
-        })
+    /// Whether beat `pulse` (from 0) starts a group.
+    ///
+    /// ```
+    /// let m = mm_clock::Meter::grouped(&[2, 3]).unwrap();
+    /// assert!(m.starts_group(0) && m.starts_group(2) && !m.starts_group(1));
+    /// ```
+    pub fn starts_group(&self, pulse: u32) -> bool {
+        pulse < MAX_BEATS && self.group_starts & (1 << pulse) != 0
+    }
+
+    /// The group sizes, like `[2, 3]`.
+    ///
+    /// ```
+    /// assert_eq!(mm_clock::Meter::grouped(&[2, 3]).unwrap().groups(), [2, 3]);
+    /// ```
+    pub fn groups(&self) -> Vec<u32> {
+        let mut out = Vec::new();
+        for pulse in 0..self.beats {
+            match out.last_mut() {
+                Some(size) if !self.starts_group(pulse) => *size += 1,
+                _ => out.push(1),
+            }
+        }
+        out
     }
 }
 
 /// How each beat is split: straight notes, triplets, or swing.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Subdivision {
     count: u32,
     swing: f64,
@@ -158,7 +201,7 @@ impl Subdivision {
 /// let samples: Vec<u64> = clock.by_ref().take(3).map(|t| t.sample).collect();
 /// assert_eq!(samples, [0, 24_000, 48_000]);
 /// ```
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct Clock {
     rate: u32,
     samples_per_beat: f64,
@@ -210,6 +253,38 @@ impl Clock {
     /// ```
     pub fn set_tempo(&mut self, bpm: f64) {
         self.pending_bpm = Some(bpm);
+    }
+
+    /// Change the tempo starting from the beat just handed out (so that
+    /// beat already has the new length). If the last tick handed out was a
+    /// subdivision, this is the same as [`Clock::set_tempo`].
+    ///
+    /// ```
+    /// use mm_clock::{Clock, Meter, Subdivision};
+    /// let mut clock = Clock::new(48_000, 120.0, Meter::simple(4), Subdivision::NONE);
+    /// clock.next();
+    /// clock.next(); // beat 1 at 24 000 has been handed out
+    /// clock.set_tempo_from_last_beat(60.0);
+    /// assert_eq!(clock.next().unwrap().sample, 72_000);
+    /// ```
+    pub fn set_tempo_from_last_beat(&mut self, bpm: f64) {
+        let last_beat = match (self.sub.count, self.sub_index) {
+            (1, _) => self.pulse.checked_sub(1),
+            (_, 1) => Some(self.pulse),
+            _ => None,
+        };
+        match last_beat {
+            Some(pulse) => {
+                self.segment_sample = self.sample_at(pulse, 0);
+                self.segment_pulse = pulse;
+                self.samples_per_beat = samples_per_beat(self.rate, bpm);
+                self.pending_bpm = None;
+            }
+            None if self.pulse == 0 && self.sub_index == 0 => {
+                self.samples_per_beat = samples_per_beat(self.rate, bpm);
+            }
+            None => self.set_tempo(bpm),
+        }
     }
 
     /// Push every tick that starts before `now` + [`LOOKAHEAD_MS`] into `out`.

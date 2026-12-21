@@ -6,20 +6,43 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
+mod metronome;
 mod tuner;
 
+pub use metronome::{
+    MetronomeAction, MetronomeSettings, Preset, SWING_RATIO, SubChoice, meter_text, parse_meter,
+};
 pub use tuner::{
     A4_PRESETS, A4_RANGE, ENSEMBLE_HINTS, HISTORY_LEN, History, Light, NoteNames, StringsMode,
     TunerAction, TunerSettings, TunerView, pure_interval_offset,
 };
 
 pub use mm_audio::{
-    AudioEngine, AudioError, Command, Health, MicPermission, MicSamples, request_mic_permission,
+    AudioEngine, AudioError, Command, Health, Hit, MicPermission, MicSamples,
+    request_mic_permission, vibrate,
 };
+pub use mm_clock::{Accent, GapTrainer, Level, Meter, SpeedTrainer, TEMPO_RANGE, TapTempo};
 pub use mm_dsp::{PitchError, Reading, meter_fraction};
-pub use mm_theory::{Instrument, InstrumentError, Pitch, instruments};
+pub use mm_synth::Sound;
+pub use mm_theory::{Instrument, InstrumentError, Pitch, instruments, tempo_name, tempo_names};
 
 const SETTINGS_FILE: &str = "tuner.toml";
+const METRONOME_FILE: &str = "metronome.toml";
+
+/// The metronome settings saved last time, or the defaults.
+pub fn load_metronome_settings() -> MetronomeSettings {
+    mm_store::data_dir()
+        .and_then(|dir| mm_store::read(&dir, METRONOME_FILE))
+        .map_or_else(MetronomeSettings::default, |t| {
+            MetronomeSettings::from_toml(&t)
+        })
+}
+
+/// Save the metronome settings for next time. `false` if that failed.
+pub fn save_metronome_settings(settings: &MetronomeSettings) -> bool {
+    mm_store::data_dir()
+        .is_some_and(|dir| mm_store::write(&dir, METRONOME_FILE, &settings.to_toml()).is_ok())
+}
 
 /// The tuner settings saved last time, or the defaults.
 pub fn load_tuner_settings() -> TunerSettings {

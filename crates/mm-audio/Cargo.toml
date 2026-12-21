@@ -10,6 +10,7 @@ cpal.workspace = true
 rtrb.workspace = true
 thiserror.workspace = true
 mm-synth.workspace = true
+mm-clock.workspace = true
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni.workspace = true

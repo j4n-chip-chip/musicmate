@@ -38,7 +38,14 @@ pub fn TunerScreen() -> Element {
             async move {
                 loop {
                     tokio::time::sleep(Duration::from_millis(50)).await;
-                    let now = live.read().as_ref().and_then(LiveTuner::reading);
+                    // Not listening: change nothing, so the screen is not redrawn 20 times a second.
+                    if live.peek().is_none() {
+                        if reading.peek().is_some() {
+                            reading.set(None);
+                        }
+                        continue;
+                    }
+                    let now = live.peek().as_ref().and_then(LiveTuner::reading);
                     reading.set(now);
                     history.write().push(now.as_ref());
                     let s = settings.read().clone();
