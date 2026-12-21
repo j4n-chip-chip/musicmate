@@ -43,7 +43,7 @@ Updated after every task (AGENTS.md rule 5).
 
 ## Questions for the owner
 
-- T1.1: note names use plain text `#`, `b`, `x` (double sharp) and `bb`, and solfège is fixed-do (Do Re Mi Fa Sol La **Si**). Is that what you want, or Ti, movable do, or ♯/♭ symbols?
+- T1.1: owner chose **Ti** for solfège (2026-12-21). Note names use plain text `#`, `b`, `x` (double sharp), `bb`; tell us if you want ♯/♭ symbols.
 - T0.7: more phone recordings welcome any time (other instruments, singing, piano), with MusicXML from MuseScore.
 - T0.6: test pages stay outside this public repo (copyright). They are kept in the project's private files.
 - T0.4: please check every note in `content/instruments.toml` (instruments, lowest notes, tuning notes, concert pitch).

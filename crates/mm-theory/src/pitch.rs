@@ -65,7 +65,7 @@ impl Step {
         }
     }
 
-    /// Fixed-do solfège syllable: Do Re Mi Fa Sol La Si.
+    /// Fixed-do solfège syllable: Do Re Mi Fa Sol La Ti (owner chose Ti).
     pub fn solfege(self) -> &'static str {
         match self {
             Step::C => "Do",
@@ -74,7 +74,7 @@ impl Step {
             Step::F => "Fa",
             Step::G => "Sol",
             Step::A => "La",
-            Step::B => "Si",
+            Step::B => "Ti",
         }
     }
 }
@@ -383,7 +383,7 @@ mod tests {
         assert_eq!(p(D, -2, 4).midi(), 60);
         assert_eq!(p(F, 2, 5).to_string(), "Fx5");
         assert_eq!(p(E, -2, 2).to_string(), "Ebb2");
-        assert_eq!(p(B, -1, 3).solfege(), "Sib");
+        assert_eq!(p(B, -1, 3).solfege(), "Tib");
         assert_eq!(Pitch::new(C, 3, 4), None);
         assert_eq!(Pitch::from_midi(0, false).to_string(), "C-1");
         assert_eq!(Pitch::from_midi(127, true).to_string(), "G9");
