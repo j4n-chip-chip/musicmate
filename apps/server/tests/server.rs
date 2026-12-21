@@ -111,7 +111,8 @@ async fn a_dead_workers_job_is_taken_again_after_its_deadline() {
         .await
         .unwrap();
     assert_eq!(
-        jobs::claim(&db, Duration::from_millis(50))
+        // Long enough that a slow CI machine makes the second claim in time.
+        jobs::claim(&db, Duration::from_millis(1000))
             .await
             .unwrap()
             .unwrap()
@@ -124,7 +125,7 @@ async fn a_dead_workers_job_is_taken_again_after_its_deadline() {
             .unwrap()
             .is_none()
     );
-    tokio::time::sleep(Duration::from_millis(200)).await;
+    tokio::time::sleep(Duration::from_millis(1300)).await;
     let again = jobs::claim(&db, Duration::from_secs(5))
         .await
         .unwrap()
