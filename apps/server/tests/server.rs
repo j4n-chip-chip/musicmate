@@ -1,18 +1,19 @@
-//! T2.1 and T2.2 integration tests against a real PostgreSQL (see `common`).
+//! T2.1–T2.3 integration tests against a real PostgreSQL (see `common`).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 mod common;
 
-use std::net::SocketAddr;
 use std::time::Duration;
 
 use axum::body::{Body, to_bytes};
 use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode};
 use common::*;
+use musicmate_server::recognizer::{HttpWorker, run_omr};
 use musicmate_server::{jobs, routes};
 use object_store::{ObjectStoreExt, path::Path};
 use serde_json::{Value, json};
+use std::net::SocketAddr;
 use tower::ServiceExt;
 use uuid::Uuid;
 
@@ -281,14 +282,13 @@ async fn another_users_file_and_job_are_403() {
         call(&s, Some(&bob), "GET", &file, Value::Null).await.0,
         StatusCode::FORBIDDEN
     );
-    let (_, job) = call(
-        &s,
-        Some(&alice),
-        "POST",
-        "/jobs",
-        json!({"kind": "omr", "input": {}}),
-    )
-    .await;
+    let job = scan(&s, &alice, 1).await;
+    // Bob may not scan Alice's page either.
+    assert_eq!(
+        call(&s, Some(&bob), "POST", "/jobs", job.clone()).await.0,
+        StatusCode::FORBIDDEN
+    );
+    let (_, job) = call(&s, Some(&alice), "POST", "/jobs", job).await;
     let job = format!("/jobs/{}", job["id"].as_str().unwrap());
     assert_eq!(
         call(&s, Some(&bob), "GET", &job, Value::Null).await.0,
@@ -301,19 +301,20 @@ async fn going_over_the_quota_says_so_clearly() {
     let Some(db) = fresh_db().await else { return };
     let (s, outbox) = state(db.clone(), 100);
     let t = sign_in(&s, &outbox, "kim@example.com", false).await;
-    let scan = |pages: i64| json!({"kind": "omr", "input": {"pages": pages}});
+    let two = scan(&s, &t, 2).await;
     assert_eq!(
-        call(&s, Some(&t), "POST", "/jobs", scan(2)).await.0,
+        call(&s, Some(&t), "POST", "/jobs", two.clone()).await.0,
         StatusCode::CREATED
     );
-    let (status, body) = call(&s, Some(&t), "POST", "/jobs", scan(2)).await;
+    let (status, body) = call(&s, Some(&t), "POST", "/jobs", two).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(
         body["error"],
         "You have used 2 of your 3 scan pages this month. More pages come next month, or with Plus."
     );
+    let one = scan(&s, &t, 1).await;
     assert_eq!(
-        call(&s, Some(&t), "POST", "/jobs", scan(1)).await.0,
+        call(&s, Some(&t), "POST", "/jobs", one).await.0,
         StatusCode::CREATED
     );
     // Plus has more.
@@ -321,9 +322,15 @@ async fn going_over_the_quota_says_so_clearly() {
         .execute(&db)
         .await
         .unwrap();
+    let many = scan(&s, &t, 20).await;
     assert_eq!(
-        call(&s, Some(&t), "POST", "/jobs", scan(50)).await.0,
+        call(&s, Some(&t), "POST", "/jobs", many).await.0,
         StatusCode::CREATED
+    );
+    let none = json!({"kind": "omr", "input": {}});
+    assert_eq!(
+        call(&s, Some(&t), "POST", "/jobs", none).await.0,
+        StatusCode::BAD_REQUEST
     );
 }
 
@@ -382,16 +389,9 @@ async fn login_codes_work_once_and_teachers_make_student_accounts() {
             .0,
         StatusCode::FORBIDDEN
     );
+    let job = scan(&s, student, 1).await;
     assert_eq!(
-        call(
-            &s,
-            Some(student),
-            "POST",
-            "/jobs",
-            json!({"kind": "omr", "input": {}})
-        )
-        .await
-        .0,
+        call(&s, Some(student), "POST", "/jobs", job).await.0,
         StatusCode::CREATED
     );
 }
@@ -415,6 +415,95 @@ async fn email_login_without_an_email_service_is_unavailable() {
             .await
             .0,
         StatusCode::BAD_REQUEST
+    );
+}
+
+/// One page of 2/4 whose second bar is a beat short.
+const SCANNED: &str = r#"<score-partwise><part-list><score-part id="P1"/></part-list>
+  <part id="P1"><measure number="1"><attributes><divisions>1</divisions>
+  <time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+  <note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration></note></measure>
+  <measure number="2"><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration></note></measure>
+  </part></score-partwise>"#;
+
+/// A stand-in scanner worker speaking the worker protocol: `POST /recognize`.
+async fn fake_worker() -> String {
+    let app = axum::Router::new().route(
+        "/recognize",
+        axum::routing::post(|body: axum::body::Bytes| async move {
+            if body.as_ref() == b"blank" {
+                (
+                    StatusCode::UNPROCESSABLE_ENTITY,
+                    "no music found".to_string(),
+                )
+            } else {
+                (StatusCode::OK, SCANNED.to_string())
+            }
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    format!("http://{addr}")
+}
+
+#[tokio::test]
+async fn scan_job_reads_pages_through_the_worker_and_flags_short_bars() {
+    let Some(db) = fresh_db().await else { return };
+    let (s, outbox) = state(db.clone(), 100);
+    let t = sign_in(&s, &outbox, "scan@example.com", false).await;
+    let (status, job) = call(&s, Some(&t), "POST", "/jobs", scan(&s, &t, 2).await).await;
+    assert_eq!(status, StatusCode::CREATED);
+    // Which scanner is used is only a URL: the same adapter for any worker.
+    let scanner = HttpWorker::new(&fake_worker().await, Duration::from_secs(10)).unwrap();
+    let store = s.store.clone();
+    let ran = jobs::run_one(&db, Duration::from_secs(10), |j| async move {
+        run_omr(store.as_ref(), &scanner, &j.input).await
+    })
+    .await
+    .unwrap();
+    assert!(ran);
+    let (_, done) = call(
+        &s,
+        Some(&t),
+        "GET",
+        &format!("/jobs/{}", job["id"].as_str().unwrap()),
+        Value::Null,
+    )
+    .await;
+    assert_eq!(done["status"], "done");
+    let pages = done["result"]["pages"].as_array().unwrap();
+    assert_eq!(pages.len(), 2);
+    assert!(
+        pages[0]["musicxml"]
+            .as_str()
+            .unwrap()
+            .contains("score-partwise")
+    );
+    assert_eq!(
+        pages[0]["flagged_bars"],
+        json!([{"part": 0, "measure": 1, "voice": "1", "found": "1/4", "expected": "1/2"}])
+    );
+}
+
+#[tokio::test]
+async fn a_page_the_worker_cannot_read_fails_the_job_with_its_reason() {
+    let Some(db) = fresh_db().await else { return };
+    let (s, outbox) = state(db.clone(), 100);
+    let t = sign_in(&s, &outbox, "blank@example.com", false).await;
+    let id = upload(&s, &t, b"blank").await;
+    let input = json!({ "uploads": [id] });
+    let scanner = HttpWorker::new(&fake_worker().await, Duration::from_secs(10)).unwrap();
+    let err = run_omr(s.store.as_ref(), &scanner, &input)
+        .await
+        .unwrap_err();
+    assert!(err.contains("no music found"), "{err}");
+    let nobody = HttpWorker::new("http://127.0.0.1:9", Duration::from_secs(2)).unwrap();
+    assert!(
+        run_omr(s.store.as_ref(), &nobody, &input)
+            .await
+            .unwrap_err()
+            .contains("not reachable")
     );
 }
 

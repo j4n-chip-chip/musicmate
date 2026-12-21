@@ -41,12 +41,16 @@ fn main() -> ExitCode {
         ["check-deps"] => check_deps(),
         ["credits"] => credits::run(false),
         ["credits", "--check"] => credits::run(true),
-        ["accuracy", "omr", keys, results] => omr::accuracy(keys.as_ref(), results.as_ref()),
+        ["accuracy", "omr", keys, results] => omr::accuracy(keys.as_ref(), results.as_ref(), None),
+        ["accuracy", "omr", keys, results, "--min-notes", min] => min
+            .parse()
+            .map_err(|_| "--min-notes needs a percent".to_string())
+            .and_then(|m| omr::accuracy(keys.as_ref(), results.as_ref(), Some(m))),
         ["accuracy", "transcription", keys, audio] => {
             transcription::accuracy(keys.as_ref(), audio.as_ref())
         }
         _ => Err(
-            "usage: cargo xtask <ci|check-deps|credits [--check]|accuracy omr <answer-keys> <results>|accuracy transcription <answer-keys> <audio>>".to_string(),
+            "usage: cargo xtask <ci|check-deps|credits [--check]|accuracy omr <answer-keys> <results> [--min-notes <percent>]|accuracy transcription <answer-keys> <audio>>".to_string(),
         ),
     };
     match result {

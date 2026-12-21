@@ -31,6 +31,9 @@ pub struct Config {
     pub free_pages: i32,
     /// Scan pages a month on Plus, `PLUS_PAGES_PER_MONTH` (default 100).
     pub plus_pages: i32,
+    /// The scanner worker, `RECOGNIZER_URL` (like `http://audiveris:8000`).
+    /// Without it, scan jobs fail with a clear message.
+    pub recognizer_url: Option<String>,
 }
 
 impl Config {
@@ -77,6 +80,7 @@ impl Config {
             login_url: get("LOGIN_URL").unwrap_or_else(|| "musicmate://login?code=".into()),
             free_pages: pages("FREE_PAGES_PER_MONTH", 3)?,
             plus_pages: pages("PLUS_PAGES_PER_MONTH", 100)?,
+            recognizer_url: get("RECOGNIZER_URL").filter(|u| !u.trim().is_empty()),
         })
     }
 }

@@ -212,8 +212,26 @@ async fn create_job(State(s): State<AppState>, user: User, Json(j): Json<NewJob>
         return refuse(StatusCode::BAD_REQUEST, "bad job kind");
     }
     if j.kind == "omr" {
-        let pages =
-            i32::try_from(j.input["pages"].as_i64().unwrap_or(1).clamp(1, 1000)).unwrap_or(1);
+        let Some(ids) = crate::recognizer::upload_ids(&j.input) else {
+            return refuse(StatusCode::BAD_REQUEST, "list the uploaded pages to scan");
+        };
+        let owned = sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM uploads WHERE owner = $1 AND key = ANY($2)",
+        )
+        .bind(user.id)
+        .bind(
+            ids.iter()
+                .map(|id| format!("uploads/{id}"))
+                .collect::<Vec<_>>(),
+        )
+        .fetch_one(&s.db)
+        .await;
+        match owned {
+            Ok(n) if usize::try_from(n).unwrap_or(0) == ids.len() => {}
+            Ok(_) => return refuse(StatusCode::FORBIDDEN, "some of these pages are not yours"),
+            Err(e) => return server_error(e),
+        }
+        let pages = i32::try_from(ids.len()).unwrap_or(i32::MAX);
         match auth::use_pages(&s.db, &user, pages, s.quotas).await {
             Ok(Ok(())) => {}
             Ok(Err((used, limit))) => {

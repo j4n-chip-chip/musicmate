@@ -3,11 +3,13 @@
 //! does not understand, so saving never loses anything.
 #![forbid(unsafe_code)]
 
+mod check;
 mod model;
 mod mxl;
 mod read;
 mod xml;
 
+pub use check::{BarProblem, bar_problems};
 pub use model::{Fraction, Item, Measure, Note, Part, Pitch};
 
 const DOCTYPE: &str = "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">";

@@ -70,6 +70,20 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p musicmate-server
 
+  scanner:
+    name: Scanner accuracy (Audiveris, 5 sample pages)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Audiveris 5.11.0 (official release, run unchanged) and the page drawing tool
+        run: |
+          curl -fsSL -o /tmp/audiveris.deb https://github.com/Audiveris/audiveris/releases/download/5.11.0/Audiveris-5.11.0-ubuntu24.04-x86_64.deb
+          dpkg-deb -x /tmp/audiveris.deb /tmp/audiveris # unpacked, as in workers/audiveris/Dockerfile
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin libgtk-3-0t64 libxtst6 libxi6
+      - run: scripts/omr-ci.sh /tmp/audiveris/opt/audiveris/bin/Audiveris
+
   coverage:
     name: Coverage of pure crates (at least 90%)
     runs-on: ubuntu-latest
