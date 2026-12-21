@@ -51,7 +51,6 @@ fn content_has_instruments_and_valid_notes() {
     assert!(all.len() >= 10);
     for i in &all {
         assert!(note_to_midi(&i.lowest).is_some(), "{} lowest", i.name);
-        assert!(!i.tuning_notes.is_empty(), "{}", i.name);
         for n in &i.tuning_notes {
             assert!(hz(n) >= hz(&i.lowest), "{} {n} below lowest", i.name);
         }

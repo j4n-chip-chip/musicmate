@@ -1,11 +1,15 @@
 //! `mm-theory`: notes and other music facts (no I/O).
 #![forbid(unsafe_code)]
 
+mod instrument;
 mod key;
 mod pitch;
 
+pub use instrument::{
+    Drum, Instrument, InstrumentError, Transposition, instruments, parse_instruments,
+};
 pub use key::{ChordQuality, Clef, Key, Mode, Scale, ScaleKind};
-pub use pitch::{Interval, Pitch, Quality, Step, hz_to_midi, midi_to_hz_with};
+pub use pitch::{BadNoteName, Interval, Pitch, Quality, Step, hz_to_midi, midi_to_hz_with};
 
 /// MIDI note number for a scientific pitch name like `"A4"`, `"Bb0"` or `"F#3"`.
 /// Middle C (`"C4"`) is 60. Returns `None` for anything else.

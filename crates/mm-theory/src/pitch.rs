@@ -230,6 +230,44 @@ impl Pitch {
     }
 }
 
+/// A note name that could not be read.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("not a note name: {0:?}")]
+pub struct BadNoteName(pub String);
+
+/// Reads names written like [`Pitch`]'s `Display`: `C4`, `F#3`, `Bb2`, `Fx5`, `Ebb2`, `C-1`.
+///
+/// ```
+/// use mm_theory::Pitch;
+/// let p: Pitch = "Bb3".parse().unwrap();
+/// assert_eq!(p.midi(), 58);
+/// ```
+impl std::str::FromStr for Pitch {
+    type Err = BadNoteName;
+
+    fn from_str(name: &str) -> Result<Pitch, BadNoteName> {
+        let bad = || BadNoteName(name.to_string());
+        let mut chars = name.chars();
+        let step = match chars.next() {
+            Some('C') => Step::C,
+            Some('D') => Step::D,
+            Some('E') => Step::E,
+            Some('F') => Step::F,
+            Some('G') => Step::G,
+            Some('A') => Step::A,
+            Some('B') => Step::B,
+            _ => return Err(bad()),
+        };
+        let rest = chars.as_str();
+        let (alter, octave) = [("bb", -2), ("b", -1), ("#", 1), ("x", 2)]
+            .iter()
+            .find_map(|(sign, a)| rest.strip_prefix(sign).map(|o| (*a, o)))
+            .unwrap_or((0, rest));
+        let octave: i8 = octave.parse().map_err(|_| bad())?;
+        Pitch::new(step, alter, octave).ok_or_else(bad)
+    }
+}
+
 /// Letters plus octave, for example `C#4`, `Bb3`, `Fx5` (double sharp), `Ebb2`.
 impl fmt::Display for Pitch {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -387,6 +425,10 @@ mod tests {
         assert_eq!(Pitch::new(C, 3, 4), None);
         assert_eq!(Pitch::from_midi(0, false).to_string(), "C-1");
         assert_eq!(Pitch::from_midi(127, true).to_string(), "G9");
+        for bad in ["", "H4", "C", "C#", "Cy4", "c4", "C##4"] {
+            assert!(bad.parse::<Pitch>().is_err(), "{bad}");
+        }
+        assert_eq!("Ebb2".parse::<Pitch>(), Ok(p(E, -2, 2)));
     }
 
     #[test]

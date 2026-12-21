@@ -1,68 +1,365 @@
-# Instrument tuning facts used by tests and the app.
+# Instrument presets used by the app and its tests (build plan T1.2).
 # OWNER MUST CHECK every value (build plan Part G, question 2). Written by the
-# developer AI from standard tunings on 18 Dec 2026; not yet checked.
+# developer AI from standard orchestration references on 21 Dec 2026; not yet checked.
 #
-# Notes are written at CONCERT pitch (what sounds), as scientific pitch names:
-# C4 = middle C, A4 = 440 Hz. Flats use "b", sharps "#".
-# `lowest` = lowest note the instrument plays (sets the pitch detector window).
-# `tuning_notes` = open strings, or the note a wind player tunes to.
+# All notes are CONCERT pitch (what sounds), as scientific pitch names:
+# C4 = middle C, A4 = 440 Hz. "b" = flat, "#" = sharp.
+#
+# name          shown in the instrument picker
+# sounds        how the sound differs from the written note: "as written",
+#               or "down"/"up" plus an interval (M2 = major 2nd, P5 = perfect 5th,
+#               M9 = major 9th, P8 = octave, P15 = two octaves; m = minor).
+#               Example: Clarinet in Bb "down M2" = written C4 sounds Bb3.
+# clefs         clefs the part is written in: treble, bass, alto, tenor
+# lowest/highest  playable range (sounding). The written range is worked out from `sounds`.
+# tuning_notes  open strings, or the note a player tunes to. Empty if not tuned by ear.
+# timpani       drum size in inches with its lowest and highest note.
+
+# ---------- Strings ----------
 
 [[instrument]]
 name = "Violin"
+sounds = "as written"
+clefs = ["treble"]
 lowest = "G3"
+highest = "A7"
 tuning_notes = ["G3", "D4", "A4", "E5"]
 
 [[instrument]]
 name = "Viola"
+sounds = "as written"
+clefs = ["alto", "treble"]
 lowest = "C3"
+highest = "E6"
 tuning_notes = ["C3", "G3", "D4", "A4"]
 
 [[instrument]]
 name = "Cello"
+sounds = "as written"
+clefs = ["bass", "tenor", "treble"]
 lowest = "C2"
+highest = "A5"
 tuning_notes = ["C2", "G2", "D3", "A3"]
 
 [[instrument]]
 name = "Double bass"
+sounds = "down P8"
+clefs = ["bass", "tenor", "treble"]
 lowest = "E1"
+highest = "G4"
 tuning_notes = ["E1", "A1", "D2", "G2"]
 
 [[instrument]]
+name = "Harp"
+sounds = "as written"
+clefs = ["treble", "bass"]
+lowest = "Cb1"
+highest = "G#7"
+tuning_notes = []
+
+# ---------- Plucked ----------
+
+[[instrument]]
 name = "Guitar"
+sounds = "down P8"
+clefs = ["treble"]
 lowest = "E2"
+highest = "B5"
 tuning_notes = ["E2", "A2", "D3", "G3", "B3", "E4"]
 
 [[instrument]]
+name = "Guitar (Drop D)"
+sounds = "down P8"
+clefs = ["treble"]
+lowest = "D2"
+highest = "B5"
+tuning_notes = ["D2", "A2", "D3", "G3", "B3", "E4"]
+
+[[instrument]]
+name = "Guitar (DADGAD)"
+sounds = "down P8"
+clefs = ["treble"]
+lowest = "D2"
+highest = "A5"
+tuning_notes = ["D2", "A2", "D3", "G3", "A3", "D4"]
+
+[[instrument]]
+name = "Guitar (Open G)"
+sounds = "down P8"
+clefs = ["treble"]
+lowest = "D2"
+highest = "A5"
+tuning_notes = ["D2", "G2", "D3", "G3", "B3", "D4"]
+
+[[instrument]]
+name = "Guitar (Open D)"
+sounds = "down P8"
+clefs = ["treble"]
+lowest = "D2"
+highest = "A5"
+tuning_notes = ["D2", "A2", "D3", "F#3", "A3", "D4"]
+
+[[instrument]]
 name = "Bass guitar"
+sounds = "down P8"
+clefs = ["bass"]
 lowest = "E1"
+highest = "G4"
 tuning_notes = ["E1", "A1", "D2", "G2"]
 
 [[instrument]]
 name = "Ukulele"
+sounds = "as written"
+clefs = ["treble"]
 lowest = "C4"
+highest = "A5"
 tuning_notes = ["G4", "C4", "E4", "A4"]
+
+# ---------- Keyboard ----------
+
+[[instrument]]
+name = "Piano"
+sounds = "as written"
+clefs = ["treble", "bass"]
+lowest = "A0"
+highest = "C8"
+tuning_notes = ["A0", "A4", "C8"]
+
+# ---------- Woodwinds ----------
+
+[[instrument]]
+name = "Piccolo"
+sounds = "up P8"
+clefs = ["treble"]
+lowest = "D5"
+highest = "C8"
+tuning_notes = ["A5"]
 
 [[instrument]]
 name = "Flute"
+sounds = "as written"
+clefs = ["treble"]
 lowest = "C4"
+highest = "C7"
+tuning_notes = ["A4"]
+
+[[instrument]]
+name = "Oboe"
+sounds = "as written"
+clefs = ["treble"]
+lowest = "Bb3"
+highest = "A6"
+tuning_notes = ["A4"]
+
+[[instrument]]
+name = "English horn"
+sounds = "down P5"
+clefs = ["treble"]
+lowest = "E3"
+highest = "C6"
 tuning_notes = ["A4"]
 
 [[instrument]]
 name = "Clarinet in Bb"
+sounds = "down M2"
+clefs = ["treble"]
 lowest = "D3"
+highest = "Bb6"
 tuning_notes = ["Bb4"]
 
 [[instrument]]
-name = "Trumpet in Bb"
-lowest = "F#3"
-tuning_notes = ["Bb4"]
+name = "Clarinet in A"
+sounds = "down m3"
+clefs = ["treble"]
+lowest = "C#3"
+highest = "A6"
+tuning_notes = ["A4"]
 
 [[instrument]]
-name = "Piano"
-lowest = "A0"
-tuning_notes = ["A0", "A4", "C8"]
+name = "Bass clarinet in Bb"
+sounds = "down M9"
+clefs = ["treble"]
+lowest = "Db2"
+highest = "F5"
+tuning_notes = ["Bb3"]
+
+[[instrument]]
+name = "Bassoon"
+sounds = "as written"
+clefs = ["bass", "tenor"]
+lowest = "Bb1"
+highest = "E5"
+tuning_notes = ["A3"]
 
 [[instrument]]
 name = "Contrabassoon"
+sounds = "down P8"
+clefs = ["bass"]
 lowest = "Bb0"
-tuning_notes = ["Bb0", "A4"]
+highest = "C4"
+tuning_notes = ["Bb0", "A2"]
+
+[[instrument]]
+name = "Soprano saxophone in Bb"
+sounds = "down M2"
+clefs = ["treble"]
+lowest = "Ab3"
+highest = "E6"
+tuning_notes = ["Bb4"]
+
+[[instrument]]
+name = "Alto saxophone in Eb"
+sounds = "down M6"
+clefs = ["treble"]
+lowest = "Db3"
+highest = "A5"
+tuning_notes = ["Bb4"]
+
+[[instrument]]
+name = "Tenor saxophone in Bb"
+sounds = "down M9"
+clefs = ["treble"]
+lowest = "Ab2"
+highest = "E5"
+tuning_notes = ["Bb3"]
+
+[[instrument]]
+name = "Baritone saxophone in Eb"
+sounds = "down M13"
+clefs = ["treble"]
+lowest = "Db2"
+highest = "A4"
+tuning_notes = ["Bb3"]
+
+# ---------- Brass ----------
+
+[[instrument]]
+name = "Horn in F"
+sounds = "down P5"
+clefs = ["treble", "bass"]
+lowest = "B1"
+highest = "F5"
+tuning_notes = ["Bb3"]
+
+[[instrument]]
+name = "Trumpet in Bb"
+sounds = "down M2"
+clefs = ["treble"]
+lowest = "E3"
+highest = "Bb5"
+tuning_notes = ["Bb4"]
+
+[[instrument]]
+name = "Trumpet in C"
+sounds = "as written"
+clefs = ["treble"]
+lowest = "F#3"
+highest = "C6"
+tuning_notes = ["Bb4"]
+
+[[instrument]]
+name = "Trombone"
+sounds = "as written"
+clefs = ["bass", "tenor"]
+lowest = "E2"
+highest = "F5"
+tuning_notes = ["Bb3"]
+
+[[instrument]]
+name = "Euphonium"
+sounds = "as written"
+clefs = ["bass"]
+lowest = "E2"
+highest = "Bb4"
+tuning_notes = ["Bb3"]
+
+[[instrument]]
+name = "Tuba"
+sounds = "as written"
+clefs = ["bass"]
+lowest = "D1"
+highest = "F4"
+tuning_notes = ["Bb2"]
+
+# ---------- Percussion ----------
+
+[[instrument]]
+name = "Timpani"
+sounds = "as written"
+clefs = ["bass"]
+lowest = "D2"
+highest = "C4"
+tuning_notes = []
+timpani = [
+    { inches = 32, lowest = "D2", highest = "A2" },
+    { inches = 29, lowest = "F2", highest = "C3" },
+    { inches = 26, lowest = "Bb2", highest = "F3" },
+    { inches = 23, lowest = "D3", highest = "A3" },
+    { inches = 20, lowest = "F3", highest = "C4" },
+]
+
+[[instrument]]
+name = "Glockenspiel"
+sounds = "up P15"
+clefs = ["treble"]
+lowest = "G5"
+highest = "C8"
+tuning_notes = []
+
+[[instrument]]
+name = "Xylophone"
+sounds = "up P8"
+clefs = ["treble"]
+lowest = "F4"
+highest = "C8"
+tuning_notes = []
+
+# ---------- Voice ----------
+
+[[instrument]]
+name = "Soprano voice"
+sounds = "as written"
+clefs = ["treble"]
+lowest = "C4"
+highest = "C6"
+tuning_notes = []
+
+[[instrument]]
+name = "Mezzo-soprano voice"
+sounds = "as written"
+clefs = ["treble"]
+lowest = "A3"
+highest = "A5"
+tuning_notes = []
+
+[[instrument]]
+name = "Alto voice"
+sounds = "as written"
+clefs = ["treble"]
+lowest = "F3"
+highest = "F5"
+tuning_notes = []
+
+[[instrument]]
+name = "Tenor voice"
+sounds = "down P8"
+clefs = ["treble"]
+lowest = "C3"
+highest = "C5"
+tuning_notes = []
+
+[[instrument]]
+name = "Baritone voice"
+sounds = "as written"
+clefs = ["bass"]
+lowest = "G2"
+highest = "G4"
+tuning_notes = []
+
+[[instrument]]
+name = "Bass voice"
+sounds = "as written"
+clefs = ["bass"]
+lowest = "E2"
+highest = "E4"
+tuning_notes = []
