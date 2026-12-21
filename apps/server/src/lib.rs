@@ -2,6 +2,7 @@
 //! job queue in PostgreSQL that workers (OMR and others, from T2.3) take jobs from.
 #![forbid(unsafe_code)]
 
+pub mod auth;
 pub mod config;
 pub mod jobs;
 pub mod rate;
@@ -20,7 +21,16 @@ pub struct AppState {
     pub store: Arc<dyn ObjectStore>,
     /// Requests per minute per address.
     pub rate: Arc<rate::RateLimit>,
+    /// Sends a login link (to, link); `None` until an email service is set up.
+    pub mailer: Option<Mailer>,
+    /// The login link without its code, e.g. `musicmate://login?code=`.
+    pub login_url: String,
+    /// Scan pages per month.
+    pub quotas: auth::Quotas,
 }
+
+/// Sends one email with a login link: (address, link).
+pub type Mailer = Arc<dyn Fn(&str, &str) -> Result<(), String> + Send + Sync>;
 
 /// Open the upload store named by `STORAGE_URL`.
 pub fn open_store(url: &str) -> Result<Arc<dyn ObjectStore>, String> {

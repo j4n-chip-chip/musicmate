@@ -1,4 +1,4 @@
-//! The HTTP API.
+//! The HTTP API. Everything except health and sign-in needs a session token.
 
 use std::net::SocketAddr;
 use std::time::Instant;
@@ -15,6 +15,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+use crate::auth::{self, User};
 use crate::{AppState, jobs};
 
 /// Largest upload: a phone photo of a page.
@@ -24,10 +25,14 @@ pub const MAX_UPLOAD: usize = 20 * 1024 * 1024;
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/health", get(health))
+        .route("/auth/email", post(login_email))
+        .route("/auth/verify", post(login_verify))
+        .route("/students", post(new_student))
         .route(
             "/uploads",
             post(upload).layer(DefaultBodyLimit::max(MAX_UPLOAD)),
         )
+        .route("/uploads/{id}", get(get_upload))
         .route("/jobs", post(create_job))
         .route("/jobs/{id}", get(get_job))
         .layer(middleware::from_fn_with_state(state.clone(), limit))
@@ -42,22 +47,24 @@ async fn limit(State(s): State<AppState>, request: Request, next: Next) -> Respo
     if let Some(ip) = ip
         && !s.rate.allow(ip, Instant::now())
     {
-        return (
+        return refuse(
             StatusCode::TOO_MANY_REQUESTS,
-            Json(json!({"error": "too many requests, wait a minute"})),
-        )
-            .into_response();
+            "too many requests, wait a minute",
+        );
     }
     next.run(request).await
 }
 
+fn refuse(status: StatusCode, message: &str) -> Response {
+    (status, Json(json!({ "error": message }))).into_response()
+}
+
 fn server_error(e: impl std::fmt::Display) -> Response {
     tracing::error!(error = %e, "request failed");
-    (
+    refuse(
         StatusCode::INTERNAL_SERVER_ERROR,
-        Json(json!({"error": "server problem, try again"})),
+        "server problem, try again",
     )
-        .into_response()
 }
 
 async fn health(State(s): State<AppState>) -> Response {
@@ -74,21 +81,122 @@ async fn health(State(s): State<AppState>) -> Response {
     }
 }
 
-async fn upload(State(s): State<AppState>, body: Bytes) -> Response {
-    if body.is_empty() {
-        return (
+#[derive(Deserialize)]
+struct EmailLogin {
+    email: String,
+    #[serde(default)]
+    teacher: bool,
+}
+
+async fn login_email(State(s): State<AppState>, Json(l): Json<EmailLogin>) -> Response {
+    let email = l.email.trim();
+    if email.len() > 200 || !email.contains('@') || email.contains(char::is_whitespace) {
+        return refuse(
             StatusCode::BAD_REQUEST,
-            Json(json!({"error": "empty upload"})),
-        )
-            .into_response();
+            "that does not look like an email address",
+        );
     }
-    let key = format!("uploads/{}", Uuid::new_v4());
-    match s
+    let Some(send) = s.mailer.clone() else {
+        return refuse(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "email sign-in is not available yet",
+        );
+    };
+    let code = match auth::email_code(&s.db, email, l.teacher).await {
+        Ok(c) => c,
+        Err(e) => return server_error(e),
+    };
+    match send(email, &format!("{}{code}", s.login_url)) {
+        // Same answer for new and old accounts: nobody can test which emails have one.
+        Ok(()) => (
+            StatusCode::ACCEPTED,
+            Json(json!({"status": "check your email"})),
+        )
+            .into_response(),
+        Err(e) => server_error(e),
+    }
+}
+
+#[derive(Deserialize)]
+struct Code {
+    code: String,
+}
+
+async fn login_verify(State(s): State<AppState>, Json(c): Json<Code>) -> Response {
+    match auth::verify(&s.db, c.code.trim()).await {
+        Ok(Some(token)) => Json(json!({"token": token})).into_response(),
+        Ok(None) => refuse(
+            StatusCode::UNAUTHORIZED,
+            "this link or code is wrong, used or too old",
+        ),
+        Err(e) => server_error(e),
+    }
+}
+
+#[derive(Deserialize)]
+struct NewStudent {
+    name: String,
+}
+
+async fn new_student(State(s): State<AppState>, user: User, Json(n): Json<NewStudent>) -> Response {
+    if user.role != "teacher" {
+        return refuse(StatusCode::FORBIDDEN, "only teachers can add students");
+    }
+    if n.name.trim().is_empty() || n.name.len() > 100 {
+        return refuse(StatusCode::BAD_REQUEST, "please give the student's name");
+    }
+    match auth::add_student(&s.db, &user, &n.name).await {
+        Ok((id, code)) => {
+            (StatusCode::CREATED, Json(json!({"id": id, "code": code}))).into_response()
+        }
+        Err(e) => server_error(e),
+    }
+}
+
+async fn upload(State(s): State<AppState>, user: User, body: Bytes) -> Response {
+    if body.is_empty() {
+        return refuse(StatusCode::BAD_REQUEST, "empty upload");
+    }
+    let id = Uuid::new_v4();
+    let key = format!("uploads/{id}");
+    if let Err(e) = s
         .store
         .put(&StorePath::from(key.as_str()), PutPayload::from(body))
         .await
     {
-        Ok(_) => (StatusCode::CREATED, Json(json!({"key": key}))).into_response(),
+        return server_error(e);
+    }
+    let saved = sqlx::query("INSERT INTO uploads (key, owner) VALUES ($1, $2)")
+        .bind(&key)
+        .bind(user.id)
+        .execute(&s.db)
+        .await;
+    match saved {
+        Ok(_) => (StatusCode::CREATED, Json(json!({"id": id}))).into_response(),
+        Err(e) => server_error(e),
+    }
+}
+
+async fn get_upload(State(s): State<AppState>, user: User, Path(id): Path<Uuid>) -> Response {
+    let key = format!("uploads/{id}");
+    let owner = sqlx::query_scalar::<_, Uuid>("SELECT owner FROM uploads WHERE key = $1")
+        .bind(&key)
+        .fetch_optional(&s.db)
+        .await;
+    match owner {
+        Ok(None) => return refuse(StatusCode::NOT_FOUND, "no such file"),
+        Ok(Some(o)) if o != user.id => {
+            return refuse(StatusCode::FORBIDDEN, "this file is not yours");
+        }
+        Ok(Some(_)) => {}
+        Err(e) => return server_error(e),
+    }
+    let bytes = match s.store.get(&StorePath::from(key.as_str())).await {
+        Ok(r) => r.bytes().await,
+        Err(e) => return server_error(e),
+    };
+    match bytes {
+        Ok(b) => b.into_response(),
         Err(e) => server_error(e),
     }
 }
@@ -99,24 +207,37 @@ struct NewJob {
     input: Value,
 }
 
-async fn create_job(State(s): State<AppState>, Json(j): Json<NewJob>) -> Response {
+async fn create_job(State(s): State<AppState>, user: User, Json(j): Json<NewJob>) -> Response {
     if j.kind.is_empty() || j.kind.len() > 40 {
-        return (
-            StatusCode::BAD_REQUEST,
-            Json(json!({"error": "bad job kind"})),
-        )
-            .into_response();
+        return refuse(StatusCode::BAD_REQUEST, "bad job kind");
     }
-    match jobs::create(&s.db, &j.kind, &j.input).await {
+    if j.kind == "omr" {
+        let pages =
+            i32::try_from(j.input["pages"].as_i64().unwrap_or(1).clamp(1, 1000)).unwrap_or(1);
+        match auth::use_pages(&s.db, &user, pages, s.quotas).await {
+            Ok(Ok(())) => {}
+            Ok(Err((used, limit))) => {
+                let msg = format!(
+                    "You have used {used} of your {limit} scan pages this month. More pages come next month, or with Plus."
+                );
+                return refuse(StatusCode::FORBIDDEN, &msg);
+            }
+            Err(e) => return server_error(e),
+        }
+    }
+    match jobs::create(&s.db, &j.kind, &j.input, user.id).await {
         Ok(id) => (StatusCode::CREATED, Json(json!({"id": id}))).into_response(),
         Err(e) => server_error(e),
     }
 }
 
-async fn get_job(State(s): State<AppState>, Path(id): Path<Uuid>) -> Response {
+async fn get_job(State(s): State<AppState>, user: User, Path(id): Path<Uuid>) -> Response {
     match jobs::get(&s.db, id).await {
+        Ok(Some(j)) if j.owner != Some(user.id) => {
+            refuse(StatusCode::FORBIDDEN, "this job is not yours")
+        }
         Ok(Some(j)) => Json(j).into_response(),
-        Ok(None) => (StatusCode::NOT_FOUND, Json(json!({"error": "no such job"}))).into_response(),
+        Ok(None) => refuse(StatusCode::NOT_FOUND, "no such job"),
         Err(e) => server_error(e),
     }
 }
