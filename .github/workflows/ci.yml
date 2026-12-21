@@ -27,6 +27,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --doc --workspace
       - run: cargo xtask check-deps
+      - run: cargo xtask credits --check # T1.14: About screen licence list matches Cargo.lock
       - run: node scripts/check-scores.cjs # T0.5: fixtures draw in the app's Verovio
 
   test:

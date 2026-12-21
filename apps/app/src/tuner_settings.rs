@@ -137,6 +137,7 @@ pub(crate) fn Choice(
                 for (i, (text, on)) in options.into_iter().enumerate() {
                     button {
                         role: "radio",
+                        aria_label: text,
                         aria_checked: on,
                         // Both styles set the same properties: the webview keeps old ones otherwise.
                         style: if on { "flex: 1; padding: 10px; font-weight: bold; border: 3px solid #333;" } else { "flex: 1; padding: 10px; font-weight: normal; border: 1px solid #999;" },

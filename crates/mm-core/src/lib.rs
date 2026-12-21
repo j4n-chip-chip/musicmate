@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
+mod display;
 mod drone;
 pub mod journal;
 pub mod library;
@@ -13,6 +14,7 @@ mod metronome;
 pub mod quest;
 mod tuner;
 
+pub use display::{DisplaySettings, TEXT_SIZES};
 pub use drone::{DRONE_RANGE, DroneAction, DroneSettings};
 pub use metronome::{
     MetronomeAction, MetronomeSettings, Preset, SWING_RATIO, SubChoice, meter_text, parse_meter,
@@ -37,6 +39,7 @@ pub use mm_theory::{
 const SETTINGS_FILE: &str = "tuner.toml";
 const METRONOME_FILE: &str = "metronome.toml";
 const DRONE_FILE: &str = "drone.toml";
+const DISPLAY_FILE: &str = "display.toml";
 
 /// The text of a saved settings file, if there is one.
 fn load_text(file: &str) -> Option<String> {
@@ -69,6 +72,17 @@ pub fn load_tuner_settings() -> TunerSettings {
 /// Save the tuner settings for next time. `false` if that failed.
 pub fn save_tuner_settings(settings: &TunerSettings) -> bool {
     save_text(SETTINGS_FILE, &settings.to_toml())
+}
+
+/// The display settings saved last time, or the defaults.
+pub fn load_display_settings() -> DisplaySettings {
+    load_text(DISPLAY_FILE)
+        .map_or_else(DisplaySettings::default, |t| DisplaySettings::from_toml(&t))
+}
+
+/// Save the display settings for next time. `false` if that failed.
+pub fn save_display_settings(settings: &DisplaySettings) -> bool {
+    save_text(DISPLAY_FILE, &settings.to_toml())
 }
 
 /// The drone settings saved last time, or the defaults.

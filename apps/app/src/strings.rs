@@ -258,3 +258,17 @@ pub const LEN_DOTTED_HALF: &str = "dotted half";
 pub const LEN_WHOLE: &str = "whole";
 pub const BEATS_IN_BAR: &str = "beats in the bar";
 pub const RHYTHM_WRONG: &str = "Not quite in time. Try the next one!";
+
+// Settings and About (T1.14)
+pub const SETTINGS_ABOUT: &str = "Settings and about";
+pub const TEXT_SIZE: &str = "Text size";
+pub const TEXT_NORMAL: &str = "Normal";
+pub const TEXT_LARGE: &str = "Large";
+pub const TEXT_LARGEST: &str = "Largest";
+pub const COLOURS: &str = "Colours";
+pub const LIGHT: &str = "Light";
+pub const DARK: &str = "Dark";
+pub const ABOUT: &str = "About MusicMate";
+pub const VERSION: &str = "Version";
+pub const CREDITS: &str =
+    "MusicMate is built with these open-source parts. Thank you to their authors.";

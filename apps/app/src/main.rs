@@ -11,6 +11,7 @@ mod metronome_parts;
 mod quest;
 mod quest_games;
 mod score;
+mod settings;
 mod strings;
 mod tuner;
 mod tuner_settings;
@@ -26,6 +27,7 @@ fn main() {
 #[component]
 fn App() -> Element {
     let mut screen = use_signal(|| 0usize);
+    let display = use_signal(mm_core::load_display_settings);
     let tabs = [
         strings::TAB_TUNER,
         strings::TAB_METRONOME,
@@ -35,6 +37,9 @@ fn App() -> Element {
         strings::TAB_QUEST,
     ];
     rsx! {
+        div { style: settings::app_style(display()),
+        style { "body {{ margin: 0; }}" }
+        if display().dark { style { {settings::DARK_IMAGES} } }
         main { style: "font-family: sans-serif; padding: 16px; max-width: 520px; margin: auto;",
             nav { aria_label: strings::TABS_LABEL, style: "display: flex; gap: 6px;",
                 for (i, name) in tabs.into_iter().enumerate() {
@@ -61,6 +66,11 @@ fn App() -> Element {
                 summary { {strings::SCORE_TITLE} }
                 score::ScoreView {}
             }
+            details { style: "margin-top: 12px;",
+                summary { {strings::SETTINGS_ABOUT} }
+                settings::SettingsPanel { display }
+            }
+        }
         }
     }
 }

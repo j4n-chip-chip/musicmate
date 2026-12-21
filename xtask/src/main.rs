@@ -9,6 +9,7 @@
 use std::collections::{HashMap, HashSet};
 use std::process::{Command, ExitCode};
 
+mod credits;
 mod omr;
 mod transcription;
 
@@ -38,12 +39,14 @@ fn main() -> ExitCode {
     let result = match args.as_slice() {
         ["ci"] => ci(),
         ["check-deps"] => check_deps(),
+        ["credits"] => credits::run(false),
+        ["credits", "--check"] => credits::run(true),
         ["accuracy", "omr", keys, results] => omr::accuracy(keys.as_ref(), results.as_ref()),
         ["accuracy", "transcription", keys, audio] => {
             transcription::accuracy(keys.as_ref(), audio.as_ref())
         }
         _ => Err(
-            "usage: cargo xtask <ci|check-deps|accuracy omr <answer-keys> <results>|accuracy transcription <answer-keys> <audio>>".to_string(),
+            "usage: cargo xtask <ci|check-deps|credits [--check]|accuracy omr <answer-keys> <results>|accuracy transcription <answer-keys> <audio>>".to_string(),
         ),
     };
     match result {
@@ -100,6 +103,7 @@ fn ci() -> Result<(), String> {
         println!("\n==> gitleaks not installed: secret scan SKIPPED here (CI still runs it)");
     }
     check_deps()?;
+    credits::run(true)?;
     if Command::new("node").arg("--version").output().is_ok() {
         run("node", &["scripts/check-scores.cjs"])?;
     } else {
