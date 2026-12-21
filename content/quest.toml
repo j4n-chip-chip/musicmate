@@ -1,0 +1,64 @@
+# Theory Quest worlds and levels (T1.12). Each level asks questions of one topic.
+# lesson = the owner's lesson number for the "Read the lesson" button; 0 until the owner links them.
+# Topics: treble-notes, bass-notes, count-beats, rhythm, sharps-flats, steps,
+#         major-scales, key-signatures, circle-of-fifths.
+
+[[world]]
+name = "World 1: Reading music"
+
+[[world.level]]
+id = "w1-treble"
+name = "Treble clef notes"
+topic = "treble-notes"
+lesson = 0
+
+[[world.level]]
+id = "w1-bass"
+name = "Bass clef notes"
+topic = "bass-notes"
+lesson = 0
+
+[[world.level]]
+id = "w1-beats"
+name = "Counting beats"
+topic = "count-beats"
+lesson = 0
+
+[[world.level]]
+id = "w1-rhythm"
+name = "Clap the rhythm"
+topic = "rhythm"
+lesson = 0
+
+[[world.level]]
+id = "w1-accidentals"
+name = "Sharps and flats"
+topic = "sharps-flats"
+lesson = 0
+
+[[world.level]]
+id = "w1-steps"
+name = "Half steps and whole steps"
+topic = "steps"
+lesson = 0
+
+[[world]]
+name = "World 2: Scales and keys"
+
+[[world.level]]
+id = "w2-scales"
+name = "Build major scales"
+topic = "major-scales"
+lesson = 0
+
+[[world.level]]
+id = "w2-keys"
+name = "Key signatures"
+topic = "key-signatures"
+lesson = 0
+
+[[world.level]]
+id = "w2-circle"
+name = "Circle of fifths"
+topic = "circle-of-fifths"
+lesson = 0
