@@ -47,6 +47,11 @@ proptest! {
     }
 
     #[test]
+    fn names_read_back(p in pitch()) {
+        prop_assert_eq!(p.to_string().parse::<Pitch>(), Ok(p));
+    }
+
+    #[test]
     fn frequency_round_trip_within_a_thousandth_of_a_cent(
         m in 0.0..127.0f64,
         a4 in 415.0..=466.0f64,
