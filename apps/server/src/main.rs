@@ -7,6 +7,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
+use musicmate_server::auth::Quotas;
 use musicmate_server::config::Config;
 use musicmate_server::{AppState, jobs, migrate, open_store, rate::RateLimit, routes};
 
@@ -42,6 +43,13 @@ async fn run() -> Result<(), String> {
         db: db.clone(),
         store: open_store(&config.storage_url)?,
         rate: Arc::new(RateLimit::new(config.rate_per_minute)),
+        // shortcut: no email service yet, so email login answers "not available"; plug one in here when the host is chosen.
+        mailer: None,
+        login_url: config.login_url.clone(),
+        quotas: Quotas {
+            free: config.free_pages,
+            plus: config.plus_pages,
+        },
     };
     tokio::spawn(worker(db));
     let listener = tokio::net::TcpListener::bind(config.bind)

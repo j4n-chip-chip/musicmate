@@ -25,6 +25,12 @@ pub struct Config {
     pub bind: SocketAddr,
     /// Requests per minute from one address, `RATE_LIMIT_PER_MINUTE` (default 60).
     pub rate_per_minute: u32,
+    /// Start of the login link, `LOGIN_URL` (default `musicmate://login?code=`).
+    pub login_url: String,
+    /// Scan pages a month on the free plan, `FREE_PAGES_PER_MONTH` (default 3).
+    pub free_pages: i32,
+    /// Scan pages a month on Plus, `PLUS_PAGES_PER_MONTH` (default 100).
+    pub plus_pages: i32,
 }
 
 impl Config {
@@ -53,20 +59,24 @@ impl Config {
             .unwrap_or_else(|| "0.0.0.0:8080".into())
             .parse()
             .map_err(|e| ConfigError::Bad("BIND_ADDR", format!("{e}")))?;
-        let rate_per_minute = match get("RATE_LIMIT_PER_MINUTE") {
-            None => 60,
-            Some(v) => v.parse().ok().filter(|n| *n > 0).ok_or_else(|| {
-                ConfigError::Bad(
-                    "RATE_LIMIT_PER_MINUTE",
-                    "must be a whole number above 0".into(),
-                )
-            })?,
+        let number = |name: &'static str, default: u32| match get(name) {
+            None => Ok(default),
+            Some(v) => v
+                .parse::<u32>()
+                .ok()
+                .filter(|n| *n > 0 && *n < 1_000_000)
+                .ok_or_else(|| ConfigError::Bad(name, "must be a whole number above 0".into())),
         };
+        let pages =
+            |name, default| number(name, default).map(|n| i32::try_from(n).unwrap_or(i32::MAX));
         Ok(Config {
             database_url,
             storage_url,
             bind,
-            rate_per_minute,
+            rate_per_minute: number("RATE_LIMIT_PER_MINUTE", 60)?,
+            login_url: get("LOGIN_URL").unwrap_or_else(|| "musicmate://login?code=".into()),
+            free_pages: pages("FREE_PAGES_PER_MONTH", 3)?,
+            plus_pages: pages("PLUS_PAGES_PER_MONTH", 100)?,
         })
     }
 }

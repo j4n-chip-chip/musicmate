@@ -25,6 +25,9 @@ pub struct Job {
     pub result: Option<Value>,
     /// Why the last try failed.
     pub error: Option<String>,
+    /// Who asked for it.
+    #[serde(skip)]
+    pub owner: Option<Uuid>,
 }
 
 fn job(row: &sqlx::postgres::PgRow) -> Result<Job, sqlx::Error> {
@@ -36,23 +39,30 @@ fn job(row: &sqlx::postgres::PgRow) -> Result<Job, sqlx::Error> {
         attempts: row.try_get("attempts")?,
         result: row.try_get("result")?,
         error: row.try_get("error")?,
+        owner: row.try_get("owner")?,
     })
 }
 
 /// Columns of a [`Job`] (a macro so the SQL stays a fixed string).
 macro_rules! columns {
     () => {
-        "id, kind, input, status, attempts, result, error"
+        "id, kind, input, status, attempts, result, error, owner"
     };
 }
 
-/// Add a job to the queue.
-pub async fn create(db: &PgPool, kind: &str, input: &Value) -> Result<Uuid, sqlx::Error> {
+/// Add a job to the queue for `owner`.
+pub async fn create(
+    db: &PgPool,
+    kind: &str,
+    input: &Value,
+    owner: Uuid,
+) -> Result<Uuid, sqlx::Error> {
     let id = Uuid::new_v4();
-    sqlx::query("INSERT INTO jobs (id, kind, input) VALUES ($1, $2, $3)")
+    sqlx::query("INSERT INTO jobs (id, kind, input, owner) VALUES ($1, $2, $3, $4)")
         .bind(id)
         .bind(kind)
         .bind(input)
+        .bind(owner)
         .execute(db)
         .await?;
     Ok(id)
