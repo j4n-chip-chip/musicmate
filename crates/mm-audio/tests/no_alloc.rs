@@ -1,0 +1,83 @@
+//! T1.4: the audio callbacks never allocate. A counting allocator watches
+//! every allocation made on this test's thread while the callbacks run the
+//! way cpal would call them: thousands of small buffers in a row.
+#![allow(clippy::unwrap_used)] // test code: failing loudly is the point (AGENTS.md rule 9)
+
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
+
+use mm_audio::{Command, MicSamples, Mixer, capture_input, render_output};
+
+struct Counting;
+
+thread_local! {
+    static ALLOCATIONS: Cell<u64> = const { Cell::new(0) };
+}
+
+// SAFETY: forwards every call unchanged to the system allocator.
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        ALLOCATIONS.with(|n| n.set(n.get() + 1));
+        // SAFETY: same contract as our caller's.
+        unsafe { System.alloc(layout) }
+    }
+
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        // SAFETY: same contract as our caller's.
+        unsafe { System.dealloc(ptr, layout) }
+    }
+
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        ALLOCATIONS.with(|n| n.set(n.get() + 1));
+        // SAFETY: same contract as our caller's.
+        unsafe { System.realloc(ptr, layout, new_size) }
+    }
+}
+
+#[global_allocator]
+static ALLOCATOR: Counting = Counting;
+
+fn allocations() -> u64 {
+    ALLOCATIONS.with(Cell::get)
+}
+
+#[test]
+fn callbacks_do_not_allocate() {
+    // Everything the callbacks use is made before they start, as in the engine.
+    let mut mixer = Mixer::new(48_000);
+    let (mut commands, mut receiver) = rtrb::RingBuffer::new(64);
+    let (mut producer, mut mic) = MicSamples::queue(48_000, 48_000);
+    let mut out_f32 = vec![0.0_f32; 512];
+    let mut out_i16 = vec![0_i16; 512];
+    let in_f32 = vec![0.25_f32; 512];
+    let in_i16 = vec![8_000_i16; 512];
+    let mut drained = Vec::with_capacity(48_000);
+
+    // The counter does see allocations.
+    let start = allocations();
+    drop(std::hint::black_box(vec![1_u8; 16]));
+    assert!(allocations() > start);
+
+    let before = allocations();
+    for i in 0..2_000 {
+        // The app changes the sound now and then.
+        if i % 100 == 0 {
+            commands.push(Command::Tone(Some(440.0))).unwrap();
+            commands
+                .push(Command::Drone((i % 200 == 0).then_some(220.0)))
+                .unwrap();
+        }
+        render_output(&mut mixer, &mut receiver, &mut out_f32, 2);
+        render_output(&mut mixer, &mut receiver, &mut out_i16, 1);
+        capture_input(&in_f32, 2, &mut producer);
+        capture_input(&in_i16, 1, &mut producer);
+        // The analysis thread empties the queue into its own buffer.
+        if i % 50 == 0 {
+            drained.clear();
+            mic.read_into(&mut drained);
+        }
+    }
+    let during = allocations() - before;
+    assert_eq!(during, 0, "callbacks allocated {during} times");
+    assert!(out_f32.iter().any(|s| *s != 0.0), "the mixer made sound");
+}
