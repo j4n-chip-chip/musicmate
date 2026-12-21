@@ -324,3 +324,26 @@ pub const EDIT_SHORTER: &str = "Shorter";
 pub const EDIT_DOT: &str = "Dot";
 pub const EDIT_REPEAT: &str = "Add same note";
 pub const EDIT_REMOVE: &str = "Remove";
+
+// Transpose (T2.7)
+pub const TRANSPOSE: &str = "Transpose";
+pub const TRANSPOSE_HOW: &str = "How";
+/// In the order the transpose panel handles them.
+pub const TRANSPOSE_KINDS: [&str; 5] = [
+    "For an instrument",
+    "To a key",
+    "By half steps (for a singer)",
+    "By an interval",
+    "All parts as they sound (concert pitch)",
+];
+pub const ALL_PARTS: &str = "All parts";
+pub const PART: &str = "Part";
+pub const KEY: &str = "Key";
+pub const HALF_STEPS: &str = "Half steps (minus is lower)";
+pub const INTERVAL: &str = "Interval";
+pub const DIRECTION: &str = "Direction";
+pub const OCTAVE: &str = "Octave";
+pub const OCTAVES: [&str; 3] = ["One higher", "Same", "One lower"];
+pub const TRANSPOSE_SAVE: &str = "Save as a new score";
+pub const TRANSPOSED: &str = "Added to your library";
+pub const UNPLAYABLE: &str = "Red notes are too low or too high for";

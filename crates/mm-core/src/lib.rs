@@ -15,6 +15,7 @@ pub mod photo;
 pub mod playback;
 pub mod quest;
 pub mod review;
+pub mod transpose;
 mod tuner;
 
 pub use display::{DisplaySettings, TEXT_SIZES};
