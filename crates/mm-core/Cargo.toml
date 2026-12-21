@@ -17,6 +17,7 @@ toml.workspace = true
 jiff = { workspace = true, features = ["serde"] }
 mm-score.workspace = true
 mm-quest.workspace = true
+image.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

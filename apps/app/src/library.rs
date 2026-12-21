@@ -104,6 +104,10 @@ pub fn LibraryScreen() -> Element {
         if !status().is_empty() {
             p { role: "status", style: "font-weight: bold;", "{status}" }
         }
+        details { style: "margin: 8px 0;",
+            summary { {strings::SCAN_TITLE} }
+            crate::scan::ScanPanel {}
+        }
         input {
             r#type: "search",
             aria_label: strings::SEARCH,
