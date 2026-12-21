@@ -74,7 +74,11 @@ impl Element {
     }
 
     pub fn set_text(&mut self, text: &str) {
-        self.children = vec![Node::Text(text.to_string())];
+        // No empty text node: it would not survive writing and reading back.
+        self.children = Vec::new();
+        if !text.is_empty() {
+            self.children.push(Node::Text(text.to_string()));
+        }
     }
 
     /// The element's own text.

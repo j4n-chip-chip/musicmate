@@ -4,15 +4,19 @@
 #![forbid(unsafe_code)]
 
 mod check;
+mod command;
 mod edit;
+mod marks;
 mod model;
 mod mxl;
 mod play;
 mod read;
 mod shift;
+mod signature;
 mod xml;
 
 pub use check::{BarProblem, bar_problems};
+pub use command::{Command, History};
 pub use edit::{Edit, NoteRef};
 pub use model::{Fraction, Item, Jump, Measure, Note, Part, Pitch};
 pub use play::{Playback, PlayedBar, PlayedNote, bar_order, playback};

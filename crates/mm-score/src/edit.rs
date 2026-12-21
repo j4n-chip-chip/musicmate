@@ -157,7 +157,7 @@ fn measure(part: &mut Element, at: NoteRef) -> Result<&mut Element, Error> {
     measures(part).nth(at.measure).ok_or_else(|| missing(at))
 }
 
-fn note(part: &mut Element, at: NoteRef) -> Result<&mut Element, Error> {
+pub(crate) fn note(part: &mut Element, at: NoteRef) -> Result<&mut Element, Error> {
     measure(part, at)?
         .elements_mut()
         .filter(|e| e.name == "note")
@@ -208,7 +208,7 @@ fn key_at(part: &Element, at: NoteRef) -> i64 {
 }
 
 /// What the key signature does to a letter: 1, 0 or -1.
-fn key_alter(fifths: i64, letter: &str) -> i64 {
+pub(crate) fn key_alter(fifths: i64, letter: &str) -> i64 {
     let place = SHARPS.iter().position(|s| *s == letter).unwrap_or(0) as i64;
     if fifths > place {
         1
@@ -219,7 +219,7 @@ fn key_alter(fifths: i64, letter: &str) -> i64 {
     }
 }
 
-fn set_alter(pitch: &mut Element, alter: i64) {
+pub(crate) fn set_alter(pitch: &mut Element, alter: i64) {
     pitch.remove(&["alter"]);
     if alter != 0 {
         insert_after(pitch, &["step"], text_element("alter", &alter.to_string()));
@@ -299,7 +299,7 @@ fn alter(part: &mut Element, at: NoteRef, by: i64) -> Result<(), Error> {
 }
 
 /// Places in `children` of the notes that sound together with this one.
-fn chord(m: &Element, at: NoteRef) -> Result<Vec<usize>, Error> {
+pub(crate) fn chord(m: &Element, at: NoteRef) -> Result<Vec<usize>, Error> {
     let notes: Vec<(usize, bool)> = m
         .children
         .iter()
