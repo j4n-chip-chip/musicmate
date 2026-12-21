@@ -19,6 +19,10 @@ mm-score.workspace = true
 mm-quest.workspace = true
 mm-transpose.workspace = true
 image.workspace = true
+midly.workspace = true
+hound.workspace = true
+svg2pdf.workspace = true
+pdf-writer.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

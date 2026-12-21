@@ -1,18 +1,6 @@
 // Draw one MusicXML score with Verovio (a local file, no internet), every page.
 // Gets [MusicXML, id of the box to draw in] from Rust, returns [milliseconds, verovio version].
 const [xml, boxId] = await dioxus.recv();
-while (typeof verovio === "undefined") {
-  await new Promise((r) => setTimeout(r, 50)); // the 7 MB script is still loading
-}
-if (!window.mmVerovio) {
-  // The toolkit throws until its WebAssembly has started; this build has no "ready" flag.
-  window.mmVerovio = (async () => {
-    for (;;) {
-      try { return new verovio.toolkit(); } catch (_) { await new Promise((r) => setTimeout(r, 50)); }
-    }
-  })();
-}
-const tk = await window.mmVerovio;
 const box = document.getElementById(boxId);
 const scale = 40;
 tk.setOptions({

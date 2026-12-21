@@ -1,5 +1,6 @@
 // Draw every page of a PDF with pdf.js (local files, no internet).
 // Gets [pdf.js url, worker url, PDF as base64, box id]; returns [page count, ""] or [-1, error].
+window.mmPdfEval = dioxus; // keep it: see verovio_ready.js
 const [lib, worker, b64, boxId] = await dioxus.recv();
 try {
   // Web views refuse import() from the app's own file scheme: load the code as a blob instead.

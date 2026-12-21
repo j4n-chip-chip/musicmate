@@ -19,6 +19,8 @@ use rtrb::{Consumer, Producer, RingBuffer};
 pub use mixer::{Command, Mixer};
 pub use mm_clock::Hit;
 pub use mm_synth::{Event, Player};
+#[cfg(target_os = "android")]
+pub use platform::save_download;
 pub use platform::{MicPermission, request_mic_permission, vibrate};
 
 /// Room for this many commands between two audio callbacks.

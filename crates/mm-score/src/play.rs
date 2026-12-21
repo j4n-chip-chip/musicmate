@@ -45,6 +45,9 @@ pub struct Playback {
     pub length: f64,
     /// Seconds of the first quarter note (for a count-in).
     pub quarter: f64,
+    /// Tempo changes as (seconds, quarter notes per minute), in order;
+    /// the first is at 0.
+    pub tempos: Vec<(f64, f64)>,
 }
 
 fn whole(f: Fraction) -> f64 {
@@ -252,6 +255,14 @@ pub fn playback(score: &Score, speed: f64) -> Playback {
         };
         if b == 0 {
             out.quarter = secs(0.25);
+        }
+        for (k, &(pos, tempo)) in changes.iter().enumerate() {
+            if changes.get(k + 1).is_some_and(|c| c.0 <= pos) {
+                continue; // replaced at once
+            }
+            if out.tempos.last().is_none_or(|t| t.1 != tempo * speed) {
+                out.tempos.push((now + secs(pos), tempo * speed));
+            }
         }
         out.bars.push(PlayedBar {
             measure: mi,

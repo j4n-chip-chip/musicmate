@@ -147,6 +147,94 @@ fn buzz(
     Ok(())
 }
 
+/// Put a file in Android's Downloads folder (Android 10 and later, no
+/// permission needed). Here because this crate holds the Android glue.
+#[cfg(target_os = "android")]
+pub fn save_download(name: &str, mime: &str, bytes: &[u8]) -> Result<(), AudioError> {
+    use jni::objects::JObject;
+    use jni::{Env, JavaVM};
+
+    let ctx = ndk_context::android_context();
+    // SAFETY: see request_mic_permission: the runtime's JavaVM, valid for the app's lifetime.
+    let vm = unsafe { JavaVM::from_raw(ctx.vm().cast()) };
+    vm.attach_current_thread(|env: &mut Env<'_>| -> jni::errors::Result<()> {
+        // SAFETY: see request_mic_permission: the app's Activity, valid for its lifetime.
+        let activity = unsafe { JObject::from_raw(env, ctx.context() as jni::sys::jobject) };
+        let result = download(env, &activity, name, mime, bytes);
+        if result.is_err() {
+            env.exception_catch()?; // as in vibrate
+        }
+        result
+    })
+    .map_err(|e| AudioError::Platform(e.to_string()))
+}
+
+#[cfg(target_os = "android")]
+fn download(
+    env: &mut jni::Env<'_>,
+    activity: &jni::objects::JObject<'_>,
+    name: &str,
+    mime: &str,
+    bytes: &[u8],
+) -> jni::errors::Result<()> {
+    use jni::{JValue, jni_sig, jni_str};
+
+    let values = env.new_object(
+        jni_str!("android/content/ContentValues"),
+        jni_sig!("()V"),
+        &[],
+    )?;
+    for (key, value) in [("_display_name", name), ("mime_type", mime)] {
+        let (key, value) = (env.new_string(key)?, env.new_string(value)?);
+        env.call_method(
+            &values,
+            jni_str!("put"),
+            jni_sig!("(Ljava/lang/String;Ljava/lang/String;)V"),
+            &[JValue::from(&key), JValue::from(&value)],
+        )?;
+    }
+    let resolver = env
+        .call_method(
+            activity,
+            jni_str!("getContentResolver"),
+            jni_sig!("()Landroid/content/ContentResolver;"),
+            &[],
+        )?
+        .l()?;
+    let downloads = env
+        .get_static_field(
+            jni_str!("android/provider/MediaStore$Downloads"),
+            jni_str!("EXTERNAL_CONTENT_URI"),
+            jni_sig!("Landroid/net/Uri;"),
+        )?
+        .l()?;
+    let file = env
+        .call_method(
+            &resolver,
+            jni_str!("insert"),
+            jni_sig!("(Landroid/net/Uri;Landroid/content/ContentValues;)Landroid/net/Uri;"),
+            &[JValue::from(&downloads), JValue::from(&values)],
+        )?
+        .l()?;
+    let stream = env
+        .call_method(
+            &resolver,
+            jni_str!("openOutputStream"),
+            jni_sig!("(Landroid/net/Uri;)Ljava/io/OutputStream;"),
+            &[JValue::from(&file)],
+        )?
+        .l()?;
+    let data = env.byte_array_from_slice(bytes)?;
+    env.call_method(
+        &stream,
+        jni_str!("write"),
+        jni_sig!("([B)V"),
+        &[JValue::from(&data)],
+    )?;
+    env.call_method(&stream, jni_str!("close"), jni_sig!("()V"), &[])?;
+    Ok(())
+}
+
 /// iOS: play and record at once, sound from the loudspeaker (not the earpiece).
 #[cfg(target_os = "ios")]
 pub(crate) fn prepare_session() -> Result<(), AudioError> {

@@ -29,6 +29,59 @@ pub fn data_dir() -> Option<PathBuf> {
         .map(|d| d.join("musicmate"))
 }
 
+/// The user's Downloads folder (on iPhone the app's Documents folder).
+///
+/// ```
+/// assert!(mm_store::downloads_dir().is_some());
+/// ```
+pub fn downloads_dir() -> Option<PathBuf> {
+    let home = if cfg!(target_os = "windows") {
+        "USERPROFILE"
+    } else {
+        "HOME"
+    };
+    let folder = if cfg!(target_os = "ios") {
+        "Documents"
+    } else {
+        "Downloads"
+    };
+    std::env::var_os(home).map(|h| PathBuf::from(h).join(folder))
+}
+
+/// Save a new file and give its path. Never overwrites: "a.pdf" becomes
+/// "a (2).pdf" if it is taken.
+///
+/// ```
+/// let dir = std::env::temp_dir().join(format!("mm-store-new-{}", std::process::id()));
+/// assert!(mm_store::write_new(&dir, "a.pdf", b"1").unwrap().ends_with("a.pdf"));
+/// assert!(mm_store::write_new(&dir, "a.pdf", b"2").unwrap().ends_with("a (2).pdf"));
+/// assert_eq!(std::fs::read(dir.join("a.pdf")).unwrap(), b"1");
+/// # std::fs::remove_dir_all(dir).unwrap();
+/// ```
+pub fn write_new(dir: &Path, name: &str, bytes: &[u8]) -> io::Result<PathBuf> {
+    use std::io::Write;
+    std::fs::create_dir_all(dir)?;
+    let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
+    let mut path = dir.join(name);
+    let mut n = 1;
+    loop {
+        match std::fs::File::create_new(&path) {
+            Ok(mut file) => {
+                if let Err(e) = file.write_all(bytes) {
+                    let _ = std::fs::remove_file(&path); // no half files
+                    return Err(e);
+                }
+                return Ok(path);
+            }
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+                n += 1;
+                path = dir.join(format!("{stem} ({n}).{ext}"));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
 /// Read a saved text file, or `None` if it was never saved.
 pub fn read(dir: &Path, name: &str) -> Option<String> {
     std::fs::read_to_string(dir.join(name)).ok()
@@ -67,6 +120,15 @@ mod tests {
         write(&dir, "settings.toml", "a = 2").unwrap();
         assert_eq!(read(&dir, "settings.toml").as_deref(), Some("a = 2"));
         assert!(!dir.join("settings.toml.tmp").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_new_file_never_replaces_an_old_one() {
+        let dir = std::env::temp_dir().join(format!("mm-store-new-test-{}", std::process::id()));
+        let paths = [b"1", b"2", b"3"].map(|b| write_new(&dir, "a.pdf", b).unwrap());
+        assert_eq!(paths[2], dir.join("a (3).pdf"));
+        assert_eq!(paths.map(|p| std::fs::read(p).unwrap()), [b"1", b"2", b"3"]);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
