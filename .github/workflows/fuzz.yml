@@ -1,0 +1,29 @@
+# Build plan Part D, step 10: fuzz every night for 10 minutes per target.
+name: Fuzz
+
+on:
+  schedule:
+    - cron: "17 18 * * *" # 02:17 in Manila
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: Fuzz MusicXML reading (10 minutes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo +nightly install cargo-fuzz --locked
+      - name: Seed with the test scores
+        run: mkdir -p fuzz/corpus/score_read && cp fixtures/musicxml/*.musicxml fuzz/corpus/score_read/
+      - run: cargo +nightly fuzz run score_read corpus/score_read -- -max_total_time=600 -max_len=20000
+        working-directory: fuzz
+      - name: Keep the crashing input
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-crash
+          path: fuzz/artifacts
