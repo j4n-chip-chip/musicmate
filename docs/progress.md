@@ -4,6 +4,7 @@ Updated after every task (AGENTS.md rule 5).
 
 | Task | Status | What was tested |
 |---|---|---|
+| T1.1 Music theory core | done, waiting for owner check of the music facts | Tables for all 15 major and 15 minor key signatures (count, order, and each key's scale uses exactly those sharps/flats). Property tests: up then down gives back the pitch, interval between gives back the interval, enharmonic MIDI equality, frequency round-trip within 0.001 cent for A4 = 415–466 Hz. Spelling tests for hard scales (G# harmonic minor has Fx, Cb major, D# minor) and 9 chord kinds. Doc tests show examples. |
 | T0.7 Audio to notes | done (owner said proceed 2026-12-21) | 4 unit tests (note making), 3 model tests (A4 = 1 note, C major scale = 8 right notes, silence = none), 4 scorer tests. Owner's 4 MuseScore audio files: 51–77% of key notes found in order. Owner's violin C major scale on the phone: 8/8 slow, 7/8 fast. See ADR-004. |
 | T0.6 OMR bake-off | done; owner picked Audiveris | Scorer unit tests (pitch/length reading, rests, grace notes, bars added or dropped). Audiveris 5.11.0 and oemer 0.1.8 run on the owner's 48 pages: Audiveris 83.1% correct notes at 9 s a page, oemer 31.1% at 4.5 min a page. See ADR-003. |
 | T0.5 Score drawing | done (desktop + Android, offline confirmed in airplane mode); iPhone blocked | 3 self-made MusicXML fixtures draw with the right note counts (`scripts/check-scores.cjs`, in CI). Desktop and Android (Honor X9d: 24/21/16 ms) screenshots in `docs/screens/`. Times in ADR-002. |
@@ -29,6 +30,7 @@ Updated after every task (AGENTS.md rule 5).
 
 ## Dependencies added
 
+- T1.1: `proptest` (already a workspace dependency), test-only in mm-theory.
 - T0.7: `tract-onnx` 0.23.12 (mm-transcribe; pure-Rust ONNX runner, MIT/Apache-2.0). `symphonia` 0.6.1 (xtask only: reads mp3/wav, MPL-2.0). Basic Pitch model file (Apache-2.0) in `models/basic-pitch/`.
 - T0.6: `quick-xml` 0.42.0 (already a workspace dependency) + `zip` 9.10.0 (MIT, deflate only), both used only in xtask to read MusicXML / `.mxl`.
 - T0.5: Verovio 6.4.1 JS/WASM toolkit (LGPL-3.0), shipped as an unchanged app asset, not a crate.
@@ -41,6 +43,7 @@ Updated after every task (AGENTS.md rule 5).
 
 ## Questions for the owner
 
+- T1.1: owner chose **Ti** for solfège (2026-12-21). Note names use plain text `#`, `b`, `x` (double sharp), `bb`; tell us if you want ♯/♭ symbols.
 - T0.7: more phone recordings welcome any time (other instruments, singing, piano), with MusicXML from MuseScore.
 - T0.6: test pages stay outside this public repo (copyright). They are kept in the project's private files.
 - T0.4: please check every note in `content/instruments.toml` (instruments, lowest notes, tuning notes, concert pitch).
