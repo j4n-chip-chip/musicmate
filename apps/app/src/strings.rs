@@ -10,6 +10,13 @@ pub const MIC_LABEL: &str = "Start or stop listening to the microphone";
 pub const MIC_ASKED: &str = "Allow the microphone, then tap Start microphone again.";
 pub const METER_LABEL: &str = "Microphone level";
 pub const STOPPED: &str = "Audio stopped (call, headphones or error). Tap again to restart.";
+pub const DEVICE_CHANGED: &str = "Headphones or speaker changed. Tap a button to restart sound.";
+pub const DEVICE_LOST: &str =
+    "The speaker or microphone went away (a call, or unplugged). Tap a button to restart sound.";
+pub const MIC_DENIED: &str = "MusicMate may not use the microphone. Allow it in your phone's settings, then tap Start microphone.";
+pub const NO_DEVICE: &str = "No speaker or microphone found.";
+pub const HEARD: &str = "Note heard";
+pub const CENTS: &str = "cents";
 pub const FIRST_SOUND: &str = "Tap to first audio callback";
 pub const BUFFER: &str = "Output buffer";
 pub const ERROR: &str = "Error";

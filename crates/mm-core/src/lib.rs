@@ -1,5 +1,106 @@
 //! `mm-core`: the one API the app screens call.
 #![forbid(unsafe_code)]
 
-pub use mm_audio::{AudioError, Mic, MicPermission, Tone, request_mic_permission};
-pub use mm_dsp::meter_fraction;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
+use std::time::Duration;
+
+pub use mm_audio::{
+    AudioEngine, AudioError, Command, Health, MicPermission, MicSamples, request_mic_permission,
+};
+pub use mm_dsp::{PitchError, Reading, meter_fraction};
+pub use mm_theory::{Instrument, InstrumentError, instruments};
+
+/// How often the analysis thread collects mic samples.
+const POLL: Duration = Duration::from_millis(10);
+
+/// The tuner, listening to live mic samples on its own thread (not the audio
+/// thread). Stops when dropped.
+pub struct LiveTuner {
+    reading: Arc<Mutex<Option<Reading>>>,
+    stop: Arc<AtomicBool>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl LiveTuner {
+    /// Start tuning `instrument` from `mic` with A4 = `a4_hz`.
+    pub fn start(
+        mut mic: MicSamples,
+        instrument: &Instrument,
+        a4_hz: f64,
+    ) -> Result<LiveTuner, PitchError> {
+        let mut tuner = mm_dsp::Tuner::new(mic.rate(), instrument, a4_hz)?;
+        let reading = Arc::new(Mutex::new(None));
+        let stop = Arc::new(AtomicBool::new(false));
+        let (out, quit) = (Arc::clone(&reading), Arc::clone(&stop));
+        let thread = std::thread::spawn(move || {
+            let mut samples = Vec::with_capacity(mic.rate() as usize);
+            while !quit.load(Ordering::Relaxed) {
+                samples.clear();
+                mic.read_into(&mut samples);
+                tuner.push(&samples);
+                if let Ok(mut r) = out.lock() {
+                    *r = tuner.reading();
+                }
+                std::thread::sleep(POLL);
+            }
+        });
+        Ok(LiveTuner {
+            reading,
+            stop,
+            thread: Some(thread),
+        })
+    }
+
+    /// The needle now, or `None` for silence.
+    pub fn reading(&self) -> Option<Reading> {
+        self.reading.lock().ok().and_then(|r| *r)
+    }
+}
+
+impl Drop for LiveTuner {
+    fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn live_tuner_follows_a_fake_mic() {
+        let piano = instruments()
+            .unwrap()
+            .into_iter()
+            .find(|i| i.name == "Piano")
+            .unwrap();
+        let (mut fake_mic, mic) = MicSamples::queue(44_100, 44_100);
+        let tuner = LiveTuner::start(mic, &piano, 440.0).unwrap();
+        assert_eq!(tuner.reading(), None);
+        // Half a second of A4, fed in 10 ms blocks like a sound card.
+        let tone: Vec<f32> = (0..22_050)
+            .map(|i| 0.5 * (i as f32 * 440.0 * std::f32::consts::TAU / 44_100.0).sin())
+            .collect();
+        for block in tone.chunks(441) {
+            for s in block {
+                fake_mic.push(*s).unwrap();
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        let reading = loop {
+            if let Some(r) = tuner.reading() {
+                break r;
+            }
+            assert!(std::time::Instant::now() < deadline, "no reading");
+            std::thread::sleep(POLL);
+        };
+        assert_eq!(reading.nearest.to_string(), "A4");
+        assert!(reading.cents.abs() < 2.0);
+    }
+}
