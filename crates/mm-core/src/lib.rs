@@ -14,6 +14,7 @@ mod metronome;
 pub mod photo;
 pub mod playback;
 pub mod quest;
+pub mod review;
 mod tuner;
 
 pub use display::{DisplaySettings, TEXT_SIZES};

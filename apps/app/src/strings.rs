@@ -304,3 +304,23 @@ pub const PLAY_SOLO_LABEL: &str = "Play only";
 pub const PLAY_BAR: &str = "Bar";
 pub const PLAY_COUNTING: &str = "Counting in...";
 pub const PLAY_SOUND_NOTE: &str = "Playback uses a simple built-in sound.";
+
+// Review mode (T2.6)
+pub const REVIEW_HINT: &str = "Tap a note to fix it.";
+pub const REVIEW_LEFT: &str = "Bars to check";
+pub const REVIEW_NEXT: &str = "Next bar to check";
+pub const REVIEW_KEEP: &str = "Keep this bar";
+pub const REVIEW_TOO_LONG: &str = "too many beats";
+pub const REVIEW_TOO_SHORT: &str = "too few beats";
+pub const REVIEW_UNDO: &str = "Undo";
+pub const REVIEW_PHOTO: &str = "Compare with photo";
+pub const REVIEW_NO_PHOTO: &str = "No photo";
+pub const EDIT_UP: &str = "Up";
+pub const EDIT_DOWN: &str = "Down";
+pub const EDIT_SHARPER: &str = "Sharper";
+pub const EDIT_FLATTER: &str = "Flatter";
+pub const EDIT_LONGER: &str = "Longer";
+pub const EDIT_SHORTER: &str = "Shorter";
+pub const EDIT_DOT: &str = "Dot";
+pub const EDIT_REPEAT: &str = "Add same note";
+pub const EDIT_REMOVE: &str = "Remove";

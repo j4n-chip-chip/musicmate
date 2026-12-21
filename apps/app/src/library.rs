@@ -2,7 +2,7 @@
 
 use dioxus::prelude::*;
 use mm_core::journal::open_store;
-use mm_core::library::{self, Entry, Setlist};
+use mm_core::library::{self, Entry, FileKind, Setlist};
 
 use crate::library_parts::{NameInput, Row, Setlists};
 use crate::library_view::LibraryView;
@@ -76,7 +76,18 @@ pub fn LibraryScreen() -> Element {
 
     if let Some(e) = open() {
         return rsx! {
-            LibraryView { entry: e, onclose: move |_| open.set(None) }
+            LibraryView {
+                entry: e,
+                photos: entries()
+                    .into_iter()
+                    .map(|(_, e)| e)
+                    .filter(|e| e.kind == FileKind::Image)
+                    .collect::<Vec<_>>(),
+                onclose: move |_| {
+                    open.set(None);
+                    reload(); // review mode may have changed the entry
+                },
+            }
         };
     }
 

@@ -60,6 +60,17 @@ pub struct Entry {
     pub tags: Vec<String>,
     /// When it was imported.
     pub added: Time,
+    /// Bars the user checked and kept as they are: (part, measure) from 0.
+    #[serde(default)]
+    pub kept: Vec<(usize, usize)>,
+}
+
+impl Entry {
+    /// Its id in the library (the file name without the ending).
+    /// See [`save_music`] for an example.
+    pub fn id(&self) -> &str {
+        self.file.split_once('.').map_or(&self.file, |(id, _)| id)
+    }
 }
 
 /// A named list of scores to play in order.
@@ -173,6 +184,7 @@ pub fn import(
         folder: String::new(),
         tags: Vec::new(),
         added,
+        kept: Vec::new(),
     };
     mm_store::write_bytes(&scores_dir(dir), &entry.file, bytes)?;
     if let Err(e) = store.put(Table::Scores, &id, &entry) {
@@ -199,6 +211,31 @@ pub fn musicxml_text(dir: &Path, e: &Entry) -> Result<String, LibraryError> {
             .map_err(|x| LibraryError::Broken(x.to_string())),
         FileKind::Pdf | FileKind::Image => Err(LibraryError::UnknownType),
     }
+}
+
+/// Save a corrected score over the library's copy.
+///
+/// ```
+/// use mm_core::library::*;
+/// # let dir = std::env::temp_dir().join(format!("mm-lib-music-{}", std::process::id()));
+/// let store = mm_store::Store::open(&dir.join("doc.db")).unwrap();
+/// let xml = r#"<score-partwise version="4.0"><part id="P1"><measure number="1"/></part></score-partwise>"#;
+/// let (id, e) = import(&store, &dir, "a.musicxml", xml.as_bytes()).unwrap();
+/// assert_eq!(e.id(), id);
+/// save_music(&dir, &e, &xml.replace("\"1\"", "\"2\"")).unwrap();
+/// assert!(musicxml_text(&dir, &e).unwrap().contains("measure number=\"2\""));
+/// # drop(store);
+/// # std::fs::remove_dir_all(dir).unwrap();
+/// ```
+pub fn save_music(dir: &Path, e: &Entry, xml: &str) -> Result<(), LibraryError> {
+    let broken = |x: mm_score::Error| LibraryError::Broken(x.to_string());
+    let score = mm_score::Score::from_musicxml(xml).map_err(broken)?;
+    let bytes = match e.kind {
+        FileKind::MusicXml => score.to_musicxml().into_bytes(),
+        FileKind::Mxl => score.to_mxl().map_err(broken)?,
+        FileKind::Pdf | FileKind::Image => return Err(LibraryError::UnknownType),
+    };
+    Ok(mm_store::write_bytes(&scores_dir(dir), &e.file, &bytes)?)
 }
 
 /// Every score as (id, entry), oldest first.

@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 mod check;
+mod edit;
 mod model;
 mod mxl;
 mod play;
@@ -11,6 +12,7 @@ mod read;
 mod xml;
 
 pub use check::{BarProblem, bar_problems};
+pub use edit::{Edit, NoteRef};
 pub use model::{Fraction, Item, Jump, Measure, Note, Part, Pitch};
 pub use play::{Playback, PlayedBar, PlayedNote, bar_order, playback};
 
@@ -42,7 +44,7 @@ pub struct Score {
     pub composer: String,
     /// The parts, top to bottom.
     pub parts: Vec<Part>,
-    // shortcut: writing saves this document as read, not the fields above; write from the model once editing arrives (transposition, Phase 3).
+    // The document is the truth: edits change it and the fields above are read again.
     doc: xml::Element,
 }
 
@@ -63,6 +65,10 @@ impl Score {
             "score-timewise" => root = read::to_partwise(root),
             other => return Err(Error::NotMusicXml(other.to_string())),
         }
+        Score::from_doc(root)
+    }
+
+    fn from_doc(root: xml::Element) -> Result<Score, Error> {
         Ok(Score {
             title: read::title(&root),
             composer: read::composer(&root),

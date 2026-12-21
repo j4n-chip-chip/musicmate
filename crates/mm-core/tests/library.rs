@@ -29,6 +29,7 @@ fn entry(title: &str, composer: &str, folder: &str, tags: &[&str]) -> Entry {
         folder: folder.into(),
         tags: tags.iter().map(|t| t.to_string()).collect(),
         added: Time::UNIX_EPOCH,
+        kept: Vec::new(),
     }
 }
 
@@ -187,4 +188,16 @@ fn folders_tags_and_setlists_are_saved() {
         Vec::<String>::new(),
         "deleted score leaves setlists"
     );
+}
+
+#[test]
+fn entries_saved_before_review_mode_still_load() {
+    let mut e = entry("A", "", "", &[]);
+    e.file = "1-0.mxl".into();
+    let text = toml::to_string(&e).unwrap();
+    let old = text.replace("kept = []\n", "");
+    assert_ne!(old, text);
+    let back: Entry = toml::from_str(&old).unwrap();
+    assert_eq!(back, e);
+    assert_eq!(back.id(), "1-0");
 }
