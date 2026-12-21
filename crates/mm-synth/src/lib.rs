@@ -1,10 +1,12 @@
 //! `mm-synth`: turns notes into samples. T0.2 adds a plain sine tone,
-//! T1.7 the metronome sounds.
+//! T1.7 the metronome sounds, T1.8 the drone voice.
 #![forbid(unsafe_code)]
 
 mod percussion;
+mod voice;
 
 pub use percussion::{Percussion, Sound};
+pub use voice::{Timbre, Voice};
 
 /// A sine wave oscillator. Allocation-free, so it is safe on the audio thread.
 ///

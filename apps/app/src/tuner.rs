@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 use mm_core::{
-    AudioEngine, Command, Health, History, LiveTuner, MicPermission, Reading, StringsMode,
+    AudioEngine, Command, Health, History, LiveTuner, MicPermission, Reading, StringsMode, Timbre,
     TunerAction, TunerView,
 };
 
@@ -234,7 +234,7 @@ pub fn TunerScreen() -> Element {
                 style: "flex: 1; padding: 12px;",
                 onclick: move |_| {
                     let on = !drone_on();
-                    sound(Command::Drone(on.then_some(play_hz)));
+                    sound(Command::Drone(on.then_some((play_hz, Timbre::Sine, 0.5))));
                     drone_on.set(on);
                 },
                 if drone_on() { {strings::DRONE_STOP} } else { {strings::DRONE_START} }

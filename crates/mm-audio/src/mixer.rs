@@ -1,19 +1,20 @@
 //! The output mixer: every sound the app makes, summed in one callback.
 
 use mm_clock::{Accent, Hit, Metronome, Setup};
-use mm_synth::{Percussion, Sine, Sound};
+use mm_synth::{Percussion, Sound, Timbre, Voice};
 
-/// Loudness of the reference tone and the drone (0.0..=1.0 peak).
+/// Loudness of the reference tone, and of the drone at full volume (0.0..=1.0 peak).
 const TONE_LEVEL: f32 = 0.3;
-const DRONE_LEVEL: f32 = 0.2;
+const DRONE_LEVEL: f32 = 0.4;
 
 /// A change to what the speaker plays, sent from the app to the audio thread.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Command {
     /// Reference tone at this frequency in Hz, or `None` to stop it.
     Tone(Option<f64>),
-    /// Drone (a held note to play along with) at this frequency, or `None` to stop it.
-    Drone(Option<f64>),
+    /// Drone (a held note to play along with): frequency in Hz, tone colour
+    /// and volume (0.0..=1.0), or `None` to stop it.
+    Drone(Option<(f64, Timbre, f32)>),
     /// Start the metronome, change it while it plays, or `None` to stop it.
     Metronome(Option<(Setup, Sound)>),
 }
@@ -25,8 +26,8 @@ pub enum Command {
 pub struct Mixer {
     rate: f64,
     rate_hz: u32,
-    tone: Option<Sine>,
-    drone: Option<Sine>,
+    tone: Voice,
+    drone: Voice,
     metronome: Option<Metronome>,
     sound: Sound,
     hit: Option<Percussion>,
@@ -40,8 +41,8 @@ impl Mixer {
         Mixer {
             rate: f64::from(rate),
             rate_hz: rate,
-            tone: None,
-            drone: None,
+            tone: Voice::new(f64::from(rate)),
+            drone: Voice::new(f64::from(rate)),
             metronome: None,
             sound: Sound::Click,
             hit: None,
@@ -52,10 +53,14 @@ impl Mixer {
 
     /// Apply one command.
     pub fn apply(&mut self, command: Command) {
-        // shortcut: sounds start and stop at once (may click); add a short fade if the owner hears clicks.
         match command {
-            Command::Tone(hz) => self.tone = hz.map(|f| Sine::new(f, self.rate, TONE_LEVEL)),
-            Command::Drone(hz) => self.drone = hz.map(|f| Sine::new(f, self.rate, DRONE_LEVEL)),
+            Command::Tone(Some(hz)) => self.tone.play(hz, Timbre::Sine, TONE_LEVEL),
+            Command::Tone(None) => self.tone.stop(),
+            Command::Drone(Some((hz, timbre, volume))) => {
+                self.drone
+                    .play(hz, timbre, volume.clamp(0.0, 1.0) * DRONE_LEVEL);
+            }
+            Command::Drone(None) => self.drone.stop(),
             Command::Metronome(None) => self.metronome = None,
             Command::Metronome(Some((setup, sound))) => {
                 self.sound = sound;
@@ -82,8 +87,8 @@ impl Mixer {
             self.played = Some(hit);
         }
         self.position += 1;
-        self.tone.as_mut().map_or(0.0, Sine::next_sample)
-            + self.drone.as_mut().map_or(0.0, Sine::next_sample)
+        self.tone.next_sample()
+            + self.drone.next_sample()
             + self.hit.as_mut().map_or(0.0, Percussion::next_sample)
     }
 
@@ -114,13 +119,15 @@ mod tests {
         assert_eq!(peak(&mut mixer), 0.0);
         mixer.apply(Command::Tone(Some(440.0)));
         assert!((peak(&mut mixer) - TONE_LEVEL).abs() < 1e-3);
-        mixer.apply(Command::Drone(Some(440.0)));
+        mixer.apply(Command::Drone(Some((440.0, Timbre::Sine, 0.5))));
         // Same frequency, different start phase: peak below the plain sum.
         let both = peak(&mut mixer);
-        assert!(both > TONE_LEVEL && both <= TONE_LEVEL + DRONE_LEVEL + 1e-3);
+        assert!(both > TONE_LEVEL && both <= TONE_LEVEL + DRONE_LEVEL * 0.5 + 1e-3);
         mixer.apply(Command::Tone(None));
-        assert!((peak(&mut mixer) - DRONE_LEVEL).abs() < 1e-3);
+        peak(&mut mixer); // the tone fades out
+        assert!((peak(&mut mixer) - DRONE_LEVEL * 0.5).abs() < 1e-3);
         mixer.apply(Command::Drone(None));
+        peak(&mut mixer);
         assert_eq!(peak(&mut mixer), 0.0);
     }
 
