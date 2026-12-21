@@ -6,11 +6,34 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
+mod tuner;
+
+pub use tuner::{
+    A4_PRESETS, A4_RANGE, ENSEMBLE_HINTS, HISTORY_LEN, History, Light, NoteNames, StringsMode,
+    TunerAction, TunerSettings, TunerView, pure_interval_offset,
+};
+
 pub use mm_audio::{
     AudioEngine, AudioError, Command, Health, MicPermission, MicSamples, request_mic_permission,
 };
 pub use mm_dsp::{PitchError, Reading, meter_fraction};
-pub use mm_theory::{Instrument, InstrumentError, instruments};
+pub use mm_theory::{Instrument, InstrumentError, Pitch, instruments};
+
+const SETTINGS_FILE: &str = "tuner.toml";
+
+/// The tuner settings saved last time, or the defaults.
+pub fn load_tuner_settings() -> TunerSettings {
+    mm_store::data_dir()
+        .and_then(|dir| mm_store::read(&dir, SETTINGS_FILE))
+        .map_or_else(TunerSettings::default, |t| TunerSettings::from_toml(&t))
+}
+
+/// Save the tuner settings for next time. Returns `false` if that failed
+/// (the app keeps working; settings are just not remembered).
+pub fn save_tuner_settings(settings: &TunerSettings) -> bool {
+    mm_store::data_dir()
+        .is_some_and(|dir| mm_store::write(&dir, SETTINGS_FILE, &settings.to_toml()).is_ok())
+}
 
 /// How often the analysis thread collects mic samples.
 const POLL: Duration = Duration::from_millis(10);

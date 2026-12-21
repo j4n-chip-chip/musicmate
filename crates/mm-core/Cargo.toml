@@ -9,6 +9,9 @@ publish.workspace = true
 mm-audio.workspace = true
 mm-dsp.workspace = true
 mm-theory.workspace = true
+mm-store.workspace = true
+serde.workspace = true
+toml.workspace = true
 
 [lints]
 workspace = true
