@@ -1,6 +1,9 @@
 //! `mm-store`: saving the app's data on the device.
-//! T1.5: small text files (settings). SQLite comes in T1.9.
+//! Small text files for settings, and a SQLite database for everything else.
 #![forbid(unsafe_code)]
+
+mod db;
+pub use db::{Store, StoreError, Table};
 
 use std::io;
 use std::path::{Path, PathBuf};
