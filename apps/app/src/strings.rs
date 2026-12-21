@@ -127,3 +127,4 @@ pub const PRESET_LOAD: &str = "Use";
 pub const PRESET_DELETE: &str = "Delete";
 pub const PRESET_EMPTY: &str = "No saved setups yet.";
 pub const OUTPUT_DELAY: &str = "Speaker delay (subtracted from the flash)";
+pub const VIBRATE_FAILED: &str = "Vibration did not work";

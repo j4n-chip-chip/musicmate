@@ -39,7 +39,7 @@ pub fn MetronomeScreen() -> Element {
 
     use_future({
         let engine = engine.clone();
-        move || flash_loop(engine.clone(), settings, lit)
+        move || flash_loop(engine.clone(), settings, lit, status)
     });
 
     let act = use_callback({
@@ -210,7 +210,9 @@ async fn flash_loop(
     engine: Engine,
     settings: Signal<mm_core::MetronomeSettings>,
     mut lit: Signal<Option<Hit>>,
+    mut status: Signal<String>,
 ) {
+    let mut vibrate_failed = false;
     let mut waiting: VecDeque<Hit> = VecDeque::new();
     let mut fresh = Vec::new();
     let mut latest: Option<Hit> = None;
@@ -227,8 +229,13 @@ async fn flash_loop(
         while let Some(hit) = waiting.front().copied().filter(|h| h.sample <= audible) {
             waiting.pop_front();
             if hit.sub == 0 && hit.gain > 0.0 {
-                if settings.peek().vibrate {
-                    let _ = mm_core::vibrate(VIBRATE_MS);
+                if settings.peek().vibrate
+                    && !vibrate_failed
+                    && let Err(e) = mm_core::vibrate(VIBRATE_MS)
+                {
+                    // Shown once, so the owner can tell us what the phone said.
+                    vibrate_failed = true;
+                    status.set(format!("{}: {e}", strings::VIBRATE_FAILED));
                 }
                 latest = Some(hit);
             }
