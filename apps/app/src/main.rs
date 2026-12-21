@@ -10,6 +10,7 @@ mod metronome;
 mod metronome_parts;
 mod quest;
 mod quest_games;
+mod scan;
 mod score;
 mod settings;
 mod strings;

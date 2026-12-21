@@ -272,3 +272,22 @@ pub const ABOUT: &str = "About MusicMate";
 pub const VERSION: &str = "Version";
 pub const CREDITS: &str =
     "MusicMate is built with these open-source parts. Thank you to their authors.";
+
+// Scan pages (T2.4)
+pub const SCAN_TITLE: &str = "Scan sheet music";
+pub const SCAN_PICK: &str = "Take photos of the pages (or choose photos or a PDF)";
+pub const SCAN_HINT: &str =
+    "Hold the phone straight over the page, with the whole page inside the photo and good light.";
+pub const PAGE: &str = "Page";
+pub const PAGE_OK: &str = "Looks good";
+pub const PAGE_PDF: &str = "PDF added";
+pub const PHOTO_UNREADABLE: &str = "This is not a photo we can open.";
+pub const PHOTO_SMALL: &str = "The photo is too small. Move closer or use a higher camera setting.";
+pub const PHOTO_BLURRY: &str = "The photo is blurry. Hold still and tap the page to focus.";
+pub const PHOTO_DARK: &str = "The photo is too dark. Find more light.";
+pub const RETAKE: &str = "Remove and retake";
+pub const CHECKING: &str = "Checking…";
+pub const SCAN_BUTTON: &str = "Scan";
+pub const SCAN_NOT_YET: &str =
+    "Scanning needs the MusicMate server, which is not online yet. Nothing has been sent.";
+pub const SCAN_FIX_FIRST: &str = "Retake the pages marked above first.";

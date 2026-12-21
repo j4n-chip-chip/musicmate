@@ -11,6 +11,7 @@ mod drone;
 pub mod journal;
 pub mod library;
 mod metronome;
+pub mod photo;
 pub mod quest;
 mod tuner;
 
