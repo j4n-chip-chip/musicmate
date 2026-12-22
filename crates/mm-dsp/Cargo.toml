@@ -11,6 +11,7 @@ realfft.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+mm-synth.workspace = true
 mm-test-support.workspace = true
 serde.workspace = true
 toml.workspace = true

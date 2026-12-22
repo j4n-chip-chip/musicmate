@@ -3790,6 +3790,7 @@ name = "mm-dsp"
 version = "0.1.0"
 dependencies = [
  "criterion",
+ "mm-synth",
  "mm-test-support",
  "mm-theory",
  "pitch-detection",
