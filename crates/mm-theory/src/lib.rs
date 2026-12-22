@@ -1,12 +1,14 @@
 //! `mm-theory`: notes and other music facts (no I/O).
 #![forbid(unsafe_code)]
 
+mod dictionary;
 mod fingering;
 mod instrument;
 mod key;
 mod pitch;
 mod tempo;
 
+pub use dictionary::{Dictionary, Entry, dictionary};
 pub use fingering::{Chart, Fingering, Spot, fingering_chart};
 pub use instrument::{
     Drum, Instrument, InstrumentError, Transposition, instruments, parse_instruments,

@@ -512,3 +512,18 @@ pub const PAGES_TITLE: &str = "Pages. Turn with a pedal, the arrow keys or a tap
 pub const PAGE_NEXT: &str = "Next page";
 pub const PAGE_BACK: &str = "Page before";
 pub const CLOSE: &str = "Close";
+
+// Rhythm trainer, chord and scale dictionary (T4.7)
+pub const RHYTHM: &str = "Rhythm trainer";
+pub const RHYTHM_HINT: &str = "Press Start, listen to one bar of clicks, then tap every note. Use the phone's speaker or a cable: Bluetooth sound comes too late.";
+pub const RHYTHM_GOOD: &str = "notes in time";
+pub const RHYTHM_NOTE: &str = "note";
+pub const DICTIONARY: &str = "Chord and scale dictionary";
+pub const DICTIONARY_ROOT: &str = "Root note";
+pub const DICTIONARY_KIND: &str = "Scale or chord";
+pub const DICTIONARY_SCALE: &str = "Scale";
+pub const DICTIONARY_CHORD: &str = "Chord";
+pub const DICTIONARY_NOTES: &str = "Notes";
+pub const DICTIONARY_STEPS: &str = "Steps";
+pub const DICTIONARY_HINT: &str =
+    "Steps are counted in the major scale of the root: b3 is the third note, a half step lower.";

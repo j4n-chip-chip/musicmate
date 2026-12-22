@@ -1,0 +1,134 @@
+# Chord and scale dictionary (build plan T4.7). OWNER MUST CHECK.
+# Written by the developer AI on 22 Dec 2026.
+#
+# name   shown in the menu
+# steps  the notes counted from the root, compared with its major scale:
+#        1 to 13, "b" = a half step lower, "bb" = two lower, "#" = one higher
+
+[[scale]]
+name = "Major (Ionian)"
+steps = "1 2 3 4 5 6 7 8"
+
+[[scale]]
+name = "Natural minor (Aeolian)"
+steps = "1 2 b3 4 5 b6 b7 8"
+
+[[scale]]
+name = "Harmonic minor"
+steps = "1 2 b3 4 5 b6 7 8"
+
+[[scale]]
+name = "Melodic minor, going up"
+steps = "1 2 b3 4 5 6 7 8"
+
+[[scale]]
+name = "Dorian"
+steps = "1 2 b3 4 5 6 b7 8"
+
+[[scale]]
+name = "Phrygian"
+steps = "1 b2 b3 4 5 b6 b7 8"
+
+[[scale]]
+name = "Lydian"
+steps = "1 2 3 #4 5 6 7 8"
+
+[[scale]]
+name = "Mixolydian"
+steps = "1 2 3 4 5 6 b7 8"
+
+[[scale]]
+name = "Locrian"
+steps = "1 b2 b3 4 b5 b6 b7 8"
+
+[[scale]]
+name = "Major pentatonic"
+steps = "1 2 3 5 6 8"
+
+[[scale]]
+name = "Minor pentatonic"
+steps = "1 b3 4 5 b7 8"
+
+[[scale]]
+name = "Blues"
+steps = "1 b3 4 b5 5 b7 8"
+
+[[scale]]
+name = "Whole tone"
+steps = "1 2 3 #4 #5 b7 8"
+
+[[chord]]
+name = "Major"
+steps = "1 3 5"
+
+[[chord]]
+name = "Minor (m)"
+steps = "1 b3 5"
+
+[[chord]]
+name = "Diminished (dim)"
+steps = "1 b3 b5"
+
+[[chord]]
+name = "Augmented (aug)"
+steps = "1 3 #5"
+
+[[chord]]
+name = "Suspended second (sus2)"
+steps = "1 2 5"
+
+[[chord]]
+name = "Suspended fourth (sus4)"
+steps = "1 4 5"
+
+[[chord]]
+name = "Sixth (6)"
+steps = "1 3 5 6"
+
+[[chord]]
+name = "Minor sixth (m6)"
+steps = "1 b3 5 6"
+
+[[chord]]
+name = "Dominant seventh (7)"
+steps = "1 3 5 b7"
+
+[[chord]]
+name = "Major seventh (maj7)"
+steps = "1 3 5 7"
+
+[[chord]]
+name = "Minor seventh (m7)"
+steps = "1 b3 5 b7"
+
+[[chord]]
+name = "Minor with major seventh (mMaj7)"
+steps = "1 b3 5 7"
+
+[[chord]]
+name = "Half-diminished seventh (m7b5)"
+steps = "1 b3 b5 b7"
+
+[[chord]]
+name = "Diminished seventh (dim7)"
+steps = "1 b3 b5 bb7"
+
+[[chord]]
+name = "Seventh, suspended fourth (7sus4)"
+steps = "1 4 5 b7"
+
+[[chord]]
+name = "Added ninth (add9)"
+steps = "1 3 5 9"
+
+[[chord]]
+name = "Ninth (9)"
+steps = "1 3 5 b7 9"
+
+[[chord]]
+name = "Major ninth (maj9)"
+steps = "1 3 5 7 9"
+
+[[chord]]
+name = "Minor ninth (m9)"
+steps = "1 b3 5 b7 9"
