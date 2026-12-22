@@ -3773,6 +3773,7 @@ dependencies = [
  "mm-synth",
  "mm-test-support",
  "mm-theory",
+ "mm-transcribe",
  "mm-transpose",
  "pdf-writer",
  "proptest",

@@ -5,6 +5,10 @@
 //! The note-making step is a port of `output_to_notes_polyphonic` from basic-pitch.
 #![forbid(unsafe_code)]
 
+mod resample;
+
+pub use resample::resample;
+
 use thiserror::Error;
 use tract_onnx::prelude::*;
 

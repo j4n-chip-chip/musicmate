@@ -18,6 +18,7 @@ jiff = { workspace = true, features = ["serde"] }
 mm-score.workspace = true
 mm-quest.workspace = true
 mm-transpose.workspace = true
+mm-transcribe.workspace = true
 image.workspace = true
 midly.workspace = true
 hound.workspace = true

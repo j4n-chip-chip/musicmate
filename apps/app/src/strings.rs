@@ -393,7 +393,8 @@ pub const VERSION_RESTORE: &str = "Bring back the score from";
 
 // Listen & Write (T3.4)
 pub const TAKE: &str = "Write down what I play";
-pub const TAKE_HINT: &str = "Play or sing one note at a time. Start right on the first beat. The app writes the notes as a score that you can fix.";
+pub const TAKE_HINT: &str =
+    "Start right on the first beat. The app writes the notes as a score that you can fix.";
 pub const TAKE_BEATS: &str = "Beats in a bar";
 pub const TAKE_SPEED: &str = "Speed in beats a minute (leave empty if you don't know)";
 pub const TAKE_TUNE: &str = "My tune";
@@ -405,3 +406,8 @@ pub const TAKE_SAVED: &str = "Saved in the library";
 pub const TAKE_AGAIN: &str = "Write the last recording again";
 pub const TAKE_ASKED: &str = "Allow the microphone, then tap Record again.";
 pub const TAKE_OPEN: &str = "Open";
+pub const TAKE_WHAT: &str = "What you play";
+pub const TAKE_KINDS: [&str; 2] = ["One note at a time", "Many notes (piano, guitar)"];
+pub const TAKE_MANY_HINT: &str =
+    "This makes a draft. Yellow notes are unsure: please check them. It takes longer to write.";
+pub const TAKE_DRAFT: &str = "draft";

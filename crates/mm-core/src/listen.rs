@@ -6,13 +6,17 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 use mm_audio::MicSamples;
-use mm_score::{Hints, TimedNote, write_melody};
-use mm_theory::Instrument;
+use mm_score::{Hints, Shift, TimedNote, write_chords, write_melody};
+use mm_theory::{Clef, Instrument};
+use mm_transcribe::{BasicPitch, FRAME_HOP, NoteEvent, SAMPLE_RATE};
 
 /// Longest recording, in seconds.
 pub const LONGEST: u32 = 180;
 /// Highest note looked for, like the tuner.
 const MAX_HZ: f64 = 4_500.0;
+
+/// The model's sureness under this marks a note "please check".
+const SURE: f32 = 0.45;
 
 /// Why nothing could be written.
 #[derive(Debug, thiserror::Error)]
@@ -23,6 +27,9 @@ pub enum ListenError {
     /// The pitch finder can't work with this instrument or microphone.
     #[error(transparent)]
     Pitch(#[from] mm_dsp::PitchError),
+    /// The note model failed.
+    #[error(transparent)]
+    Model(#[from] mm_transcribe::TranscribeError),
     /// The score could not be made.
     #[error(transparent)]
     Score(#[from] mm_score::Error),
@@ -66,6 +73,7 @@ pub fn write_down(
             start: n.start,
             end: n.end,
             midi: n.midi,
+            unsure: false,
         })
         .collect();
     if notes.is_empty() {
@@ -83,6 +91,72 @@ pub fn write_down(
         notes: notes.len(),
         bpm: bpm.round() as u32,
     })
+}
+
+/// Write down a recording of many notes at once (piano, guitar) with the
+/// Basic Pitch model. It is slower than [`write_down`] and makes more
+/// mistakes: notes it was unsure about are coloured, see
+/// [`mm_score::UNSURE_COLOR`]. Instruments that read treble and bass (piano,
+/// harp) get two staves, one for each hand.
+///
+/// ```
+/// let piano = mm_theory::instruments().unwrap().into_iter().find(|i| i.name == "Piano").unwrap();
+/// let silence = vec![0.0; 44_100];
+/// let none = mm_core::listen::write_down_many(&silence, 44_100, &piano, None, 4, "x");
+/// assert!(matches!(none, Err(mm_core::listen::ListenError::NoNotes)));
+/// ```
+pub fn write_down_many(
+    samples: &[f32],
+    rate: u32,
+    instrument: &Instrument,
+    bpm: Option<f64>,
+    beats: u8,
+    title: &str,
+) -> Result<Written, ListenError> {
+    let sound = mm_transcribe::resample(samples, rate);
+    let found = BasicPitch::new()?.transcribe(&sound)?;
+    let notes = timed(&found, instrument);
+    if notes.is_empty() {
+        return Err(ListenError::NoNotes);
+    }
+    let hints = Hints {
+        title: title.to_string(),
+        bpm,
+        beats,
+    };
+    let two_staves =
+        instrument.clefs.contains(&Clef::Treble) && instrument.clefs.contains(&Clef::Bass);
+    let (score, bpm) = write_chords(&notes, &hints, two_staves)?;
+    let score = if two_staves {
+        let as_written = Shift {
+            steps: 0,
+            semitones: 0,
+        };
+        score.set_instrument(0, Some(&instrument.name), as_written, None)?
+    } else {
+        mm_transpose::for_instrument(&score, 0, instrument, 0)?
+    };
+    Ok(Written {
+        xml: score.to_musicxml(),
+        notes: notes.len(),
+        bpm: bpm.round() as u32,
+    })
+}
+
+/// The model's notes in seconds, without those the instrument can't play.
+fn timed(found: &[NoteEvent], instrument: &Instrument) -> Vec<TimedNote> {
+    let range = instrument.lowest.midi()..=instrument.highest.midi();
+    let seconds = |frame: usize| (frame * FRAME_HOP) as f64 / f64::from(SAMPLE_RATE);
+    found
+        .iter()
+        .filter(|n| range.contains(&i32::from(n.midi)))
+        .map(|n| TimedNote {
+            start: seconds(n.start),
+            end: seconds(n.end),
+            midi: n.midi,
+            unsure: n.amplitude < SURE,
+        })
+        .collect()
 }
 
 /// Collects the microphone on its own thread, at most [`LONGEST`] seconds.
