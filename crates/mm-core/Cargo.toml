@@ -26,6 +26,7 @@ pdf-writer.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+mm-test-support.workspace = true
 proptest.workspace = true
 
 [lints]

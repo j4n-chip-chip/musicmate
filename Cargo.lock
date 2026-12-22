@@ -3771,6 +3771,7 @@ dependencies = [
  "mm-score",
  "mm-store",
  "mm-synth",
+ "mm-test-support",
  "mm-theory",
  "mm-transpose",
  "pdf-writer",

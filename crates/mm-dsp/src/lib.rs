@@ -1,8 +1,10 @@
 //! `mm-dsp`: sound analysis (no I/O): level meter, pitch detection, tuner engine.
 #![forbid(unsafe_code)]
 
+mod melody;
 mod pitch;
 mod tuner;
+pub use melody::{HeardNote, heard_notes};
 pub use pitch::{Pitch, PitchDetector, PitchError};
 pub use tuner::{Reading, Tuner};
 
