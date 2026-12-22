@@ -108,7 +108,7 @@ pub fn LibraryScreen() -> Element {
                input {
                    r#type: "file",
                    multiple: true,
-                   accept: ".musicxml,.xml,.mxl,.pdf,.png,.jpg,.jpeg",
+                   accept: ".musicxml,.xml,.mxl,.pdf,.png,.jpg,.jpeg,.mp3,.m4a,.aac,.wav,.flac,.ogg",
                    style: "display: block; font-size: 16px; margin-top: 4px;",
                    onchange: import,
                }

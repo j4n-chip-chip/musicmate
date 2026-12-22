@@ -5,11 +5,14 @@ mod beats;
 mod chords;
 mod melody;
 mod pitch;
+mod stretch;
+mod track;
 mod tuner;
 pub use beats::beat_times;
 pub use chords::{HeardChord, heard_chords};
 pub use melody::{HeardNote, heard_notes};
 pub use pitch::{Pitch, PitchDetector, PitchError};
+pub use track::{TRACK_SEMITONES, TRACK_SPEEDS, Track};
 pub use tuner::{Reading, Tuner};
 
 /// Hann window: fades a frame in and out.

@@ -165,7 +165,8 @@ pub const SOURCE_MANUAL: &str = "By hand";
 pub const SOURCE_SCORE: &str = "Sheet music";
 pub const TAB_LIBRARY: &str = "Library";
 pub const LIBRARY_TITLE: &str = "Sheet music library";
-pub const IMPORT: &str = "Add sheet music (MusicXML, MXL, PDF, PNG, JPEG)";
+pub const IMPORT: &str =
+    "Add sheet music (MusicXML, MXL, PDF, PNG, JPEG) or a recording (MP3, M4A, WAV, FLAC, OGG)";
 pub const IMPORTED: &str = "Added";
 pub const SEARCH: &str = "Search title, composer, folder or tag";
 pub const ALL_FOLDERS: &str = "All folders";
@@ -178,7 +179,7 @@ pub const EDIT: &str = "Edit";
 pub const DELETE: &str = "Delete";
 pub const DELETE_LABEL: &str = "Delete this score from the library";
 pub const OPEN_LABEL: &str = "Open";
-pub const LIBRARY_EMPTY: &str = "No sheet music yet. Add a file above.";
+pub const LIBRARY_EMPTY: &str = "Nothing here yet. Add a file above.";
 pub const NOTHING_FOUND: &str = "Nothing matches your search.";
 pub const SETLISTS: &str = "Setlists";
 pub const NEW_SETLIST: &str = "New setlist name";
@@ -194,6 +195,7 @@ pub const KIND_MUSICXML: &str = "MusicXML";
 pub const KIND_MXL: &str = "MusicXML (zipped)";
 pub const KIND_PDF: &str = "PDF";
 pub const KIND_IMAGE: &str = "Photo";
+pub const KIND_AUDIO: &str = "Recording";
 pub const DELETE_SURE: &str = "Tap again to delete";
 pub const PDF_CREDIT: &str = "PDFs shown with pdf.js (Apache-2.0)";
 
@@ -419,3 +421,20 @@ pub const TAKE_KIND_HINTS: [&str; 3] = [
 ];
 /// Added to the title of the score.
 pub const TAKE_KIND_TITLES: [&str; 3] = ["", "draft", "chords"];
+
+// Slow-down player (T3.8).
+pub const REC_OPENING: &str = "Opening the recording...";
+pub const REC_PLACE: &str = "Place in the recording";
+pub const REC_PITCH: &str = "Pitch";
+pub const REC_AS_RECORDED: &str = "as recorded";
+pub const REC_SEMITONES: &str = "half steps";
+pub const REC_LOWER: &str = "One half step lower";
+pub const REC_HIGHER: &str = "One half step higher";
+pub const REC_LOOP_START: &str = "Loop starts here";
+pub const REC_LOOP_END: &str = "Loop ends here";
+pub const REC_NO_LOOP: &str = "No loop";
+pub const REC_LOOPING: &str = "Repeating";
+pub const REC_LOOP_FROM: &str = "The loop starts at";
+pub const REC_LOOP_NEXT: &str = "Now go to its end and tap \"Loop ends here\".";
+pub const REC_MARK: &str = "Mark this place";
+pub const REC_GO: &str = "Go to";

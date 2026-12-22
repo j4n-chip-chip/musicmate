@@ -1,6 +1,7 @@
 //! The output mixer: every sound the app makes, summed in one callback.
 
 use mm_clock::{Accent, Hit, Metronome, Setup};
+use mm_dsp::Track;
 use mm_synth::{Percussion, Player, Sound, Timbre, Voice};
 
 /// Loudness of the reference tone, and of the drone at full volume (0.0..=1.0 peak).
@@ -23,6 +24,14 @@ pub enum Command {
     ScoreSeek(u64),
     /// Loop the playing score between these samples, or `None` to stop looping.
     ScoreLoop(Option<(u64, u64)>),
+    /// Play a recording, or stop it.
+    Track(Option<Box<Track>>),
+    /// Go to a sample of the recording.
+    TrackSeek(u64),
+    /// Repeat between two samples of the recording.
+    TrackLoop(Option<(u64, u64)>),
+    /// Speed (1 = as recorded) and semitones up or down.
+    TrackChange(f64, i32),
 }
 
 /// Sums all sounds into one sample stream. Lives on the audio thread:
@@ -39,6 +48,7 @@ pub struct Mixer {
     played: Option<Hit>,
     position: u64,
     score: Option<Box<Player>>,
+    track: Option<Box<Track>>,
 }
 
 impl Mixer {
@@ -55,6 +65,7 @@ impl Mixer {
             played: None,
             position: 0,
             score: None,
+            track: None,
         }
     }
 
@@ -83,6 +94,12 @@ impl Mixer {
             Command::Score(player) => self.score = player,
             Command::ScoreSeek(pos) => self.score.iter_mut().for_each(|p| p.seek(pos)),
             Command::ScoreLoop(range) => self.score.iter_mut().for_each(|p| p.set_loop(range)),
+            Command::Track(track) => self.track = track,
+            Command::TrackSeek(pos) => self.track.iter_mut().for_each(|t| t.seek(pos)),
+            Command::TrackLoop(range) => self.track.iter_mut().for_each(|t| t.set_loop(range)),
+            Command::TrackChange(speed, up) => {
+                self.track.iter_mut().for_each(|t| t.change(speed, up));
+            }
         }
     }
 
@@ -90,6 +107,11 @@ impl Mixer {
     /// no score is loaded).
     pub fn score_position(&self) -> Option<u64> {
         self.score.as_ref().map(|p| p.position())
+    }
+
+    /// Which sample of the recording plays (`None` without one).
+    pub fn track_position(&self) -> Option<u64> {
+        self.track.as_ref().map(|t| t.position())
     }
 
     /// The next output sample (mono).
@@ -109,6 +131,7 @@ impl Mixer {
             + self.drone.next_sample()
             + self.hit.as_mut().map_or(0.0, Percussion::next_sample)
             + self.score.as_mut().map_or(0.0, |p| p.next_sample())
+            + self.track.as_mut().map_or(0.0, |t| t.next_sample())
     }
 
     /// The metronome hit that started in the last sample, if any.
@@ -147,6 +170,26 @@ mod tests {
         assert!((peak(&mut mixer) - DRONE_LEVEL * 0.5).abs() < 1e-3);
         mixer.apply(Command::Drone(None));
         peak(&mut mixer);
+        assert_eq!(peak(&mut mixer), 0.0);
+    }
+
+    #[test]
+    fn a_recording_plays_changes_and_stops() {
+        let mut mixer = Mixer::new(48_000);
+        assert_eq!(mixer.track_position(), None);
+        let sound = std::sync::Arc::new(vec![8_192_i16; 96_000]);
+        let track = Track::new(sound, 48_000, 48_000);
+        mixer.apply(Command::Track(Some(Box::new(track))));
+        assert!((peak(&mut mixer) - 0.25).abs() < 0.02);
+        assert_eq!(mixer.track_position(), Some(48_000));
+        mixer.apply(Command::TrackChange(0.5, 0));
+        peak(&mut mixer);
+        assert_eq!(mixer.track_position(), Some(72_000));
+        mixer.apply(Command::TrackLoop(Some((0, 24_000))));
+        mixer.apply(Command::TrackSeek(0));
+        peak(&mut mixer);
+        assert_eq!(mixer.track_position(), Some(0));
+        mixer.apply(Command::Track(None));
         assert_eq!(peak(&mut mixer), 0.0);
     }
 

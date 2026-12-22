@@ -17,6 +17,7 @@ mod metronome;
 pub mod photo;
 pub mod playback;
 pub mod quest;
+pub mod recording;
 pub mod review;
 pub mod transpose;
 mod tuner;
@@ -37,7 +38,7 @@ pub use mm_audio::{
     request_mic_permission, vibrate,
 };
 pub use mm_clock::{Accent, GapTrainer, Level, Meter, Setup, SpeedTrainer, TEMPO_RANGE, TapTempo};
-pub use mm_dsp::{PitchError, Reading, meter_fraction};
+pub use mm_dsp::{PitchError, Reading, TRACK_SEMITONES, meter_fraction};
 pub use mm_store::{Store, data_dir};
 pub use mm_synth::{Sound, Timbre};
 pub use mm_theory::{
