@@ -505,3 +505,10 @@ pub const CHECK_HIGH: &str = "cents too high";
 pub const CHECK_LOW: &str = "cents too low";
 pub const CHECK_GRAPH: &str = "Graph of your tuning, note by note; the list below says the same";
 pub const CHECK_LEGEND: &str = "Higher dots are sharper, lower dots are flatter; the green band is in tune. A ring means early or late, a cross means wrong or not heard. The numbers below are bars. The same notes are red in the music.";
+
+// Full screen pages (T4.6)
+pub const PAGES_OPEN: &str = "Full screen pages (for a page pedal)";
+pub const PAGES_TITLE: &str = "Pages. Turn with a pedal, the arrow keys or a tap.";
+pub const PAGE_NEXT: &str = "Next page";
+pub const PAGE_BACK: &str = "Page before";
+pub const CLOSE: &str = "Close";

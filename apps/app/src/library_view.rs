@@ -5,6 +5,7 @@ use dioxus::prelude::*;
 use mm_core::journal::Source;
 use mm_core::library::{self, Entry, FileKind};
 
+use crate::page_view::{PageView, Pages};
 use crate::{score, strings};
 
 // ES modules, named .js so the web view serves them as JavaScript; already minified.
@@ -23,6 +24,8 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
     crate::journal::use_practice(Source::Score, true);
     let mut info = use_signal(|| strings::PDF_LOADING.to_string());
     let mut music = use_signal(|| None::<String>);
+    let mut file = use_signal(Vec::<u8>::new); // the PDF
+    let mut full = use_signal(|| false);
     let dir = mm_core::data_dir().unwrap_or_default();
     let image = (entry.kind == FileKind::Image)
         .then(|| library::read_file(&dir, &entry).ok())
@@ -42,7 +45,14 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
                     Err(e) => e.to_string(),
                 },
                 FileKind::Pdf => match library::read_file(&dir, &entry) {
-                    Ok(bytes) => pdf(&bytes).await,
+                    Ok(bytes) => {
+                        let text = match pdf(&bytes, BOX).await {
+                            Ok(n) => format!("{n} {}", strings::PAGES),
+                            Err(e) => e,
+                        };
+                        file.set(bytes);
+                        text
+                    }
                     Err(e) => format!("{}: {e}", strings::ERROR),
                 },
                 FileKind::Image | FileKind::Audio => String::new(),
@@ -81,6 +91,16 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
             crate::recording::RecordingPlayer { entry: entry.clone() }
         }
         if entry.kind == FileKind::Pdf {
+            if !file.read().is_empty() {
+                button {
+                    style: "padding: 12px; font-size: 16px; margin-bottom: 8px;",
+                    onclick: move |_| full.set(true),
+                    {strings::PAGES_OPEN}
+                }
+            }
+            if full() {
+                PageView { what: Pages::Pdf(file()), onclose: move |()| full.set(false) }
+            }
             div {
                 id: BOX,
                 role: "img",
@@ -92,21 +112,22 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
     }
 }
 
-async fn pdf(bytes: &[u8]) -> String {
+/// Draw every page of a PDF into a box; gives the number of pages.
+pub(crate) async fn pdf(bytes: &[u8], box_id: &str) -> Result<usize, String> {
     let eval = document::eval(include_str!("pdf.js"));
     let sent = eval.send((
         PDFJS.to_string(),
         PDF_WORKER.to_string(),
         base64(bytes),
-        BOX,
+        box_id,
     ));
     match sent.map_err(|e| e.to_string()) {
         Ok(()) => match eval.join::<(i64, String)>().await {
-            Ok((n, _)) if n > 0 => format!("{n} {}", strings::PAGES),
-            Ok((_, why)) => format!("{} ({why})", strings::PDF_FAILED),
-            Err(e) => format!("{}: {e}", strings::ERROR),
+            Ok((n, _)) if n > 0 => Ok(n as usize),
+            Ok((_, why)) => Err(format!("{} ({why})", strings::PDF_FAILED)),
+            Err(e) => Err(format!("{}: {e}", strings::ERROR)),
         },
-        Err(e) => format!("{}: {e}", strings::ERROR),
+        Err(e) => Err(format!("{}: {e}", strings::ERROR)),
     }
 }
 

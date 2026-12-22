@@ -13,19 +13,25 @@ const ROW: &str = "display: flex; gap: 8px; align-items: center; flex-wrap: wrap
 const NUM: &str = "width: 70px; padding: 6px; font-size: 16px;";
 
 #[component]
-pub fn PlayControls(xml: String) -> Element {
+pub fn PlayControls(xml: String, measure: Signal<Option<usize>>) -> Element {
     let Some((playback, names)) = lay_out(&xml, 1.0).ok() else {
         return rsx! {};
     };
     let bars = playback.bars.len().max(1);
     let measures: Vec<usize> = playback.bars.iter().map(|b| b.measure + 1).collect();
     rsx! {
-        Controls { xml, names, bars, measures }
+        Controls { xml, names, bars, measures, measure }
     }
 }
 
 #[component]
-fn Controls(xml: String, names: Vec<String>, bars: usize, measures: Vec<usize>) -> Element {
+fn Controls(
+    xml: String,
+    names: Vec<String>,
+    bars: usize,
+    measures: Vec<usize>,
+    measure: Signal<Option<usize>>,
+) -> Element {
     let mut engine = use_signal(|| None::<AudioEngine>);
     let mut timeline = use_signal(|| None::<Timeline>);
     let mut now = use_signal(String::new);
@@ -58,17 +64,20 @@ fn Controls(xml: String, names: Vec<String>, bars: usize, measures: Vec<usize>) 
                     {
                         timeline.set(None);
                     }
-                    let text = match (timeline.read().as_ref(), pos) {
-                        (Some(t), Some(p)) => match t.bar_at(p) {
-                            Some(b) => format!(
-                                "{} {}",
-                                strings::PLAY_BAR,
-                                measures.get(b).copied().unwrap_or(0)
-                            ),
-                            None => strings::PLAY_COUNTING.to_string(),
-                        },
+                    let bar = match (timeline.read().as_ref(), pos) {
+                        (Some(t), Some(p)) => Some(t.bar_at(p)),
+                        _ => None,
+                    };
+                    let number = bar.flatten().and_then(|b| measures.get(b).copied());
+                    let text = match (bar, number) {
+                        (Some(_), Some(n)) => format!("{} {n}", strings::PLAY_BAR),
+                        (Some(_), None) => strings::PLAY_COUNTING.to_string(),
                         _ => String::new(),
                     };
+                    let here = number.map(|n| n - 1);
+                    if *measure.peek() != here {
+                        measure.set(here);
+                    }
                     if *now.peek() != text {
                         now.set(text);
                     }

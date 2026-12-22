@@ -12,6 +12,7 @@ mod library_view;
 mod listen;
 mod metronome;
 mod metronome_parts;
+mod page_view;
 mod play_check;
 mod quest;
 mod quest_games;
