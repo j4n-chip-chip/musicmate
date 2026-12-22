@@ -42,7 +42,8 @@ pub use mm_dsp::{PitchError, Reading, TRACK_SEMITONES, meter_fraction};
 pub use mm_store::{Store, data_dir};
 pub use mm_synth::{Sound, Timbre};
 pub use mm_theory::{
-    Clef, Instrument, InstrumentError, Pitch, instruments, tempo_name, tempo_names,
+    Chart, Clef, Fingering, Instrument, InstrumentError, Pitch, Spot, fingering_chart, instruments,
+    tempo_name, tempo_names,
 };
 
 const SETTINGS_FILE: &str = "tuner.toml";

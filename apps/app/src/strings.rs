@@ -468,3 +468,17 @@ pub const REC_LOOP_FROM: &str = "The loop starts at";
 pub const REC_LOOP_NEXT: &str = "Now go to its end and tap \"Loop ends here\".";
 pub const REC_MARK: &str = "Mark this place";
 pub const REC_GO: &str = "Go to";
+
+// Fingering charts (T4.3)
+pub const FINGERING: &str = "Fingering";
+pub const FINGERING_CHART: &str = "Fingering chart";
+pub const FINGERING_TAP: &str = "Tap a note to see how to play it.";
+pub const FINGERING_OUT: &str = "This note is outside the instrument's range.";
+pub const FINGERING_SOUNDS: &str = "sounds";
+pub const FINGERING_CHECK: &str =
+    "These charts have not been checked by a teacher yet. If one looks wrong, trust your teacher.";
+pub const STRING: &str = "string";
+pub const FRET: &str = "fret";
+pub const FINGER: &str = "finger";
+pub const HALF_STEPS_UP: &str = "half steps up";
+pub const OR: &str = "or";

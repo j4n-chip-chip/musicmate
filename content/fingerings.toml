@@ -1,0 +1,187 @@
+# Fingerings (build plan T4.3). OWNER MUST CHECK, best with a teacher of each
+# instrument. Written by the developer AI on 22 Dec 2026.
+#
+# Flute, clarinet and saxophone were compared note by note with the published
+# charts of the MuseScore fingering plugin and a saxophone plugin.
+# Oboe and bassoon follow the Woodwind Fingering Guide (wfg.woodwind.org).
+# Its basic charts stop at oboe F6 and bassoon Bb4; the notes above come from
+# its list of other fingerings, so check those first.
+#
+# WOODWIND. Notes are WRITTEN notes. Left hand | right hand.
+#   1 2 3     index, middle and ring finger down on their holes
+#   half-1    only half covered (quarter-1, most-1: a quarter, three quarters)
+#   other     keys, explained in `legend`. A key before the numbers is for the
+#             thumb (or an octave key), one after them for the little finger or side.
+# BRASS. `open` = written notes that sound with no valve (slide all the way in).
+#   `steps` = what to press for 0, 1, 2 ... half steps below an open note.
+#   `thumb_open` = the same with the thumb key held, for notes from `thumb_from` up.
+#   `other` = notes that don't follow the rule.
+# STRINGS. `fingers` = first-position finger for 0, 1, 2 ... half steps above the
+#   open string; `frets` = how many frets. One of the two.
+
+[[woodwind]]
+instruments = ["Flute", "Piccolo"]
+legend = "T = left thumb. G# = left little finger. Eb, C#, C = right little finger. trill-1, trill-2 = the two small trill keys (upper, lower) by the right hand."
+notes = [
+    "C4 = T 1 2 3 | 1 2 3 C", "C#4 = T 1 2 3 | 1 2 3 C#", "D4 = T 1 2 3 | 1 2 3",
+    "Eb4 = T 1 2 3 | 1 2 3 Eb", "E4 = T 1 2 3 | 1 2 Eb", "F4 = T 1 2 3 | 1 Eb",
+    "F#4 = T 1 2 3 | 3 Eb", "G4 = T 1 2 3 | Eb", "G#4 = T 1 2 3 G# | Eb",
+    "A4 = T 1 2 | Eb", "Bb4 = T 1 | 1 Eb", "B4 = T 1 | Eb",
+    "C5 = 1 | Eb", "C#5 = | Eb", "D5 = T 2 3 | 1 2 3",
+    "Eb5 = T 2 3 | 1 2 3 Eb", "E5 = T 1 2 3 | 1 2 Eb", "F5 = T 1 2 3 | 1 Eb",
+    "F#5 = T 1 2 3 | 3 Eb", "G5 = T 1 2 3 | Eb", "G#5 = T 1 2 3 G# | Eb",
+    "A5 = T 1 2 | Eb", "Bb5 = T 1 | 1 Eb", "B5 = T 1 | Eb",
+    "C6 = 1 | Eb", "C#6 = | Eb", "D6 = T 2 3 | Eb",
+    "Eb6 = T 1 2 3 G# | 1 2 3 Eb", "E6 = T 1 2 | 1 2 Eb", "F6 = T 1 3 | 1 Eb",
+    "F#6 = T 1 3 | 3 Eb", "G6 = 1 2 3 | Eb", "G#6 = 2 3 G# | Eb",
+    "A6 = T 2 | 1 Eb", "Bb6 = T | 1 trill-1", "B6 = T 1 3 | trill-2",
+    "C7 = 1 2 3 G# | 1",
+]
+
+[[woodwind]]
+instruments = ["Clarinet in Bb", "Clarinet in A", "Bass clarinet in Bb"]
+legend = "T = left thumb hole. R = register key (left thumb). A, G# (before the numbers) = throat keys at the top, left index finger. C#/G# = left little or ring finger side key. Eb/Bb = lowest right side key. E/B, F/C, F#/C#, Ab/Eb = right little finger. low-Eb = extra key of the bass clarinet."
+notes = [
+    "Eb3 = T 1 2 3 | 1 2 3 low-Eb", "E3 = T 1 2 3 | 1 2 3 E/B", "F3 = T 1 2 3 | 1 2 3 F/C",
+    "F#3 = T 1 2 3 | 1 2 3 F#/C#", "G3 = T 1 2 3 | 1 2 3", "G#3 = T 1 2 3 | 1 2 3 Ab/Eb",
+    "A3 = T 1 2 3 | 1 2", "Bb3 = T 1 2 3 | 1", "B3 = T 1 2 3 | 2",
+    "C4 = T 1 2 3 |", "C#4 = T 1 2 3 C#/G# |", "D4 = T 1 2 |",
+    "Eb4 = T 1 2 | Eb/Bb", "E4 = T 1 |", "F4 = T |",
+    "F#4 = 1 |", "G4 = |", "G#4 = G# |",
+    "A4 = A |", "Bb4 = R A |", "B4 = R T 1 2 3 | 1 2 3 E/B",
+    "C5 = R T 1 2 3 | 1 2 3 F/C", "C#5 = R T 1 2 3 | 1 2 3 F#/C#", "D5 = R T 1 2 3 | 1 2 3",
+    "Eb5 = R T 1 2 3 | 1 2 3 Ab/Eb", "E5 = R T 1 2 3 | 1 2", "F5 = R T 1 2 3 | 1",
+    "F#5 = R T 1 2 3 | 2", "G5 = R T 1 2 3 |", "G#5 = R T 1 2 3 C#/G# |",
+    "A5 = R T 1 2 |", "Bb5 = R T 1 2 | Eb/Bb", "B5 = R T 1 |",
+    "C6 = R T |", "C#6 = R T 2 3 | 1 2", "D6 = R T 2 3 | 1 Ab/Eb",
+    "Eb6 = R T 2 3 | 2 Ab/Eb", "E6 = R T 2 3 | Ab/Eb", "F6 = R T 2 3 C#/G# | Ab/Eb",
+    "F#6 = R T 2 | Ab/Eb", "G6 = R T 2 | 1 2 Ab/Eb", "G#6 = R T 2 3 | 1 3 F#/C#",
+    "A6 = R T 2 3 | F/C", "Bb6 = R T G# 2 3 C#/G# | Ab/Eb", "B6 = R T G# 1 2 | 1 2",
+    "C7 = R T G# 1 | 1 F#/C#",
+]
+
+[[woodwind]]
+instruments = ["Soprano saxophone in Bb", "Alto saxophone in Eb", "Tenor saxophone in Bb", "Baritone saxophone in Eb"]
+legend = "O = octave key (left thumb). G#, C#, B, Bb = left little finger. palm-D, palm-Eb, palm-F = left palm keys. side-Bb, side-E, high-F# = right hand side keys. Eb, C = right little finger."
+notes = [
+    "Bb3 = 1 2 3 Bb | 1 2 3 C", "B3 = 1 2 3 B | 1 2 3 C", "C4 = 1 2 3 | 1 2 3 C",
+    "C#4 = 1 2 3 C# | 1 2 3 C", "D4 = 1 2 3 | 1 2 3", "Eb4 = 1 2 3 | 1 2 3 Eb",
+    "E4 = 1 2 3 | 1 2", "F4 = 1 2 3 | 1", "F#4 = 1 2 3 | 2",
+    "G4 = 1 2 3 |", "G#4 = 1 2 3 G# |", "A4 = 1 2 |",
+    "Bb4 = 1 2 | side-Bb", "B4 = 1 |", "C5 = 2 |",
+    "C#5 = |", "D5 = O 1 2 3 | 1 2 3", "Eb5 = O 1 2 3 | 1 2 3 Eb",
+    "E5 = O 1 2 3 | 1 2", "F5 = O 1 2 3 | 1", "F#5 = O 1 2 3 | 2",
+    "G5 = O 1 2 3 |", "G#5 = O 1 2 3 G# |", "A5 = O 1 2 |",
+    "Bb5 = O 1 2 | side-Bb", "B5 = O 1 |", "C6 = O 2 |",
+    "C#6 = O |", "D6 = O palm-D |", "Eb6 = O palm-D palm-Eb |",
+    "E6 = O palm-D palm-Eb | side-E", "F6 = O palm-D palm-Eb palm-F | side-E",
+    "F#6 = O palm-D palm-Eb palm-F | side-E high-F#",
+]
+
+[[woodwind]]
+instruments = ["Oboe", "English horn"]
+legend = "I = first octave key (left thumb). II = second octave key (side of the left index finger). half-1 = index finger rolled off the small hole. G#, B, Bb = left little finger. Eb, C, C# = right little finger (Eb after the left hand: the left Eb key). F = right F key."
+notes = [
+    "Bb3 = 1 2 3 Bb | 1 2 3 C", "B3 = 1 2 3 B | 1 2 3 C", "C4 = 1 2 3 | 1 2 3 C",
+    "C#4 = 1 2 3 | 1 2 3 C#", "D4 = 1 2 3 | 1 2 3", "Eb4 = 1 2 3 | 1 2 3 Eb",
+    "E4 = 1 2 3 | 1 2", "F4 = 1 2 3 | 1 2 F", "F#4 = 1 2 3 | 1",
+    "G4 = 1 2 3 |", "G#4 = 1 2 3 G# |", "A4 = 1 2 |",
+    "Bb4 = 1 2 | 1", "B4 = 1 |", "C5 = 1 | 1",
+    "C#5 = half-1 2 3 | 1 2 3 C#", "D5 = half-1 2 3 | 1 2 3", "Eb5 = half-1 2 3 | 1 2 3 Eb",
+    "E5 = I 1 2 3 | 1 2", "F5 = I 1 2 3 | 1 2 F", "F#5 = I 1 2 3 | 1",
+    "G5 = I 1 2 3 |", "G#5 = I 1 2 3 G# |", "A5 = II 1 2 |",
+    "Bb5 = II 1 2 | 1", "B5 = II 1 |", "C6 = II 1 | 1",
+    "C#6 = 2 3 | 1 C", "D6 = half-1 2 3 | C", "Eb6 = half-1 2 3 B | 2 3",
+    "E6 = I half-1 2 3 G# Eb | 2 3", "F6 = I half-1 2 G# Eb | 2 3", "F#6 = I 1 2 | 1 2 F",
+    "G6 = I 1 3 | 1", "G#6 = I 1 3 B | 2 3", "A6 = I half-1 3 | 2",
+]
+
+[[woodwind]]
+instruments = ["Bassoon", "Contrabassoon"]
+legend = "Before the numbers, left thumb: Bb, B, C, D = low keys, C# = C# key, W = whisper key, high-A, high-B, high-D = the keys above it. After the numbers, left little finger: Eb, C#; sliver-Eb = small key between the fingers. Right thumb (before the numbers): E = pancake key, Bb, F#, G#. Right little finger (after the numbers): F, G#."
+notes = [
+    "Bb1 = Bb B C D 1 2 3 | E 1 2 3 F", "B1 = B C D 1 2 3 | E 1 2 3 F", "C2 = C D 1 2 3 | E 1 2 3 F",
+    "C#2 = C D 1 2 3 C# | E 1 2 3 F", "D2 = D 1 2 3 | E 1 2 3 F", "Eb2 = D 1 2 3 Eb | E 1 2 3 F",
+    "E2 = W 1 2 3 | E 1 2 3 F", "F2 = W 1 2 3 | 1 2 3 F", "F#2 = W 1 2 3 | F# 1 2 3 F",
+    "G2 = W 1 2 3 | 1 2 3", "G#2 = W 1 2 3 | 1 2 3 G#", "A2 = W 1 2 3 | 1 2",
+    "Bb2 = W 1 2 3 | Bb 1 2", "B2 = W 1 2 3 | 1", "C3 = W 1 2 3 |",
+    "C#3 = D C# W 1 2 3 |", "D3 = W 1 2 |", "Eb3 = W 1 3 |",
+    "E3 = W 1 |", "F3 = W |", "F#3 = W quarter-1 2 3 | F# 1 2 3 F",
+    "G3 = W half-1 2 3 Eb | 1 2 3", "G#3 = W most-1 2 3 | 1 2 3 G#", "A3 = 1 2 3 | 1 2",
+    "Bb3 = 1 2 3 | Bb 1 2", "B3 = 1 2 3 | 1", "C4 = 1 2 3 |",
+    "C#4 = D C# 1 2 3 |", "D4 = 1 2 |", "Eb4 = 1 2 | 1 2 3",
+    "E4 = 1 3 Eb | 1 2 3", "F4 = 1 3 Eb | 1 2", "F#4 = 2 3 Eb | Bb 1 2",
+    "G4 = W half-1 2 3 Eb | 1 F", "G#4 = W most-1 2 3 Eb | 3", "A4 = high-A C# 1 2 3 Eb | 3",
+    "Bb4 = high-A C# 1 2 3 Eb | 1 2 F", "B4 = high-B 1 2 Eb | Bb 1 2 F", "C5 = high-B 1 Eb | Bb 1 2 F",
+    "C#5 = high-D high-B 1 3 Eb | 1 3", "D5 = high-D half-2 3 Eb | Bb 3 F",
+    "Eb5 = high-D sliver-Eb 3 Eb | Bb 3 G#", "E5 = C# half-1 2 3 | G# 1 2 3 F",
+]
+
+[[brass]]
+instruments = ["Trumpet in Bb", "Trumpet in C"]
+legend = "The numbers are the valves to press; valve 1 is nearest to you."
+open = ["C4", "G4", "C5", "E5", "G5", "C6"]
+steps = ["open", "2", "1", "1 2", "2 3", "1 3", "1 2 3"]
+
+[[brass]]
+instruments = ["Horn in F"]
+legend = "Double horn. The numbers are the valves to press. T = hold the thumb key too (B flat side)."
+open = ["C3", "G3", "C4", "E4", "G4"]
+steps = ["open", "2", "1", "1 2", "2 3", "1 3", "1 2 3"]
+thumb_open = ["C5", "F5", "G5", "C6"]
+thumb_from = "G#4"
+
+[[brass]]
+instruments = ["Euphonium"]
+legend = "The numbers are the valves to press. With only three valves, press the one after \"or\"."
+open = ["Bb2", "F3", "Bb3", "D4", "F4", "Bb4"]
+steps = ["open", "2", "1", "1 2", "2 3", "4 or 1 3", "2 4 or 1 2 3"]
+
+[[brass]]
+instruments = ["Tuba"]
+legend = "B flat tuba with four valves. The numbers are the valves to press. With only three valves, press the one after \"or\"."
+open = ["Bb1", "F2", "Bb2", "D3", "F3", "Bb3", "D4", "F4"]
+steps = ["open", "2", "1", "1 2", "2 3", "4 or 1 3", "2 4 or 1 2 3"]
+other = ["Eb1 = 1 2 4", "D1 = 2 3 4"]
+
+[[brass]]
+instruments = ["Trombone"]
+legend = "The number is the slide position: 1 is all the way in, 7 is all the way out."
+open = ["Bb2", "F3", "Bb3", "D4", "F4", "Bb4", "D5", "F5"]
+steps = ["1", "2", "3", "4", "5", "6", "7"]
+other = ["F#4 = 3 (a little closer in)", "G4 = 2 (a little closer in)"]
+
+[[strings]]
+instruments = ["Violin", "Viola"]
+legend = "First position. low = finger pulled back, high = finger stretched up. Notes without a finger number are in a higher position."
+fingers = ["open", "1 low", "1", "2 low", "2 high", "3", "4 low", "4"]
+
+[[strings]]
+instruments = ["Cello"]
+legend = "First position. Notes without a finger number are in a higher position."
+fingers = ["open", "1 low", "1", "2", "3", "4", "4 (stretched)"]
+
+[[strings]]
+instruments = ["Double bass"]
+legend = "Half position for the first half step, then first position. Notes without a finger number are in a higher position."
+fingers = ["open", "1 (half position)", "1", "2", "4"]
+
+[[strings]]
+instruments = ["Guitar", "Guitar (Drop D)", "Guitar (DADGAD)", "Guitar (Open G)", "Guitar (Open D)"]
+legend = "String 1 is the thinnest string. Fret 0 is the open string."
+frets = 19
+
+[[strings]]
+instruments = ["Bass guitar"]
+legend = "String 1 is the thinnest string. Fret 0 is the open string."
+frets = 24
+
+[[strings]]
+instruments = ["Ukulele"]
+legend = "String 1 is the one nearest the floor. Fret 0 is the open string."
+frets = 12
+
+# Shown above the chart.
+[caution]
+"Contrabassoon" = "This is the bassoon chart. The high notes are different on many contrabassoons; ask your teacher."
+"Bass clarinet in Bb" = "This is the clarinet chart. The highest notes (from C#6) are different on many bass clarinets; ask your teacher."

@@ -4,6 +4,7 @@
 mod drone;
 mod edit_tools;
 mod export;
+mod fingering;
 mod journal;
 mod library;
 mod library_parts;
