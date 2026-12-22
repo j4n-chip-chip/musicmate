@@ -148,6 +148,34 @@ pub fn sight_reading(level: &SightLevel, instrument: &Instrument, seed: u64) -> 
     })
 }
 
+/// A new rhythm of a level, all on one note (T4.7).
+///
+/// ```
+/// let level = &mm_quest::sight_levels().unwrap()[2];
+/// let rhythm = mm_quest::rhythm_reading(level, 1).unwrap();
+/// assert_eq!(rhythm.bars.len(), 8);
+/// ```
+pub fn rhythm_reading(level: &SightLevel, seed: u64) -> Option<Exercise> {
+    let mut rng = Rng::new(seed);
+    let beats = rng.pick(&level.beats)?;
+    let note = Pitch::new(Step::B, 0, 4)?;
+    let bars = rhythm(level, usize::from(beats) * 2, &mut rng)?
+        .into_iter()
+        .map(|bar| {
+            bar.into_iter()
+                .map(|n| ((n > 0).then_some(note), n.unsigned_abs()))
+                .collect()
+        })
+        .collect();
+    Some(Exercise {
+        fifths: 0,
+        beats,
+        bpm: level.bpm,
+        clef: Clef::Treble,
+        bars,
+    })
+}
+
 /// The next note: not too far, and always near enough to get home in time.
 fn step(
     at: usize,
@@ -221,6 +249,29 @@ fn scale(fifths: i8, clef: Clef, instrument: &Instrument) -> Option<Vec<Pitch>> 
 }
 
 impl Exercise {
+    /// Every note (not rests): its bar, its place in the bar with rests
+    /// counted, both from 0, and its start in ms.
+    ///
+    /// ```
+    /// let level = &mm_quest::sight_levels().unwrap()[0]; // 60 beats a minute
+    /// let starts = mm_quest::rhythm_reading(level, 1).unwrap().starts_ms();
+    /// assert_eq!(starts[0], (0, 0, 0.0));
+    /// assert_eq!(starts[1].2 % 1000.0, 0.0);
+    /// ```
+    pub fn starts_ms(&self) -> Vec<(usize, usize, f64)> {
+        let lengths: Vec<u8> = self.bars.iter().flatten().map(|n| n.1).collect();
+        let places = self
+            .bars
+            .iter()
+            .enumerate()
+            .flat_map(|(b, bar)| bar.iter().enumerate().map(move |(n, note)| (b, n, note.0)));
+        places
+            .zip(crate::onsets_ms(&lengths, f64::from(self.bpm)))
+            .filter(|((_, _, pitch), _)| pitch.is_some())
+            .map(|((b, n, _), ms)| (b, n, ms))
+            .collect()
+    }
+
     /// The exercise as MusicXML, with written notes; the caller adds the
     /// instrument.
     ///

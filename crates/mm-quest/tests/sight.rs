@@ -1,7 +1,7 @@
 //! T4.4: every exercise fits the instrument, the key and the level's rules.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use mm_quest::{SightLevel, major_key, sight_levels, sight_reading};
+use mm_quest::{SightLevel, major_key, rhythm_reading, sight_levels, sight_reading};
 use mm_theory::{Pitch, instruments};
 use proptest::prelude::*;
 
@@ -84,5 +84,31 @@ proptest! {
     #[test]
     fn exercises_fit_range_key_and_level(level in 0_usize..5, i in 0_usize..41, seed in any::<u64>()) {
         check(&sight_levels().unwrap()[level], i, seed);
+    }
+}
+
+#[test]
+fn rhythms_have_full_bars_and_right_starts() {
+    for level in sight_levels().unwrap() {
+        for seed in 0..50 {
+            let e = rhythm_reading(&level, seed).unwrap();
+            assert_eq!(e.bars.len(), level.bars);
+            let beat = 60_000.0 / f64::from(e.bpm);
+            let mut starts = e.starts_ms().into_iter();
+            for (b, bar) in e.bars.iter().enumerate() {
+                let mut at = 0_u8;
+                for (n, (pitch, length)) in bar.iter().enumerate() {
+                    if pitch.is_some() {
+                        let ms = beat * (b as f64 * f64::from(e.beats) + f64::from(at) / 2.0);
+                        let (bar, note, start) = starts.next().unwrap();
+                        assert_eq!((bar, note), (b, n));
+                        assert!((start - ms).abs() < 0.01, "{start} {ms}");
+                    }
+                    at += length;
+                }
+                assert_eq!(at, e.beats * 2, "{} {seed}", level.name);
+            }
+            assert_eq!(starts.next(), None);
+        }
     }
 }

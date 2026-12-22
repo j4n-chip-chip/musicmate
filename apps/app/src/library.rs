@@ -130,6 +130,14 @@ pub fn LibraryScreen() -> Element {
                crate::sight::SightPanel {}
            }
            details { style: "margin: 8px 0;",
+               summary { {strings::RHYTHM} }
+               crate::sight::SightPanel { rhythm: true }
+           }
+           details { style: "margin: 8px 0;",
+               summary { {strings::DICTIONARY} }
+               crate::dictionary::DictionaryPanel {}
+           }
+           details { style: "margin: 8px 0;",
                summary { {strings::FINGERING_CHART} }
                crate::fingering::FingeringPanel { whole: true }
            }

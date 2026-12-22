@@ -3,15 +3,13 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::time::Duration;
 
 use dioxus::prelude::*;
-use mm_core::quest::{
-    Game, Judgement, Prompt, judge_taps, key_name, major_key, note_name, onsets_ms,
-};
-use mm_core::{AudioEngine, Clef, Command, Hit, Meter, Setup, Sound};
+use mm_core::quest::{Game, Judgement, Prompt, key_name, major_key, note_name, onsets_ms};
+use mm_core::{AudioEngine, Clef};
 
-use crate::{error_text, strings};
+use crate::strings;
+use crate::tapping::Tapper;
 
 /// Rhythm Runner tempo.
 const RHYTHM_BPM: f64 = 80.0;
@@ -159,7 +157,7 @@ pub fn length_name(eighths: u8) -> &'static str {
     }
 }
 
-fn judgement_name(j: Judgement) -> &'static str {
+pub fn judgement_name(j: Judgement) -> &'static str {
     match j {
         Judgement::Perfect => strings::PERFECT,
         Judgement::Good => strings::GOOD,
@@ -171,126 +169,15 @@ fn judgement_name(j: Judgement) -> &'static str {
 
 pub(crate) type Engine = Rc<RefCell<Option<AudioEngine>>>;
 
-/// What Rhythm Runner is doing.
-#[derive(Clone, PartialEq)]
-enum Phase {
-    Ready,
-    /// Clicks are playing; the tapped bar starts at this sample once known.
-    Running(Option<u64>),
-    Judged(Vec<Judgement>, usize),
-}
-
-/// Plays one count-in bar of clicks, then judges taps on the next bar
-/// against the speaker's own sample clock (output delay already taken off).
-// shortcut: touch-screen delay is not measured, only the sound output delay; add a tap-calibration step if players are judged late on real phones.
+/// Tap one bar after a bar of clicks, then see how close each tap was.
 #[component]
 pub fn RhythmRunner(beats: u8, lengths: Vec<u8>, on_done: EventHandler<bool>) -> Element {
-    let engine: Engine = use_hook(|| Rc::new(RefCell::new(None)));
-    let mut phase = use_signal(|| Phase::Ready);
-    let mut taps = use_signal(Vec::<u64>::new);
-    let mut status = use_signal(String::new);
-    let bar_ms = f64::from(beats) * 60_000.0 / RHYTHM_BPM;
-    let notes = onsets_ms(&lengths, RHYTHM_BPM);
-
-    use_future({
-        let engine = engine.clone();
-        let notes = notes.clone();
-        move || {
-            let engine = engine.clone();
-            let notes = notes.clone();
-            async move {
-                let mut hits: Vec<Hit> = Vec::new();
-                loop {
-                    tokio::time::sleep(Duration::from_millis(15)).await;
-                    let Phase::Running(start) = phase.peek().clone() else {
-                        continue;
-                    };
-                    let mut slot = engine.borrow_mut();
-                    let Some(e) = slot.as_mut() else { continue };
-                    e.take_hits(&mut hits);
-                    let rate = f64::from(e.rate());
-                    let start = start.or_else(|| {
-                        hits.iter()
-                            .find(|h| h.bar == 1 && h.pulse == 0 && h.sub == 0)
-                            .map(|h| h.sample)
-                    });
-                    let Some(start) = start else { continue };
-                    let ms = |s: u64| (s as f64 - start as f64) * 1000.0 / rate;
-                    let over = e
-                        .audible_sample()
-                        .is_some_and(|now| ms(now) > bar_ms + mm_core::quest::WINDOW_MS);
-                    if !over {
-                        phase.set(Phase::Running(Some(start)));
-                        continue;
-                    }
-                    e.send(Command::Metronome(None));
-                    let tapped: Vec<f64> = taps.peek().iter().map(|&s| ms(s)).collect();
-                    let (j, extra) = judge_taps(&notes, &tapped);
-                    phase.set(Phase::Judged(j, extra));
-                }
-            }
-        }
-    });
-    use_drop({
-        let engine = engine.clone();
-        move || {
-            if let Some(e) = engine.borrow_mut().as_mut() {
-                e.send(Command::Metronome(None));
-            }
-        }
-    });
-
-    let start = {
-        let engine = engine.clone();
-        move |_| {
-            let mut slot = engine.borrow_mut();
-            if slot.is_none() {
-                match AudioEngine::start() {
-                    Ok(e) => *slot = Some(e),
-                    Err(e) => return status.set(error_text(&e)),
-                }
-            }
-            if let Some(e) = slot.as_mut() {
-                e.send(Command::Metronome(Some((
-                    Setup::new(RHYTHM_BPM, Meter::simple(u32::from(beats))),
-                    Sound::Click,
-                ))));
-            }
-            taps.write().clear();
-            phase.set(Phase::Running(None));
-        }
-    };
-    let tap = {
-        let engine = engine.clone();
-        move |_| {
-            if let Some(now) = engine
-                .borrow()
-                .as_ref()
-                .and_then(AudioEngine::audible_sample)
-            {
-                taps.write().push(now);
-            }
-        }
-    };
-
-    let current = phase();
+    let mut judged = use_signal(|| None::<(Vec<Judgement>, usize)>);
     rsx! {
         BarView { lengths: lengths.clone() }
         p { "{beats} {strings::BEATS_IN_BAR} · {RHYTHM_BPM:.0} BPM" }
-        match current {
-            Phase::Ready => rsx! {
-                button { style: "padding: 14px 28px; font-size: 18px;", aria_label: strings::START_RHYTHM, onclick: start, {strings::START_RHYTHM} }
-            },
-            Phase::Running(at) => rsx! {
-                p { style: "font-size: 20px;", if at.is_some() { {strings::NOW_TAP} } else { {strings::LISTEN} } }
-                button {
-                    aria_label: strings::TAP_NOTE_LABEL,
-                    style: "width: 100%; padding: 40px; font-size: 28px; touch-action: manipulation;",
-                    onpointerdown: tap,
-                    {strings::TAP_NOTE}
-                }
-            },
-            Phase::Judged(j, extra) => {
+        if let Some((j, extra)) = judged() {
+            {
                 let right = mm_core::quest::rhythm_right(&j, extra);
                 let names: Vec<&str> = j.iter().map(|x| judgement_name(*x)).collect();
                 rsx! {
@@ -298,8 +185,15 @@ pub fn RhythmRunner(beats: u8, lengths: Vec<u8>, on_done: EventHandler<bool>) ->
                     button { style: "padding: 14px 28px; font-size: 18px;", aria_label: strings::NEXT, onclick: move |_| on_done.call(right), {strings::NEXT} }
                 }
             }
+        } else {
+            Tapper {
+                beats,
+                bpm: RHYTHM_BPM,
+                notes: onsets_ms(&lengths, RHYTHM_BPM),
+                bars: 1,
+                onjudged: move |r| judged.set(Some(r)),
+            }
         }
-        if !status().is_empty() { p { role: "alert", "{status}" } }
     }
 }
 
