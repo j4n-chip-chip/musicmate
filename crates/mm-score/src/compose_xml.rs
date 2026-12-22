@@ -85,7 +85,7 @@ fn escape(text: &str) -> String {
 }
 
 /// (step, alter, octave) of a MIDI note as it is usually written in a key.
-fn spell(midi: u8, fifths: i32) -> (char, i32, i32) {
+pub(crate) fn spell(midi: u8, fifths: i32) -> (char, i32, i32) {
     let class = i32::from(midi % 12);
     // Places on the line of fifths (F = -1, C = 0, G = 1, ...): the key's own
     // seven notes, the two before them (flatter) and the three after.

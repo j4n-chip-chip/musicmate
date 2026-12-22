@@ -1,5 +1,5 @@
-//! Listen & Write (T3.4): record one instrument, one note at a time, and get
-//! a score in the library.
+//! Listen & Write (T3.4 to T3.6): record one instrument and get a score of
+//! the notes, or of the chord names, in the library.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -7,7 +7,7 @@ use std::time::Duration;
 use dioxus::prelude::*;
 use mm_core::journal::open_store;
 use mm_core::library::{self, Entry};
-use mm_core::listen::{LONGEST, Recorder, write_down, write_down_many};
+use mm_core::listen::{LONGEST, Recorder, write_down, write_down_many, write_down_names};
 use mm_core::{AudioEngine, Instrument, MicPermission};
 
 use crate::transpose::{Menu, owned};
@@ -23,22 +23,21 @@ struct Job {
     bpm: Option<f64>,
     beats: u8,
     title: String,
-    /// Many notes at once.
-    many: bool,
+    /// Place in [`strings::TAKE_KINDS`].
+    kind: usize,
 }
 
 /// Write the recording down and put it in the library.
 fn save(job: &Job) -> Result<Entry, String> {
     let (samples, rate) = &*job.sound;
-    let write = if job.many {
-        write_down_many
-    } else {
-        write_down
+    let write = match job.kind {
+        0 => write_down,
+        1 => write_down_many,
+        _ => write_down_names,
     };
-    let title = if job.many {
-        format!("{} ({})", job.title, strings::TAKE_DRAFT)
-    } else {
-        job.title.clone()
+    let title = match strings::TAKE_KIND_TITLES.get(job.kind) {
+        Some(kind) if !kind.is_empty() => format!("{} ({kind})", job.title),
+        _ => job.title.clone(),
     };
     let written = write(samples, *rate, &job.instrument, job.bpm, job.beats, &title)
         .map_err(|e| e.to_string())?;
@@ -66,7 +65,7 @@ pub fn ListenPanel(
         let same = |i: &Instrument| Some(&i.name) == mine.as_ref().map(|m| &m.name);
         all.iter().position(same).unwrap_or(0)
     });
-    let mut many = use_signal(|| 0_usize);
+    let mut kind = use_signal(|| 0_usize);
     let mut beats = use_signal(|| 0_usize);
     let mut bpm = use_signal(String::new);
     let mut title = use_signal(|| strings::TAKE_TUNE.to_string());
@@ -96,7 +95,7 @@ pub fn ListenPanel(
             bpm: known,
             beats: BEATS.get(beats()).copied().unwrap_or(4),
             title: title(),
-            many: many() == 1,
+            kind: kind(),
         };
         busy.set(true);
         saved.set(None);
@@ -176,11 +175,11 @@ pub fn ListenPanel(
             Menu {
                 label: strings::TAKE_WHAT,
                 names: owned(&strings::TAKE_KINDS),
-                value: many(),
-                onset: move |i| many.set(i),
+                value: kind(),
+                onset: move |i| kind.set(i),
             }
-            if many() == 1 {
-                p { {strings::TAKE_MANY_HINT} }
+            if let Some(hint) = strings::TAKE_KIND_HINTS.get(kind()).filter(|h| !h.is_empty()) {
+                p { {*hint} }
             }
             Menu {
                 label: strings::TAKE_BEATS,

@@ -1,13 +1,14 @@
-//! Listen & Write, level A (T3.4): record one instrument playing one note
-//! at a time, and write it down as a score.
+//! Listen & Write: record an instrument and write it down as a score, one
+//! note at a time (T3.4), many notes (T3.5) or the chord names (T3.6).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 use mm_audio::MicSamples;
-use mm_score::{Hints, Shift, TimedNote, write_chords, write_melody};
-use mm_theory::{Clef, Instrument};
+use mm_dsp::{HeardChord, beat_times, heard_chords};
+use mm_score::{BeatChord, Hints, Shift, TimedNote, write_chord_names, write_chords, write_melody};
+use mm_theory::{ChordQuality, Clef, Instrument};
 use mm_transcribe::{BasicPitch, FRAME_HOP, NoteEvent, SAMPLE_RATE};
 
 /// Longest recording, in seconds.
@@ -141,6 +142,69 @@ pub fn write_down_many(
         notes: notes.len(),
         bpm: bpm.round() as u32,
     })
+}
+
+/// Write down the chord names of a recording, one chord a beat at most, with
+/// the notes of each chord to play along. Works best on one instrument that
+/// plays full chords.
+///
+/// ```
+/// let guitar = mm_theory::instruments().unwrap().into_iter().find(|i| i.name == "Guitar").unwrap();
+/// let silence = vec![0.0; 44_100];
+/// let none = mm_core::listen::write_down_names(&silence, 44_100, &guitar, None, 4, "x");
+/// assert!(matches!(none, Err(mm_core::listen::ListenError::NoNotes)));
+/// ```
+pub fn write_down_names(
+    samples: &[f32],
+    rate: u32,
+    instrument: &Instrument,
+    bpm: Option<f64>,
+    beats: u8,
+    title: &str,
+) -> Result<Written, ListenError> {
+    let times = beat_times(samples, rate, bpm);
+    let mut chords = heard_chords(samples, rate, &times, usize::from(beats));
+    let last = chords.iter().rposition(Option::is_some);
+    chords.truncate(last.map_or(0, |l| l + 1));
+    if chords.is_empty() {
+        return Err(ListenError::NoNotes);
+    }
+    let mut gaps: Vec<f64> = times.windows(2).map(|w| w[1] - w[0]).collect();
+    gaps.sort_by(f64::total_cmp);
+    let beat = gaps.get(gaps.len() / 2).copied().unwrap_or(0.6);
+    let bpm = bpm.unwrap_or(60.0 / beat).round();
+    let named: Vec<Option<BeatChord>> = chords.iter().map(|c| c.map(name)).collect();
+    let hints = Hints {
+        title: title.to_string(),
+        bpm: Some(bpm),
+        beats,
+    };
+    let score = write_chord_names(&named, &hints)?;
+    let score = mm_transpose::for_instrument(&score, 0, instrument, 0)?;
+    Ok(Written {
+        xml: score.to_musicxml(),
+        notes: named.iter().flatten().map(|c| c.steps.len()).sum(),
+        bpm: bpm as u32,
+    })
+}
+
+fn name(chord: HeardChord) -> BeatChord {
+    let kind = match chord.quality {
+        ChordQuality::Major => "",
+        ChordQuality::Minor => "m",
+        ChordQuality::Diminished => "dim",
+        ChordQuality::Augmented => "aug",
+        ChordQuality::Dominant7 => "7",
+        ChordQuality::Major7 => "maj7",
+        ChordQuality::Minor7 => "m7",
+        ChordQuality::HalfDiminished7 => "m7b5",
+        ChordQuality::Diminished7 => "dim7",
+    };
+    BeatChord {
+        root: chord.root,
+        steps: chord.steps(),
+        kind: kind.into(),
+    }
 }
 
 /// The model's notes in seconds, without those the instrument can't play.

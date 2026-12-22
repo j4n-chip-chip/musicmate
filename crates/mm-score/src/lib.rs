@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 mod check;
+mod chord_sheet;
 mod command;
 mod compose;
 mod compose_xml;
@@ -18,6 +19,7 @@ mod signature;
 mod xml;
 
 pub use check::{BarProblem, bar_problems};
+pub use chord_sheet::{BeatChord, write_chord_names};
 pub use command::{Command, History};
 pub use compose::{Hints, TimedNote, UNSURE_COLOR, write_chords, write_melody};
 pub use edit::{Edit, NoteRef};
