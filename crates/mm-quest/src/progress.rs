@@ -133,6 +133,27 @@ impl Progress {
         }
     }
 
+    /// Whether the placement test can stop: a world is done and had a mistake,
+    /// so the player starts there. `answers` are (level id, right?) in order.
+    ///
+    /// ```
+    /// let q = mm_quest::Quest::builtin().unwrap();
+    /// let test = mm_quest::placement_questions(&q, 1);
+    /// let wrong: Vec<(String, bool)> = test.iter().map(|(id, _)| (id.clone(), false)).collect();
+    /// assert!(!mm_quest::Progress::placement_over(&q, &wrong[..3]));
+    /// assert!(mm_quest::Progress::placement_over(&q, &wrong[..12]));
+    /// ```
+    pub fn placement_over(quest: &Quest, answers: &[(String, bool)]) -> bool {
+        quest.worlds.iter().any(|w| {
+            let mine = || {
+                answers
+                    .iter()
+                    .filter(|(id, _)| w.levels.iter().any(|l| l.id == *id))
+            };
+            mine().count() >= w.levels.len() * PLACEMENT_PER_LEVEL && mine().any(|(_, ok)| !ok)
+        })
+    }
+
     /// Apply placement answers (level id, right?). Each world whose questions
     /// were all right counts as passed, in order, until one is not. Gives the
     /// index of the world to start in.

@@ -1,0 +1,26 @@
+# The four singing voices for the Composer's Workshop (T4.2).
+# OWNER MUST CHECK. Written by the developer AI on 22 Dec 2026 from the ranges
+# that harmony books usually give for four-part writing; books differ by a step.
+#
+# lowest, highest   comfortable range, sounding pitch (C4 = middle C)
+# Order: highest voice first.
+
+[[voice]]
+name = "Soprano"
+lowest = "C4"
+highest = "G5"
+
+[[voice]]
+name = "Alto"
+lowest = "G3"
+highest = "D5"
+
+[[voice]]
+name = "Tenor"
+lowest = "C3"
+highest = "G4"
+
+[[voice]]
+name = "Bass"
+lowest = "E2"
+highest = "C4"

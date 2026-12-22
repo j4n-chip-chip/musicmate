@@ -159,9 +159,8 @@ fn same_seed_same_question() {
 }
 
 #[test]
-fn content_has_both_worlds_and_every_topic() {
+fn content_has_the_first_worlds_topics() {
     let q = Quest::builtin().unwrap();
-    assert_eq!(q.worlds.len(), 2);
     let topics: Vec<Topic> = q.levels().map(|l| l.topic).collect();
     for t in [
         Topic::TrebleNotes,
@@ -239,9 +238,9 @@ fn placement_all_right_in_world_1_starts_world_2() {
     let mut answers = answers;
     answers[0].1 = false;
     assert_eq!(Progress::default().place(&q, &answers, 0), 0);
-    // All right everywhere finishes both worlds.
+    // All right everywhere finishes every world.
     let all: Vec<(String, bool)> = test.iter().map(|(id, _)| (id.clone(), true)).collect();
-    assert_eq!(Progress::default().place(&q, &all, 0), 2);
+    assert_eq!(Progress::default().place(&q, &all, 0), q.worlds.len());
 }
 
 #[test]

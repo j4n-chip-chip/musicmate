@@ -9,6 +9,7 @@ use mm_core::quest::{
 };
 
 use crate::quest_games::{BarView, Circle, RhythmRunner, Staff, game_name, prompt_text};
+use crate::quest_later::{ListenButton, VoiceTable};
 use crate::strings;
 
 /// Days since 1970, for review scheduling.
@@ -159,10 +160,12 @@ pub fn QuestScreen() -> Element {
             let game = q.topic.game();
             let rhythm = game == Game::RhythmRunner;
             let mut finish = finish.clone();
+            let quest_next = quest.clone();
             rsx! {
                 div { style: "display: flex; justify-content: space-between;",
                     button { aria_label: strings::QUIT, onclick: move |_| view.set(View::Map), {strings::QUIT} }
-                    span { "{p.position() + 1} / {p.total()}" }
+                    // The placement test can stop early, so it shows no total.
+                    span { if level_id.is_some() { "{p.position() + 1} / {p.total()}" } else { "{p.position() + 1}" } }
                 }
                 h2 { style: "font-size: 20px;", {game_name(game)} }
                 if let Some(level) = level {
@@ -178,6 +181,10 @@ pub fn QuestScreen() -> Element {
                     Prompt::NoteOnStaff { clef, position, .. } => rsx! { Staff { clef, position } },
                     Prompt::NextOnCircle { from, .. } => rsx! { Circle { from } },
                     Prompt::Bar { lengths, .. } if !rhythm => rsx! { BarView { lengths } },
+                    Prompt::Listen { tones, .. } => rsx! {
+                        ListenButton { key: "{p.position()}", tones }
+                    },
+                    Prompt::Voices { chords, .. } => rsx! { VoiceTable { chords } },
                     _ => rsx! {},
                 }
                 if rhythm && p.answered().is_none() {
@@ -214,7 +221,7 @@ pub fn QuestScreen() -> Element {
                         style: "padding: 14px 28px; font-size: 18px;",
                         onclick: move |_| {
                             play.write().next();
-                            if play.read().done() {
+                            if play.read().done() || placement_over(&quest_next, &view.read(), play.read().results()) {
                                 finish();
                             }
                         },
@@ -259,6 +266,15 @@ pub fn QuestScreen() -> Element {
     }
 }
 
+/// Whether this is the placement test and it has found the player's world.
+fn placement_over(quest: &Quest, view: &View, results: &[bool]) -> bool {
+    let View::Round(None, ids) = view else {
+        return false;
+    };
+    let answers: Vec<(String, bool)> = ids.iter().cloned().zip(results.iter().copied()).collect();
+    Progress::placement_over(quest, &answers)
+}
+
 /// "level:w1-treble" → the level's name; "world:1" → the world's name.
 fn badge_name(quest: &Quest, badge: &str) -> String {
     match badge.split_once(':') {
@@ -276,6 +292,21 @@ fn badge_name(quest: &Quest, badge: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_placement_test_stops_early() {
+        let quest = Quest::builtin().unwrap_or_else(|e| panic!("{e}"));
+        let ids: Vec<String> = placement_questions(&quest, 1)
+            .into_iter()
+            .map(|(id, _)| id)
+            .collect();
+        let wrong = vec![false; ids.len() / 2];
+        let test = View::Round(None, ids.clone());
+        assert!(!placement_over(&quest, &test, &wrong[..1]));
+        assert!(placement_over(&quest, &test, &wrong));
+        let level = View::Round(Some("w1-treble".into()), ids);
+        assert!(!placement_over(&quest, &level, &wrong));
+    }
 
     #[test]
     fn badges_have_readable_names() {
