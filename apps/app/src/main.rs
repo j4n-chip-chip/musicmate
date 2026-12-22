@@ -13,6 +13,7 @@ mod metronome;
 mod metronome_parts;
 mod quest;
 mod quest_games;
+mod quest_later;
 mod recording;
 mod review;
 mod scan;

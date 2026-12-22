@@ -1,7 +1,11 @@
 //! Question generators. Random but seeded: the same seed gives the same question.
+//! Worlds 1 and 2 are here; later ones in `harmony`, `ear` and `workshop`.
 
 use mm_theory::{Clef, Key, Mode, Pitch, Step};
 use serde::{Deserialize, Serialize};
+
+use crate::prompt::Prompt;
+use crate::{ear, harmony, workshop};
 
 /// What a level practises.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -25,59 +29,48 @@ pub enum Topic {
     KeySignatures,
     /// The next key around the circle of fifths.
     CircleOfFifths,
-}
-
-/// What the question shows.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Prompt {
-    /// A note on a staff. `position` 0 is the bottom line, 1 the space above it;
-    /// below 0 and above 8 are ledger lines.
-    NoteOnStaff {
-        /// Clef.
-        clef: Clef,
-        /// Line or space.
-        position: i8,
-        /// The note there.
-        pitch: Pitch,
-    },
-    /// A bar of note lengths, in eighth notes (2 = quarter, 3 = dotted quarter…).
-    Bar {
-        /// Beats (quarter notes) in the bar.
-        beats: u8,
-        /// Note lengths in eighths.
-        lengths: Vec<u8>,
-    },
-    /// "What is a half step up (down) from this note?"
-    HalfStep {
-        /// Start note.
-        from: Pitch,
-        /// Up (sharp) or down (flat).
-        up: bool,
-    },
-    /// "From the first note to the second: half or whole step?"
-    TwoNotes {
-        /// Lower note.
-        low: Pitch,
-        /// Higher note.
-        high: Pitch,
-    },
-    /// "Which is the major scale starting on this note?"
-    ScaleOf {
-        /// The major key, by its sharps (+) or flats (-).
-        fifths: i8,
-    },
-    /// A key signature: sharps if above 0, flats if below.
-    Signature {
-        /// Number of sharps (+) or flats (-).
-        fifths: i8,
-    },
-    /// "Going clockwise (sharps) or anticlockwise (flats), which key comes next?"
-    NextOnCircle {
-        /// Start key, by its sharps (+) or flats (-).
-        from: i8,
-        /// Clockwise = one more sharp.
-        clockwise: bool,
-    },
+    /// Which minor key has this key signature?
+    MinorKeys,
+    /// The minor key with the same signature as a major key.
+    RelativeKeys,
+    /// Natural, harmonic and melodic minor.
+    MinorScales,
+    /// Name the interval between two notes.
+    Intervals,
+    /// Major, minor, diminished or augmented chord.
+    Triads,
+    /// Root position, first or second inversion.
+    Inversions,
+    /// Seventh chords.
+    Sevenths,
+    /// I, ii, iii... in a major key.
+    ChordDegrees,
+    /// Beats felt in a time signature.
+    Meters,
+    /// Italian tempo words.
+    TempoWords,
+    /// Hear a rhythm.
+    EarRhythm,
+    /// Hear an interval.
+    EarIntervals,
+    /// Hear a chord.
+    EarChords,
+    /// Hear a scale.
+    EarScales,
+    /// Hear a short tune (dictation).
+    EarMelody,
+    /// Two chords that end a phrase.
+    Cadences,
+    /// Dorian, Lydian...
+    Modes,
+    /// The dominant chord of another chord.
+    SecondaryDominants,
+    /// Parallel fifths and octaves between voices.
+    VoiceParallels,
+    /// Voices too high, too low or crossed.
+    VoiceRanges,
+    /// Where the leading tone goes.
+    LeadingTones,
 }
 
 /// One question with its choices.
@@ -115,7 +108,7 @@ impl Rng {
         lo + i64::try_from(self.next() % span).unwrap_or(0)
     }
 
-    fn pick<T: Copy>(&mut self, items: &[T]) -> Option<T> {
+    pub(crate) fn pick<T: Copy>(&mut self, items: &[T]) -> Option<T> {
         let i = usize::try_from(self.range(0, items.len() as i64 - 1)).ok()?;
         items.get(i).copied()
     }
@@ -255,6 +248,16 @@ pub fn generate(topic: Topic, seed: u64) -> Question {
                 wrong,
             )
         }
+        // A try that would need odd notes (like Fbb) gives nothing: try again.
+        _ => std::iter::repeat_with(|| {
+            harmony::make(topic, &mut rng)
+                .or_else(|| ear::make(topic, &mut rng))
+                .or_else(|| workshop::make(topic, &mut rng))
+        })
+        .take(1_000)
+        .flatten()
+        .next()
+        .unwrap_or((Prompt::Signature { fifths: 0 }, String::new(), Vec::new())),
     };
     let (choices, answer) = choices(&mut rng, right, wrong);
     Question {
@@ -291,7 +294,7 @@ fn staff_note(rng: &mut Rng, clef: Clef) -> (Prompt, String, Vec<String>) {
 }
 
 /// A bar in 3/4 or 4/4 made of eighth-based note lengths that add up exactly.
-fn bar(rng: &mut Rng) -> (u8, Vec<u8>) {
+pub(crate) fn bar(rng: &mut Rng) -> (u8, Vec<u8>) {
     let beats = if rng.range(0, 1) == 0 { 3 } else { 4 };
     let mut left = beats * 2;
     let mut lengths = Vec::new();

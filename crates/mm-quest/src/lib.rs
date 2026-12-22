@@ -4,17 +4,26 @@
 #![forbid(unsafe_code)]
 
 mod content;
+mod ear;
+mod harmony;
 mod play;
 mod progress;
+mod prompt;
 mod question;
 mod review;
 mod rhythm;
+mod voices;
+mod workshop;
 
 pub use content::{Level, Quest, QuestError, World};
+pub use ear::{Hear, Tone};
+pub use mm_theory::ScaleKind;
 pub use play::{Game, Play};
 pub use progress::{
     PASS_PERCENT, PLACEMENT_PER_LEVEL, Progress, ROUND_LEN, RoundResult, placement_questions, round,
 };
-pub use question::{Prompt, Question, Topic, generate, key_name, major_key, note_name};
+pub use prompt::Prompt;
+pub use question::{Question, Topic, generate, key_name, major_key, note_name};
 pub use review::{Card, Grade};
 pub use rhythm::{GOOD_MS, Judgement, PERFECT_MS, WINDOW_MS, judge_taps, onsets_ms, rhythm_right};
+pub use voices::{Chord4, Problem, check_voices, voice_ranges};

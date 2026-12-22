@@ -24,6 +24,8 @@ pub fn game_name(g: Game) -> &'static str {
         Game::KeyBuilder => strings::GAME_KEY_BUILDER,
         Game::CircleOfFifths => strings::GAME_CIRCLE,
         Game::Quiz => strings::GAME_QUIZ,
+        Game::EarGym => strings::GAME_EAR_GYM,
+        Game::Workshop => strings::GAME_WORKSHOP,
     }
 }
 
@@ -52,18 +54,7 @@ pub fn prompt_text(p: &Prompt, rhythm: bool) -> String {
         }
         Prompt::ScaleOf { fifths } => format!("{} {}?", strings::Q_SCALE, key(*fifths)),
         Prompt::Signature { fifths } => {
-            let signs: Vec<String> = major_key(*fifths)
-                .map(|k| k.signature())
-                .unwrap_or_default()
-                .into_iter()
-                .map(|(s, a)| format!("{}{}", s.letter(), if a > 0 { "#" } else { "b" }))
-                .collect();
-            let shown = if signs.is_empty() {
-                strings::NO_SHARPS_FLATS.to_string()
-            } else {
-                signs.join(" ")
-            };
-            format!("{} {shown}", strings::Q_SIGNATURE)
+            format!("{} {}", strings::Q_SIGNATURE, signature_text(*fifths))
         }
         Prompt::NextOnCircle { from, clockwise } => {
             let q = if *clockwise {
@@ -73,6 +64,22 @@ pub fn prompt_text(p: &Prompt, rhythm: bool) -> String {
             };
             format!("{q} {}?", key(*from))
         }
+        other => crate::quest_later::prompt_text(other),
+    }
+}
+
+/// A key signature as text, like "F# C#".
+pub fn signature_text(fifths: i8) -> String {
+    let signs: Vec<String> = major_key(fifths)
+        .map(|k| k.signature())
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(s, a)| format!("{}{}", s.letter(), if a > 0 { "#" } else { "b" }))
+        .collect();
+    if signs.is_empty() {
+        strings::NO_SHARPS_FLATS.to_string()
+    } else {
+        signs.join(" ")
     }
 }
 
@@ -162,7 +169,7 @@ fn judgement_name(j: Judgement) -> &'static str {
     }
 }
 
-type Engine = Rc<RefCell<Option<AudioEngine>>>;
+pub(crate) type Engine = Rc<RefCell<Option<AudioEngine>>>;
 
 /// What Rhythm Runner is doing.
 #[derive(Clone, PartialEq)]

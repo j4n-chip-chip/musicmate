@@ -1,7 +1,8 @@
 # Theory Quest worlds and levels (T1.12). Each level asks questions of one topic.
 # lesson = the owner's lesson number for the "Read the lesson" button; 0 until the owner links them.
 # Topics: treble-notes, bass-notes, count-beats, rhythm, sharps-flats, steps,
-#         major-scales, key-signatures, circle-of-fifths.
+#         major-scales, key-signatures, circle-of-fifths; for the later worlds see
+#         `Topic` in crates/mm-quest/src/question.rs.
 
 [[world]]
 name = "World 1: Reading music"
@@ -61,4 +62,151 @@ lesson = 0
 id = "w2-circle"
 name = "Circle of fifths"
 topic = "circle-of-fifths"
+lesson = 0
+
+# Worlds 3 to 8 (T4.2). OWNER MUST CHECK the order. It follows the usual order of
+# theory books, because lessons 27 to 55 are not in this repository yet.
+
+[[world]]
+name = "World 3: Minor keys and intervals"
+
+[[world.level]]
+id = "w3-minor-keys"
+name = "Minor key signatures"
+topic = "minor-keys"
+lesson = 0
+
+[[world.level]]
+id = "w3-relative"
+name = "Relative minor keys"
+topic = "relative-keys"
+lesson = 0
+
+[[world.level]]
+id = "w3-minor-scales"
+name = "Three minor scales"
+topic = "minor-scales"
+lesson = 0
+
+[[world.level]]
+id = "w3-intervals"
+name = "Intervals"
+topic = "intervals"
+lesson = 0
+
+[[world]]
+name = "World 4: Chords"
+
+[[world.level]]
+id = "w4-triads"
+name = "Triads"
+topic = "triads"
+lesson = 0
+
+[[world.level]]
+id = "w4-inversions"
+name = "Inversions"
+topic = "inversions"
+lesson = 0
+
+[[world.level]]
+id = "w4-sevenths"
+name = "Seventh chords"
+topic = "sevenths"
+lesson = 0
+
+[[world.level]]
+id = "w4-degrees"
+name = "Chords of a key"
+topic = "chord-degrees"
+lesson = 0
+
+[[world]]
+name = "World 5: Time and tempo"
+
+[[world.level]]
+id = "w5-meters"
+name = "Time signatures"
+topic = "meters"
+lesson = 0
+
+[[world.level]]
+id = "w5-tempo"
+name = "Tempo words"
+topic = "tempo-words"
+lesson = 0
+
+[[world.level]]
+id = "w5-rhythm-ear"
+name = "Hear the rhythm"
+topic = "ear-rhythm"
+lesson = 0
+
+[[world]]
+name = "World 6: Ear gym"
+
+[[world.level]]
+id = "w6-intervals"
+name = "Hear intervals"
+topic = "ear-intervals"
+lesson = 0
+
+[[world.level]]
+id = "w6-chords"
+name = "Hear chords"
+topic = "ear-chords"
+lesson = 0
+
+[[world.level]]
+id = "w6-scales"
+name = "Hear major and minor"
+topic = "ear-scales"
+lesson = 0
+
+[[world.level]]
+id = "w6-melody"
+name = "Write down a tune"
+topic = "ear-melody"
+lesson = 0
+
+[[world]]
+name = "World 7: Harmony"
+
+[[world.level]]
+id = "w7-cadences"
+name = "Cadences"
+topic = "cadences"
+lesson = 0
+
+[[world.level]]
+id = "w7-modes"
+name = "Modes"
+topic = "modes"
+lesson = 0
+
+[[world.level]]
+id = "w7-dominants"
+name = "Secondary dominants"
+topic = "secondary-dominants"
+lesson = 0
+
+[[world]]
+name = "World 8: Composer's Workshop"
+
+[[world.level]]
+id = "w8-ranges"
+name = "Voice ranges and crossing"
+topic = "voice-ranges"
+lesson = 0
+
+[[world.level]]
+id = "w8-parallels"
+name = "Parallel fifths and octaves"
+topic = "voice-parallels"
+lesson = 0
+
+[[world.level]]
+id = "w8-leading"
+name = "The leading tone"
+topic = "leading-tones"
 lesson = 0

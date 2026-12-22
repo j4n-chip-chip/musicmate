@@ -16,6 +16,10 @@ pub enum Game {
     CircleOfFifths,
     /// Plain question and choices.
     Quiz,
+    /// Listen, then pick.
+    EarGym,
+    /// Find the mistake in four-part writing.
+    Workshop,
 }
 
 impl Topic {
@@ -30,7 +34,14 @@ impl Topic {
             Topic::Rhythm => Game::RhythmRunner,
             Topic::MajorScales | Topic::KeySignatures => Game::KeyBuilder,
             Topic::CircleOfFifths => Game::CircleOfFifths,
-            Topic::CountBeats | Topic::SharpsFlats | Topic::Steps => Game::Quiz,
+            Topic::MinorKeys | Topic::RelativeKeys | Topic::MinorScales => Game::KeyBuilder,
+            Topic::EarRhythm
+            | Topic::EarIntervals
+            | Topic::EarChords
+            | Topic::EarScales
+            | Topic::EarMelody => Game::EarGym,
+            Topic::VoiceParallels | Topic::VoiceRanges | Topic::LeadingTones => Game::Workshop,
+            _ => Game::Quiz,
         }
     }
 }
