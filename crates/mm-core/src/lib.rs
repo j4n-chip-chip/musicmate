@@ -16,6 +16,7 @@ pub mod listen;
 mod metronome;
 pub mod photo;
 pub mod playback;
+pub mod practice;
 pub mod quest;
 pub mod recording;
 pub mod review;

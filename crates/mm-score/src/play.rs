@@ -32,6 +32,8 @@ pub struct PlayedNote {
     pub length: f64,
     /// Index into [`Playback::bars`] of the bar it starts in.
     pub bar: usize,
+    /// Its place in the score.
+    pub at: NoteRef,
 }
 
 /// A whole score laid out in time.
@@ -314,7 +316,10 @@ pub fn playback(score: &Score, speed: f64) -> Playback {
                 continue;
             };
             let (mut at, mut last) = (0.0, 0.0);
+            let mut seen = 0;
             for item in &m.items {
+                let note = seen;
+                seen += usize::from(matches!(item, Item::Note(_)));
                 match item {
                     Item::Transpose {
                         chromatic,
@@ -352,6 +357,11 @@ pub fn playback(score: &Score, speed: f64) -> Playback {
                             start,
                             length: stop - start,
                             bar: b,
+                            at: NoteRef {
+                                part: p,
+                                measure: mi,
+                                note,
+                            },
                         });
                     }
                     _ => {}

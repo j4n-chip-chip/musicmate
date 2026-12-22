@@ -482,3 +482,26 @@ pub const FRET: &str = "fret";
 pub const FINGER: &str = "finger";
 pub const HALF_STEPS_UP: &str = "half steps up";
 pub const OR: &str = "or";
+
+// Sight-reading and the practice recorder (T4.4, T4.5)
+pub const SIGHT: &str = "Sight-reading exercise";
+pub const SIGHT_LEVEL: &str = "Level";
+pub const SIGHT_NEW: &str = "New exercise";
+pub const CHECK: &str = "Check my playing";
+pub const CHECK_HINT: &str =
+    "You hear one bar of beeps, then play. Play one note at a time, near the microphone.";
+pub const CHECK_START: &str = "Record and check";
+pub const CHECK_STOP: &str = "Stop";
+pub const CHECK_PLAY_NOW: &str = "Play now! Press Stop when you are done.";
+pub const CHECK_BUSY: &str = "Checking your playing...";
+pub const CHECK_LISTEN: &str = "Hear my recording";
+pub const CHECK_GOOD: &str = "notes were good";
+pub const CHECK_SPEED: &str = "Your speed";
+pub const CHECK_TUNING: &str = "Your tuning";
+pub const CHECK_EXTRA: &str = "Extra notes";
+pub const CHECK_MISSED: &str = "not heard";
+pub const CHECK_HEARD: &str = "I heard";
+pub const CHECK_HIGH: &str = "cents too high";
+pub const CHECK_LOW: &str = "cents too low";
+pub const CHECK_GRAPH: &str = "Graph of your tuning, note by note; the list below says the same";
+pub const CHECK_LEGEND: &str = "Higher dots are sharper, lower dots are flatter; the green band is in tune. A ring means early or late, a cross means wrong or not heard. The numbers below are bars. The same notes are red in the music.";

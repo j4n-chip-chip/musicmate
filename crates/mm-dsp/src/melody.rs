@@ -39,6 +39,8 @@ pub struct HeardNote {
     pub end: f64,
     /// MIDI number of the sounding note (A4 = 69).
     pub midi: u8,
+    /// How far it is from that note with A = 440, in cents (100 = a half step).
+    pub cents: f64,
 }
 
 /// The notes in a mono recording, for an instrument that sounds between
@@ -106,9 +108,17 @@ pub fn heard_notes(
                 start: seconds(a),
                 end: seconds(b),
                 midi: u8::try_from(midi).ok()?,
+                cents: middle(&pitch[a..b]).map_or(0.0, |p| (p - f64::from(midi)) * 100.0),
             })
         })
         .collect())
+}
+
+/// The middle one of the measured pitches.
+fn middle(pitch: &[Option<f64>]) -> Option<f64> {
+    let mut all: Vec<f64> = pitch.iter().flatten().copied().collect();
+    all.sort_by(f64::total_cmp);
+    all.get(all.len() / 2).copied()
 }
 
 /// How far the player's tuning is from A = 440, in half steps (-0.5..=0.5):

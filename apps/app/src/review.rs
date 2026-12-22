@@ -7,7 +7,7 @@ use mm_core::editor::{Command, History, NoteRef, Score, hear, sounding_key};
 use mm_core::journal::open_store;
 use mm_core::library::{self, Entry};
 use mm_core::review::{Edit, Spot, spots, to_draw};
-use mm_core::transpose::unplayable;
+use mm_core::transpose::{part_names, unplayable};
 use mm_core::versions::{Version, restore};
 use mm_core::{AudioEngine, Command as Sound};
 
@@ -63,6 +63,7 @@ pub fn ReviewView(
     let mut status = use_signal(String::new);
     let mut refused = use_signal(|| 0_u32);
     let mut drawn = use_signal(String::new);
+    let mut marks = use_signal(Vec::<String>::new); // notes played wrong
     let mut photo = use_signal(|| None::<String>);
     let dir = use_hook(|| mm_core::data_dir().unwrap_or_default());
     let to_check = use_memo(move || {
@@ -78,7 +79,8 @@ pub fn ReviewView(
         refused(); // colour again
         let mark = selected().unwrap_or_default();
         let bars: Vec<String> = to_check.read().iter().map(bar_prefix).collect();
-        let red: Vec<String> = red.read().iter().flat_map(|u| u.notes.clone()).collect();
+        let mut red: Vec<String> = red.read().iter().flat_map(|u| u.notes.clone()).collect();
+        red.extend(marks());
         let scroll = current.read().as_ref().map(bar_prefix);
         spawn(async move {
             if *drawn.peek() != xml {
@@ -234,6 +236,14 @@ pub fn ReviewView(
 
     rsx! {
         crate::score_play::PlayControls { xml: xml.clone() }
+        details { style: "margin: 8px 0;",
+            summary { {strings::CHECK} }
+            crate::play_check::PlayCheck {
+                xml: xml.clone(),
+                parts: part_names(&xml),
+                onmarks: move |m| marks.set(m),
+            }
+        }
         crate::transpose::TransposePanel { entry: entry(), xml: xml.clone() }
         crate::versions::VersionsPanel {
             entry: entry(),
