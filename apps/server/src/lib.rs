@@ -8,6 +8,7 @@ pub mod jobs;
 pub mod rate;
 pub mod recognizer;
 pub mod routes;
+mod share;
 
 use std::sync::Arc;
 

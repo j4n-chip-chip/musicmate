@@ -16,6 +16,7 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 mm-score.workspace = true
+mm-synth.workspace = true
 reqwest.workspace = true
 uuid = { workspace = true, features = ["v4", "serde"] }
 

@@ -3945,6 +3945,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "mm-score",
+ "mm-synth",
  "object_store",
  "reqwest",
  "serde",

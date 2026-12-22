@@ -1,4 +1,4 @@
-//! The HTTP API. Everything except health and sign-in needs a session token.
+//! The HTTP API. Everything except health, sign-in and share links needs a session token.
 
 use std::net::SocketAddr;
 use std::time::Instant;
@@ -35,6 +35,7 @@ pub fn router(state: AppState) -> Router {
         .route("/uploads/{id}", get(get_upload))
         .route("/jobs", post(create_job))
         .route("/jobs/{id}", get(get_job))
+        .merge(crate::share::routes())
         .layer(middleware::from_fn_with_state(state.clone(), limit))
         .with_state(state)
 }
@@ -55,11 +56,11 @@ async fn limit(State(s): State<AppState>, request: Request, next: Next) -> Respo
     next.run(request).await
 }
 
-fn refuse(status: StatusCode, message: &str) -> Response {
+pub(crate) fn refuse(status: StatusCode, message: &str) -> Response {
     (status, Json(json!({ "error": message }))).into_response()
 }
 
-fn server_error(e: impl std::fmt::Display) -> Response {
+pub(crate) fn server_error(e: impl std::fmt::Display) -> Response {
     tracing::error!(error = %e, "request failed");
     refuse(
         StatusCode::INTERNAL_SERVER_ERROR,
