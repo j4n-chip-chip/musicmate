@@ -158,30 +158,7 @@ fn load_audio(path: &Path) -> Result<Vec<f32>, String> {
         audio.copy_to_slice_interleaved(&mut buf);
         mono.extend(buf.chunks(ch).map(|f| f.iter().sum::<f32>() / ch as f32));
     }
-    Ok(resample(&mono, rate, mm_transcribe::SAMPLE_RATE))
-}
-
-/// shortcut: averaging + linear resampling (fine for 44.1/48 kHz input); use a proper
-/// band-limited resampler (rubato) when this moves into the app.
-fn resample(x: &[f32], from: u32, to: u32) -> Vec<f32> {
-    if from == to || from == 0 {
-        return x.to_vec();
-    }
-    let step = f64::from(from) / f64::from(to);
-    let w = step.ceil() as usize; // moving average against aliasing
-    let smooth: Vec<f32> = (0..x.len())
-        .map(|i| x[i..(i + w).min(x.len())].iter().sum::<f32>() / w as f32)
-        .collect();
-    let n = (x.len() as f64 / step) as usize;
-    (0..n)
-        .map(|i| {
-            let p = i as f64 * step;
-            let (j, f) = (p as usize, (p.fract()) as f32);
-            let a = smooth[j.min(smooth.len() - 1)];
-            let b = smooth[(j + 1).min(smooth.len() - 1)];
-            a + (b - a) * f
-        })
-        .collect()
+    Ok(mm_transcribe::resample(&mono, rate))
 }
 
 /// Found notes in playing order: notes starting within 2 frames (23 ms) count as one chord.
@@ -311,10 +288,5 @@ mod tests {
     fn lcs_counts_notes_in_order() {
         assert_eq!(lcs(&[60, 62, 64, 65], &[60, 99, 64, 65, 62]), 3);
         assert_eq!(lcs(&[], &[1]), 0);
-    }
-
-    #[test]
-    fn resample_halves_length_from_44_1_khz() {
-        assert_eq!(resample(&[0.5; 44_100], 44_100, 22_050).len(), 22_050);
     }
 }

@@ -6,6 +6,7 @@
 mod check;
 mod command;
 mod compose;
+mod compose_xml;
 mod edit;
 mod marks;
 mod model;
@@ -18,7 +19,7 @@ mod xml;
 
 pub use check::{BarProblem, bar_problems};
 pub use command::{Command, History};
-pub use compose::{Hints, TimedNote, write_melody};
+pub use compose::{Hints, TimedNote, UNSURE_COLOR, write_chords, write_melody};
 pub use edit::{Edit, NoteRef};
 pub use model::{Fraction, Item, Jump, Measure, Note, Part, Pitch};
 pub use play::{Playback, PlayedBar, PlayedNote, bar_order, playback, sounding_key};

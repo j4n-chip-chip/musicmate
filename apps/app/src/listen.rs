@@ -7,10 +7,10 @@ use std::time::Duration;
 use dioxus::prelude::*;
 use mm_core::journal::open_store;
 use mm_core::library::{self, Entry};
-use mm_core::listen::{LONGEST, Recorder, write_down};
+use mm_core::listen::{LONGEST, Recorder, write_down, write_down_many};
 use mm_core::{AudioEngine, Instrument, MicPermission};
 
-use crate::transpose::Menu;
+use crate::transpose::{Menu, owned};
 use crate::{error_text, strings};
 
 /// Quarter notes in a bar, in the order of the menu.
@@ -23,20 +23,25 @@ struct Job {
     bpm: Option<f64>,
     beats: u8,
     title: String,
+    /// Many notes at once.
+    many: bool,
 }
 
 /// Write the recording down and put it in the library.
 fn save(job: &Job) -> Result<Entry, String> {
     let (samples, rate) = &*job.sound;
-    let written = write_down(
-        samples,
-        *rate,
-        &job.instrument,
-        job.bpm,
-        job.beats,
-        &job.title,
-    )
-    .map_err(|e| e.to_string())?;
+    let write = if job.many {
+        write_down_many
+    } else {
+        write_down
+    };
+    let title = if job.many {
+        format!("{} ({})", job.title, strings::TAKE_DRAFT)
+    } else {
+        job.title.clone()
+    };
+    let written = write(samples, *rate, &job.instrument, job.bpm, job.beats, &title)
+        .map_err(|e| e.to_string())?;
     let store = open_store().map_err(|e| e.to_string())?;
     let dir = mm_core::data_dir().unwrap_or_default();
     library::import(&store, &dir, "tune.musicxml", written.xml.as_bytes())
@@ -61,6 +66,7 @@ pub fn ListenPanel(
         let same = |i: &Instrument| Some(&i.name) == mine.as_ref().map(|m| &m.name);
         all.iter().position(same).unwrap_or(0)
     });
+    let mut many = use_signal(|| 0_usize);
     let mut beats = use_signal(|| 0_usize);
     let mut bpm = use_signal(String::new);
     let mut title = use_signal(|| strings::TAKE_TUNE.to_string());
@@ -90,6 +96,7 @@ pub fn ListenPanel(
             bpm: known,
             beats: BEATS.get(beats()).copied().unwrap_or(4),
             title: title(),
+            many: many() == 1,
         };
         busy.set(true);
         saved.set(None);
@@ -165,6 +172,15 @@ pub fn ListenPanel(
                 names,
                 value: instrument(),
                 onset: move |i| instrument.set(i),
+            }
+            Menu {
+                label: strings::TAKE_WHAT,
+                names: owned(&strings::TAKE_KINDS),
+                value: many(),
+                onset: move |i| many.set(i),
+            }
+            if many() == 1 {
+                p { {strings::TAKE_MANY_HINT} }
             }
             Menu {
                 label: strings::TAKE_BEATS,

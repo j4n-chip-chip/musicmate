@@ -76,7 +76,24 @@ impl Score {
     /// let named = score.apply(&Command::Title("My song".into())).unwrap();
     /// assert_eq!(named.title, "My song");
     /// ```
+    ///
+    /// A note whose pitch or length is changed loses its colour: the player
+    /// looked at it, so it is no longer unsure (see [`crate::UNSURE_COLOR`]).
     pub fn apply(&self, command: &Command) -> Result<Score, Error> {
+        let mut new = self.change(command)?;
+        let looked_at = match command {
+            Command::Note(at, edit) if *edit != Edit::Remove => Some(at),
+            Command::Move(at, _) | Command::ToNote(at) => Some(at),
+            _ => None,
+        };
+        if let Some(at) = looked_at {
+            let changed = note(part(&mut new.doc, at.part)?, *at)?;
+            changed.attrs.retain(|a| a.0 != "color");
+        }
+        Ok(new)
+    }
+
+    fn change(&self, command: &Command) -> Result<Score, Error> {
         if let Command::Note(at, edit) = command {
             return self.edit(*at, *edit);
         }

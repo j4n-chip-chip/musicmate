@@ -15,6 +15,7 @@ fn played(tune: &[(Option<u8>, u32)], bpm: f64) -> Vec<TimedNote> {
                 start: at,
                 end: at + seconds * 0.95,
                 midi,
+                unsure: false,
             });
         }
         at += seconds;

@@ -88,3 +88,14 @@ panic = "deny"
 [workspace.lints.cargo]
 # The shared versions above are listed before any crate uses them (task T0.1).
 unused_workspace_dependencies = "allow"
+
+# The test APK is a debug build: without this, finding notes in a recording
+# takes minutes on a phone.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.mm-dsp]
+opt-level = 2
+
+[profile.dev.package.mm-transcribe]
+opt-level = 2
