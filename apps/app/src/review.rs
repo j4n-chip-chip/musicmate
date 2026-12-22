@@ -63,6 +63,8 @@ pub fn ReviewView(
     let mut status = use_signal(String::new);
     let mut refused = use_signal(|| 0_u32);
     let mut drawn = use_signal(String::new);
+    let measure = use_signal(|| None::<usize>); // now playing, from 0
+    let mut full = use_signal(|| false);
     let mut marks = use_signal(Vec::<String>::new); // notes played wrong
     let mut photo = use_signal(|| None::<String>);
     let dir = use_hook(|| mm_core::data_dir().unwrap_or_default());
@@ -235,7 +237,19 @@ pub fn ReviewView(
     };
 
     rsx! {
-        crate::score_play::PlayControls { xml: xml.clone() }
+        crate::score_play::PlayControls { xml: xml.clone(), measure }
+        button {
+            style: "padding: 12px; font-size: 16px;",
+            onclick: move |_| full.set(true),
+            {strings::PAGES_OPEN}
+        }
+        if full() {
+            crate::page_view::PageView {
+                what: crate::page_view::Pages::Score(xml.clone()),
+                measure: measure(),
+                onclose: move |()| full.set(false),
+            }
+        }
         details { style: "margin: 8px 0;",
             summary { {strings::CHECK} }
             crate::play_check::PlayCheck {

@@ -14,6 +14,7 @@ pub mod journal;
 pub mod library;
 pub mod listen;
 mod metronome;
+pub mod pages;
 pub mod photo;
 pub mod playback;
 pub mod practice;
