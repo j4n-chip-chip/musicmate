@@ -306,7 +306,8 @@ pub const PLAY_COUNTING: &str = "Counting in...";
 pub const PLAY_SOUND_NOTE: &str = "Playback uses a simple built-in sound.";
 
 // Review mode (T2.6)
-pub const REVIEW_HINT: &str = "Tap a note to fix it.";
+pub const REVIEW_HINT: &str =
+    "Tap a note to change it. Then drag it up or down, or use the buttons.";
 pub const REVIEW_LEFT: &str = "Bars to check";
 pub const REVIEW_NEXT: &str = "Next bar to check";
 pub const REVIEW_KEEP: &str = "Keep this bar";
@@ -324,6 +325,29 @@ pub const EDIT_SHORTER: &str = "Shorter";
 pub const EDIT_DOT: &str = "Dot";
 pub const EDIT_REPEAT: &str = "Add same note";
 pub const EDIT_REMOVE: &str = "Remove";
+
+// Touch editor (T3.2)
+pub const REDO: &str = "Redo";
+pub const EDIT_MORE: &str = "More changes";
+pub const EDIT_THIS_NOTE: &str = "This note";
+pub const EDIT_TO_REST: &str = "Make it a rest";
+pub const EDIT_TO_NOTE: &str = "Make it a note";
+pub const EDIT_TIE: &str = "Tie to next note";
+pub const EDIT_SLUR: &str = "Slur";
+pub const EDIT_SLUR_HINT: &str = "Now tap the last note of the slur.";
+pub const EDIT_LOUDNESS: &str = "Loudness mark";
+pub const EDIT_NONE: &str = "none";
+pub const EDIT_LYRIC: &str = "Words to sing";
+pub const EDIT_CHORD: &str = "Chord symbol";
+pub const EDIT_CHORD_HINT: &str = "like F#m7; empty removes it";
+pub const EDIT_SET: &str = "Set";
+pub const EDIT_WHOLE: &str = "Whole score";
+pub const EDIT_FROM_BAR: &str = "From bar";
+pub const EDIT_TITLE: &str = "Title";
+pub const EDIT_COMPOSER: &str = "Composer";
+pub const EDIT_TEMPO: &str = "Tempo (quarter notes a minute)";
+pub const EDIT_TIME: &str = "Time signature (like 3/4)";
+pub const EDIT_NOT_READ: &str = "I can't read that. Check the example.";
 
 // Transpose (T2.7)
 pub const TRANSPOSE: &str = "Transpose";
@@ -358,3 +382,6 @@ pub const EXPORT_MIDI: &str = "MIDI";
 pub const EXPORT_WAV: &str = "WAV (sound)";
 pub const EXPORTING: &str = "Making the file...";
 pub const EXPORTED: &str = "Saved in Downloads";
+pub const OPEN_MUSESCORE: &str = "Open in MuseScore";
+pub const NOT_OPENED: &str =
+    "No app opened it. Install MuseScore, then open the file from Downloads.";

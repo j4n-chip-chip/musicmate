@@ -1,11 +1,14 @@
-//! Review a library score (T2.6): jump between the bars that don't add
-//! up, tap a note, tap a fix. Every fix is saved at once and can be undone.
+//! Review and edit a library score (T2.6, T3.2): jump between the bars that
+//! don't add up, tap a note, drag it or tap a change. Every change is saved
+//! at once, can be heard, undone and made again.
 
 use dioxus::prelude::*;
+use mm_core::editor::{Command, History, NoteRef, Score, hear};
 use mm_core::journal::open_store;
 use mm_core::library::{self, Entry};
-use mm_core::review::{Edit, Spot, fix, spots, to_draw};
+use mm_core::review::{Edit, Spot, spots, to_draw};
 use mm_core::transpose::unplayable;
+use mm_core::{AudioEngine, Command as Sound};
 
 use crate::library_view::{base64, mime};
 use crate::{score, strings};
@@ -49,9 +52,15 @@ pub fn ReviewView(
 ) -> Element {
     let mut entry = use_signal(|| entry);
     let mut selected = use_signal(|| None::<String>);
-    let mut undo = use_signal(Vec::<String>::new);
+    let mut history = {
+        let first = first.clone();
+        use_signal(move || Score::from_musicxml(&first).ok().map(History::new))
+    };
+    let mut slur_from = use_signal(|| None::<NoteRef>);
+    let mut engine = use_signal(|| None::<AudioEngine>);
     let mut current = use_signal(|| None::<Spot>);
     let mut status = use_signal(String::new);
+    let mut refused = use_signal(|| 0_u32);
     let mut drawn = use_signal(String::new);
     let mut photo = use_signal(|| None::<String>);
     let dir = use_hook(|| mm_core::data_dir().unwrap_or_default());
@@ -65,6 +74,7 @@ pub fn ReviewView(
     // Draw when the notes changed, then colour.
     use_effect(move || {
         let xml = music().unwrap_or_default();
+        refused(); // colour again
         let mark = selected().unwrap_or_default();
         let bars: Vec<String> = to_check.read().iter().map(bar_prefix).collect();
         let red: Vec<String> = red.read().iter().flat_map(|u| u.notes.clone()).collect();
@@ -86,17 +96,6 @@ pub fn ReviewView(
             let _ = eval.send((BOX, mark, bars, red, scroll));
         });
     });
-    use_future(move || async move {
-        let mut taps = document::eval(include_str!("review_taps.js"));
-        if taps.send((BOX,)).is_ok() {
-            while let Ok(id) = taps.recv::<String>().await {
-                current.set(None); // stay where the finger is
-                selected.set(Some(id));
-                status.set(String::new());
-            }
-        }
-    });
-
     let save_dir = dir.clone();
     let save = use_callback(move |xml: String| {
         match library::save_music(&save_dir, &entry.read(), &xml) {
@@ -111,23 +110,82 @@ pub fn ReviewView(
             }
         }
     });
-    let apply = use_callback(move |edit: Edit| {
-        let (Some(id), Some(old)) = (selected(), music()) else {
-            return;
+    // Let the changed note be heard. No sound is not worth an error message.
+    let play = move |at: NoteRef| {
+        if engine.peek().is_none() {
+            engine.set(AudioEngine::start().ok());
+        }
+        if let (Some(e), Some(h)) = (engine.write().as_mut(), history.peek().as_ref())
+            && let Some(player) = hear(h.score(), at, e.rate())
+        {
+            e.send(Sound::Score(Some(Box::new(player))));
+        }
+    };
+    let apply = use_callback(move |command: Command| {
+        let mut play = play;
+        let done = match history.write().as_mut() {
+            Some(h) => h.apply(&command).map(|()| h.score().to_musicxml()),
+            None => return,
         };
-        let fixed = id.parse().and_then(|at| fix(&old, at, edit));
-        match fixed {
+        match done {
+            Ok(xml) if music.peek().as_deref() == Some(xml.as_str()) => {}
             Ok(xml) => {
-                if save.call(xml) {
-                    undo.write().push(old);
-                    if edit == Edit::Remove {
-                        selected.set(None);
+                if !save.call(xml) {
+                    if let Some(h) = history.write().as_mut() {
+                        h.undo();
                     }
+                    return;
+                }
+                match command {
+                    Command::Note(_, Edit::Remove) => selected.set(None),
+                    Command::Note(at, _) | Command::Move(at, _) | Command::ToNote(at) => play(at),
+                    _ => {}
                 }
             }
-            Err(e) => status.set(e.to_string()),
+            Err(e) => {
+                status.set(e.to_string());
+                refused += 1; // a dragged note jumps back
+            }
         }
     });
+    // Undo (`false`) or redo (`true`).
+    let travel = use_callback(move |forward: bool| {
+        let go = |forward: bool| {
+            let mut guard = history.write();
+            let h = guard.as_mut()?;
+            let moved = if forward { h.redo() } else { h.undo() };
+            moved.then(|| h.score().to_musicxml())
+        };
+        let mut go = go;
+        if let Some(xml) = go(forward) {
+            if save.call(xml) {
+                selected.set(None);
+            } else {
+                go(!forward);
+            }
+        }
+    });
+    use_future(move || async move {
+        let mut taps = document::eval(include_str!("review_taps.js"));
+        if taps.send((BOX,)).is_ok() {
+            while let Ok((id, steps)) = taps.recv::<(String, i8)>().await {
+                let Ok(at) = id.parse::<NoteRef>() else {
+                    continue;
+                };
+                if steps != 0 {
+                    apply.call(Command::Move(at, steps));
+                    continue;
+                }
+                current.set(None); // stay where the finger is
+                selected.set(Some(id));
+                status.set(String::new());
+                if let Some(from) = slur_from.take() {
+                    apply.call(Command::Slur(from, at));
+                }
+            }
+        }
+    });
+
     let next = move |_| {
         let list = to_check.read();
         let after = current.read().as_ref().and_then(|c| {
@@ -152,6 +210,11 @@ pub fn ReviewView(
     };
     let left = to_check.read().len();
     let xml = music().unwrap_or(first);
+    let at = selected().and_then(|id| id.parse::<NoteRef>().ok());
+    let (score, can_undo, can_redo) = match history.read().as_ref() {
+        Some(h) => (Some(h.score().clone()), h.can_undo(), h.can_redo()),
+        None => (None, false, false),
+    };
 
     rsx! {
         crate::score_play::PlayControls { xml: xml.clone() }
@@ -198,7 +261,9 @@ pub fn ReviewView(
         }
         div { style: "position: sticky; bottom: 0; z-index: 2; background: white; border-top: 2px solid #333; padding: 8px 0;",
             p { role: "status", style: "margin: 4px 0;",
-                if !status().is_empty() {
+                if slur_from().is_some() {
+                    {strings::EDIT_SLUR_HINT}
+                } else if !status().is_empty() {
                     "{status}"
                 } else if let Some(s) = current() {
                     {describe(&s)}
@@ -209,12 +274,12 @@ pub fn ReviewView(
                 }
             }
             div { style: "display: flex; flex-wrap: wrap; gap: 6px;",
-                if selected().is_some() {
+                if let Some(at) = at {
                     for (sign, name, edit) in EDITS {
                         button {
                             aria_label: name,
                             style: BUTTON,
-                            onclick: move |_| apply.call(edit),
+                            onclick: move |_| apply.call(Command::Note(at, edit)),
                             "{sign} {name}"
                         }
                     }
@@ -225,18 +290,20 @@ pub fn ReviewView(
                 if current().is_some() {
                     button { style: BUTTON, onclick: keep, {strings::REVIEW_KEEP} }
                 }
-                if !undo.read().is_empty() {
-                    button {
-                        style: BUTTON,
-                        onclick: move |_| {
-                            let last = undo.read().last().cloned();
-                            if let Some(xml) = last && save.call(xml) {
-                                undo.write().pop();
-                                selected.set(None);
-                            }
-                        },
-                        {strings::REVIEW_UNDO}
-                    }
+                if can_undo {
+                    button { style: BUTTON, onclick: move |_| travel.call(false), {strings::REVIEW_UNDO} }
+                }
+                if can_redo {
+                    button { style: BUTTON, onclick: move |_| travel.call(true), {strings::REDO} }
+                }
+            }
+            if let Some(score) = score {
+                crate::edit_tools::EditTools {
+                    score,
+                    at,
+                    apply: move |c| apply.call(c),
+                    onslur: move |from| slur_from.set(Some(from)),
+                    onbad: move |()| status.set(strings::EDIT_NOT_READ.to_string()),
                 }
             }
         }

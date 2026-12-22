@@ -8,6 +8,7 @@ use std::time::Duration;
 
 mod display;
 mod drone;
+pub mod editor;
 pub mod export;
 pub mod journal;
 pub mod library;

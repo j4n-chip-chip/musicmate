@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 mod drone;
+mod edit_tools;
 mod export;
 mod journal;
 mod library;

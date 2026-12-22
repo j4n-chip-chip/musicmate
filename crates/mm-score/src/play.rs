@@ -4,8 +4,8 @@
 
 use std::collections::HashMap;
 
-use crate::Score;
-use crate::model::{Fraction, Item, Jump, Measure};
+use crate::model::{Fraction, Item, Jump, Measure, Pitch};
+use crate::{NoteRef, Score};
 
 /// Quarter notes per minute when the score gives no tempo.
 const DEFAULT_BPM: f64 = 120.0;
@@ -202,6 +202,47 @@ fn semitone(step: char) -> Option<i32> {
     })
 }
 
+/// MIDI key of a written pitch that sounds `transpose` half steps higher.
+fn key(pitch: &Pitch, transpose: i32) -> Option<u8> {
+    let key = 12 * (i32::from(pitch.octave) + 1)
+        + semitone(pitch.step)?
+        + pitch.alter.round() as i32
+        + transpose;
+    u8::try_from(key).ok().filter(|k| *k <= 127)
+}
+
+/// The sounding MIDI key of one note, or `None` for a rest or no such note.
+///
+/// ```
+/// let xml = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/musicxml/repeats.musicxml")).unwrap();
+/// let score = mm_score::Score::from_musicxml(&xml).unwrap();
+/// assert_eq!(mm_score::sounding_key(&score, "mm-0-0-0".parse().unwrap()), Some(72)); // C5
+/// ```
+pub fn sounding_key(score: &Score, at: NoteRef) -> Option<u8> {
+    let measures = &score.parts.get(at.part)?.measures;
+    let mut transpose = 0;
+    for (i, m) in measures.iter().enumerate().take(at.measure + 1) {
+        let mut seen = 0;
+        for item in &m.items {
+            match item {
+                Item::Transpose {
+                    chromatic,
+                    octave_change,
+                    ..
+                } => transpose = i32::from(*chromatic) + 12 * i32::from(*octave_change),
+                Item::Note(n) => {
+                    if (i, seen) == (at.measure, at.note) {
+                        return key(n.pitch.as_ref()?, transpose);
+                    }
+                    seen += 1;
+                }
+                _ => {}
+            }
+        }
+    }
+    None
+}
+
 /// Lay the score out in time. `speed` scales every tempo (1.0 = as
 /// written, 0.5 = half speed).
 ///
@@ -288,18 +329,9 @@ pub fn playback(score: &Score, speed: f64) -> Playback {
                         if !n.chord {
                             (last, at) = (at, end);
                         }
-                        let Some(pitch) = &n.pitch else { continue };
-                        let Some(st) = semitone(pitch.step) else {
+                        let Some(key) = n.pitch.as_ref().and_then(|x| key(x, transpose[p])) else {
                             continue;
                         };
-                        let key = 12 * (i32::from(pitch.octave) + 1)
-                            + st
-                            + pitch.alter.round() as i32
-                            + transpose[p];
-                        let Ok(key) = u8::try_from(key) else { continue };
-                        if key > 127 {
-                            continue;
-                        }
                         let (start, stop) = (now + secs(begin), now + secs(end));
                         if n.tie_stop
                             && let Some(&k) = tied.get(&(p, key))

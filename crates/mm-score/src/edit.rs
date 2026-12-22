@@ -234,7 +234,7 @@ fn untie(n: &mut Element) {
     }
 }
 
-fn step(part: &mut Element, at: NoteRef, by: i64) -> Result<(), Error> {
+pub(crate) fn step(part: &mut Element, at: NoteRef, by: i64) -> Result<(), Error> {
     let fifths = key_at(part, at);
     let n = note(part, at)?;
     let pitch = n

@@ -148,19 +148,20 @@ fn buzz(
 }
 
 /// Put a file in Android's Downloads folder (Android 10 and later, no
-/// permission needed). Here because this crate holds the Android glue.
+/// permission needed), and with `open` show it in an app the
+/// user picks. Gives false if the file is saved but no app could open it. Here because this crate holds the Android glue.
 #[cfg(target_os = "android")]
-pub fn save_download(name: &str, mime: &str, bytes: &[u8]) -> Result<(), AudioError> {
+pub fn save_download(name: &str, mime: &str, bytes: &[u8], open: bool) -> Result<bool, AudioError> {
     use jni::objects::JObject;
     use jni::{Env, JavaVM};
 
     let ctx = ndk_context::android_context();
     // SAFETY: see request_mic_permission: the runtime's JavaVM, valid for the app's lifetime.
     let vm = unsafe { JavaVM::from_raw(ctx.vm().cast()) };
-    vm.attach_current_thread(|env: &mut Env<'_>| -> jni::errors::Result<()> {
+    vm.attach_current_thread(|env: &mut Env<'_>| -> jni::errors::Result<bool> {
         // SAFETY: see request_mic_permission: the app's Activity, valid for its lifetime.
         let activity = unsafe { JObject::from_raw(env, ctx.context() as jni::sys::jobject) };
-        let result = download(env, &activity, name, mime, bytes);
+        let result = download(env, &activity, name, mime, bytes, open);
         if result.is_err() {
             env.exception_catch()?; // as in vibrate
         }
@@ -176,7 +177,8 @@ fn download(
     name: &str,
     mime: &str,
     bytes: &[u8],
-) -> jni::errors::Result<()> {
+    open: bool,
+) -> jni::errors::Result<bool> {
     use jni::{JValue, jni_sig, jni_str};
 
     let values = env.new_object(
@@ -232,6 +234,53 @@ fn download(
         &[JValue::from(&data)],
     )?;
     env.call_method(&stream, jni_str!("close"), jni_sig!("()V"), &[])?;
+    if !open {
+        return Ok(true);
+    }
+    let shown = view(env, activity, &file, mime);
+    if shown.is_err() {
+        env.exception_catch()?; // no app for this kind of file
+    }
+    Ok(shown.is_ok())
+}
+
+/// Ask the phone to show a file in another app.
+#[cfg(target_os = "android")]
+fn view(
+    env: &mut jni::Env<'_>,
+    activity: &jni::objects::JObject<'_>,
+    file: &jni::objects::JObject<'_>,
+    mime: &str,
+) -> jni::errors::Result<()> {
+    use jni::{JValue, jni_sig, jni_str};
+
+    /// `Intent.FLAG_GRANT_READ_URI_PERMISSION`: the other app may read this file.
+    const GRANT_READ: i32 = 1;
+    let action = env.new_string("android.intent.action.VIEW")?;
+    let intent = env.new_object(
+        jni_str!("android/content/Intent"),
+        jni_sig!("(Ljava/lang/String;)V"),
+        &[JValue::from(&action)],
+    )?;
+    let mime = env.new_string(mime)?;
+    env.call_method(
+        &intent,
+        jni_str!("setDataAndType"),
+        jni_sig!("(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;"),
+        &[JValue::from(file), JValue::from(&mime)],
+    )?;
+    env.call_method(
+        &intent,
+        jni_str!("addFlags"),
+        jni_sig!("(I)Landroid/content/Intent;"),
+        &[JValue::Int(GRANT_READ)],
+    )?;
+    env.call_method(
+        activity,
+        jni_str!("startActivity"),
+        jni_sig!("(Landroid/content/Intent;)V"),
+        &[JValue::from(&intent)],
+    )?;
     Ok(())
 }
 

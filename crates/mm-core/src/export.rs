@@ -288,8 +288,8 @@ fn pdf(title: &str, pages: &[String]) -> Result<Vec<u8>, ExportError> {
 /// Gives the name it was saved under (a number is added if it was taken).
 #[cfg(target_os = "android")]
 pub fn save(name: &str, format: Format, bytes: &[u8]) -> Result<String, ExportError> {
-    mm_audio::save_download(name, format.kind().1, bytes)
-        .map(|()| name.to_string())
+    mm_audio::save_download(name, format.kind().1, bytes, false)
+        .map(|_| name.to_string())
         .map_err(|e| ExportError::Save(e.to_string()))
 }
 
@@ -303,4 +303,42 @@ pub fn save(name: &str, _format: Format, bytes: &[u8]) -> Result<String, ExportE
     mm_store::write_new(&dir, name, bytes)
         .map(|path| path.display().to_string())
         .map_err(|e| ExportError::Save(e.to_string()))
+}
+
+/// Save an exported file like [`save`] and open it in another app (the
+/// phone asks which one). Gives the place, and whether it could be opened.
+#[cfg(target_os = "android")]
+pub fn save_and_open(
+    name: &str,
+    format: Format,
+    bytes: &[u8],
+) -> Result<(String, bool), ExportError> {
+    mm_audio::save_download(name, format.kind().1, bytes, true)
+        .map(|opened| (name.to_string(), opened))
+        .map_err(|e| ExportError::Save(e.to_string()))
+}
+
+/// Save an exported file like [`save`] and open it in the program the
+/// computer uses for such files. Gives the place, and whether it could be
+/// opened (never on iPhone).
+#[cfg(not(target_os = "android"))]
+pub fn save_and_open(
+    name: &str,
+    format: Format,
+    bytes: &[u8],
+) -> Result<(String, bool), ExportError> {
+    let place = save(name, format, bytes)?;
+    let program = if cfg!(target_os = "windows") {
+        "explorer"
+    } else if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    let opened = !cfg!(target_os = "ios")
+        && std::process::Command::new(program)
+            .arg(&place)
+            .spawn()
+            .is_ok();
+    Ok((place, opened))
 }

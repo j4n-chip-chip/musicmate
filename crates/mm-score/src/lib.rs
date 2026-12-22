@@ -19,7 +19,7 @@ pub use check::{BarProblem, bar_problems};
 pub use command::{Command, History};
 pub use edit::{Edit, NoteRef};
 pub use model::{Fraction, Item, Jump, Measure, Note, Part, Pitch};
-pub use play::{Playback, PlayedBar, PlayedNote, bar_order, playback};
+pub use play::{Playback, PlayedBar, PlayedNote, bar_order, playback, sounding_key};
 pub use shift::{Section, Shift};
 
 const DOCTYPE: &str = "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">";
