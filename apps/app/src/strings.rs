@@ -167,6 +167,7 @@ pub const TAB_LIBRARY: &str = "Library";
 pub const LIBRARY_TITLE: &str = "Sheet music library";
 pub const IMPORT: &str =
     "Add sheet music (MusicXML, MXL, PDF, PNG, JPEG) or a recording (MP3, M4A, WAV, FLAC, OGG)";
+pub const PICK_READING: &str = "Reading the files…";
 pub const IMPORTED: &str = "Added";
 pub const SEARCH: &str = "Search title, composer, folder or tag";
 pub const ALL_FOLDERS: &str = "All folders";
@@ -307,7 +308,7 @@ pub const CREDITS: &str =
 
 // Scan pages (T2.4)
 pub const SCAN_TITLE: &str = "Scan sheet music";
-pub const SCAN_PICK: &str = "Take photos of the pages (or choose photos or a PDF)";
+pub const SCAN_PICK: &str = "Choose photos of the pages, or a PDF";
 pub const SCAN_HINT: &str =
     "Hold the phone straight over the page, with the whole page inside the photo and good light.";
 pub const PAGE: &str = "Page";
@@ -318,7 +319,6 @@ pub const PHOTO_SMALL: &str = "The photo is too small. Move closer or use a high
 pub const PHOTO_BLURRY: &str = "The photo is blurry. Hold still and tap the page to focus.";
 pub const PHOTO_DARK: &str = "The photo is too dark. Find more light.";
 pub const RETAKE: &str = "Remove and retake";
-pub const CHECKING: &str = "Checking…";
 pub const SCAN_BUTTON: &str = "Scan";
 pub const SCAN_NOT_YET: &str =
     "Scanning needs the MusicMate server, which is not online yet. Nothing has been sent.";
