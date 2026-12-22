@@ -12,6 +12,7 @@ mod prompt;
 mod question;
 mod review;
 mod rhythm;
+mod sight;
 mod voices;
 mod workshop;
 
@@ -26,4 +27,5 @@ pub use prompt::Prompt;
 pub use question::{Question, Topic, generate, key_name, major_key, note_name};
 pub use review::{Card, Grade};
 pub use rhythm::{GOOD_MS, Judgement, PERFECT_MS, WINDOW_MS, judge_taps, onsets_ms, rhythm_right};
+pub use sight::{Exercise, SightLevel, sight_levels, sight_reading};
 pub use voices::{Chord4, Problem, check_voices, voice_ranges};

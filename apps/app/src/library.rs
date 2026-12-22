@@ -126,6 +126,10 @@ pub fn LibraryScreen() -> Element {
     sound: take, onsaved: move |()| reload(), onopen: move |e| open.set(Some(e)) }
            }
            details { style: "margin: 8px 0;",
+               summary { {strings::SIGHT} }
+               crate::sight::SightPanel {}
+           }
+           details { style: "margin: 8px 0;",
                summary { {strings::FINGERING_CHART} }
                crate::fingering::FingeringPanel { whole: true }
            }

@@ -14,7 +14,7 @@ use mm_transcribe::{BasicPitch, FRAME_HOP, NoteEvent, SAMPLE_RATE};
 /// Longest recording, in seconds.
 pub const LONGEST: u32 = 180;
 /// Highest note looked for, like the tuner.
-const MAX_HZ: f64 = 4_500.0;
+pub(crate) const MAX_HZ: f64 = 4_500.0;
 
 /// The model's sureness under this marks a note "please check".
 const SURE: f32 = 0.45;
