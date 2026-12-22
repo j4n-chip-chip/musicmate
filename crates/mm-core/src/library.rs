@@ -203,17 +203,22 @@ pub fn read_file(dir: &Path, e: &Entry) -> std::io::Result<Vec<u8>> {
 /// A MusicXML or .mxl score as MusicXML text (to draw it).
 /// See [`import`] for an example.
 pub fn musicxml_text(dir: &Path, e: &Entry) -> Result<String, LibraryError> {
-    let bytes = read_file(dir, e)?;
-    match e.kind {
-        FileKind::MusicXml => Ok(String::from_utf8_lossy(&bytes).into_owned()),
-        FileKind::Mxl => mm_score::Score::from_mxl(&bytes)
+    to_xml(e.kind, &read_file(dir, e)?)
+}
+
+/// A score file's bytes as MusicXML text.
+pub(crate) fn to_xml(kind: FileKind, bytes: &[u8]) -> Result<String, LibraryError> {
+    match kind {
+        FileKind::MusicXml => Ok(String::from_utf8_lossy(bytes).into_owned()),
+        FileKind::Mxl => mm_score::Score::from_mxl(bytes)
             .map(|s| s.to_musicxml())
             .map_err(|x| LibraryError::Broken(x.to_string())),
         FileKind::Pdf | FileKind::Image => Err(LibraryError::UnknownType),
     }
 }
 
-/// Save a corrected score over the library's copy.
+/// Save a corrected score over the library's copy. What was there stays as
+/// an earlier version, see [`crate::versions`].
 ///
 /// ```
 /// use mm_core::library::*;
@@ -235,6 +240,7 @@ pub fn save_music(dir: &Path, e: &Entry, xml: &str) -> Result<(), LibraryError> 
         FileKind::Mxl => score.to_mxl().map_err(broken)?,
         FileKind::Pdf | FileKind::Image => return Err(LibraryError::UnknownType),
     };
+    crate::versions::keep(dir, e)?;
     Ok(mm_store::write_bytes(&scores_dir(dir), &e.file, &bytes)?)
 }
 
@@ -250,7 +256,7 @@ pub fn save_entry(store: &Store, id: &str, e: &Entry) -> Result<(), StoreError> 
     store.put(Table::Scores, id, e)
 }
 
-/// Remove a score, its file, and its places in setlists.
+/// Remove a score, its file, its earlier versions, and its places in setlists.
 /// See [`import`] for an example.
 pub fn delete(store: &Store, dir: &Path, id: &str) -> Result<(), LibraryError> {
     if let Some(e) = store.get::<Entry>(Table::Scores, id)? {
@@ -258,6 +264,7 @@ pub fn delete(store: &Store, dir: &Path, id: &str) -> Result<(), LibraryError> {
             Err(x) if x.kind() != std::io::ErrorKind::NotFound => return Err(x.into()),
             _ => {}
         }
+        crate::versions::forget(dir, &e)?;
     }
     store.delete(Table::Scores, id)?;
     for mut s in load_setlists(store)? {

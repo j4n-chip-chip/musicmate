@@ -19,6 +19,7 @@ pub mod quest;
 pub mod review;
 pub mod transpose;
 mod tuner;
+pub mod versions;
 
 pub use display::{DisplaySettings, TEXT_SIZES};
 pub use drone::{DRONE_RANGE, DroneAction, DroneSettings};

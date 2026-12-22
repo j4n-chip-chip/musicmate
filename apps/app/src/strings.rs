@@ -385,3 +385,8 @@ pub const EXPORTED: &str = "Saved in Downloads";
 pub const OPEN_MUSESCORE: &str = "Open in MuseScore";
 pub const NOT_OPENED: &str =
     "No app opened it. Install MuseScore, then open the file from Downloads.";
+
+// Earlier versions (T3.3)
+pub const VERSIONS: &str = "Earlier versions";
+pub const VERSIONS_HINT: &str = "Each change is saved at once. Tap a time to bring back the score from just before that change. You can undo this.";
+pub const VERSION_RESTORE: &str = "Bring back the score from";

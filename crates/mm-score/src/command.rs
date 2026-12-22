@@ -147,16 +147,20 @@ impl History {
 
     /// Make a change. A change that fails or does nothing is not remembered.
     pub fn apply(&mut self, command: &Command) -> Result<(), Error> {
-        let new = self.now.apply(command)?;
+        self.put(self.now.apply(command)?);
+        Ok(())
+    }
+
+    /// Replace the whole score, like bringing back an earlier version. Can be undone.
+    pub fn put(&mut self, new: Score) {
         if new == self.now {
-            return Ok(());
+            return;
         }
         if self.undo.len() == UNDO_LIMIT {
             self.undo.remove(0);
         }
         self.undo.push(std::mem::replace(&mut self.now, new));
         self.redo.clear();
-        Ok(())
     }
 
     /// Is there a change to take back?

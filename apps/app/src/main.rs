@@ -22,6 +22,7 @@ mod transpose;
 mod tuner;
 mod tuner_settings;
 mod tuner_views;
+mod versions;
 
 use dioxus::prelude::*;
 use mm_core::{AudioError, Health};
