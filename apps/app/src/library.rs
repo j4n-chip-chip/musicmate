@@ -125,6 +125,10 @@ pub fn LibraryScreen() -> Element {
                crate::listen::ListenPanel {
     sound: take, onsaved: move |()| reload(), onopen: move |e| open.set(Some(e)) }
            }
+           details { style: "margin: 8px 0;",
+               summary { {strings::FINGERING_CHART} }
+               crate::fingering::FingeringPanel { whole: true }
+           }
            input {
                r#type: "search",
                aria_label: strings::SEARCH,

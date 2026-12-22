@@ -3,7 +3,7 @@
 //! at once, can be heard, undone and made again.
 
 use dioxus::prelude::*;
-use mm_core::editor::{Command, History, NoteRef, Score, hear};
+use mm_core::editor::{Command, History, NoteRef, Score, hear, sounding_key};
 use mm_core::journal::open_store;
 use mm_core::library::{self, Entry};
 use mm_core::review::{Edit, Spot, spots, to_draw};
@@ -319,6 +319,13 @@ pub fn ReviewView(
                 }
             }
             if let Some(score) = score {
+                details { style: "margin: 8px 0;",
+                    summary { {strings::FINGERING} }
+                    crate::fingering::FingeringPanel {
+                        part: at.and_then(|n| score.parts.get(n.part)).or(score.parts.first()).map(|p| p.name.clone()),
+                        note: at.and_then(|n| sounding_key(&score, n)),
+                    }
+                }
                 crate::edit_tools::EditTools {
                     score,
                     at,

@@ -1,6 +1,6 @@
 //! The score editor (T3.2): changes with undo, and hearing one note.
 
-pub use mm_score::{Command, History, Item, Note, NoteRef, Score};
+pub use mm_score::{Command, History, Item, Note, NoteRef, Score, sounding_key};
 
 use crate::{Event, Player};
 use mm_synth::Timbre;
