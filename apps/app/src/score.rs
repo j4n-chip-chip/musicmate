@@ -28,11 +28,24 @@ const SCORES: [(&str, &str); 3] = [
 /// Draw MusicXML with Verovio into the element with id `box_id`.
 /// Gives (milliseconds, Verovio version); a negative time means a bad file.
 pub(crate) async fn draw(xml: &str, box_id: &str) -> Result<(f64, String), String> {
-    let eval = document::eval(include_str!("score.js"));
+    let eval = document::eval(concat!(
+        include_str!("verovio_ready.js"),
+        include_str!("score.js")
+    ));
     eval.send((xml, box_id)).map_err(|e| e.to_string())?;
     eval.join::<(f64, String)>()
         .await
         .map_err(|e| e.to_string())
+}
+
+/// The whole score as A4 pages (SVG), to make a PDF.
+pub(crate) async fn pages(xml: &str) -> Result<Vec<String>, String> {
+    let eval = document::eval(concat!(
+        include_str!("verovio_ready.js"),
+        include_str!("pages.js")
+    ));
+    eval.send((xml,)).map_err(|e| e.to_string())?;
+    eval.join::<Vec<String>>().await.map_err(|e| e.to_string())
 }
 
 #[component]

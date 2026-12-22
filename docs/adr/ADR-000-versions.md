@@ -25,7 +25,7 @@ The library versions are in `[workspace.dependencies]` in the root `Cargo.toml`.
 | signalsmith-stretch | 0.1.3 | |
 | quick-xml | 0.42.0 | |
 | midly | 0.5.3 | |
-| svg2pdf / usvg | 0.13.0 / 0.51.0 | |
+| svg2pdf / pdf-writer | 0.13.0 / 0.12.1 | svg2pdf brings its own usvg 0.45 |
 | ort | =2.0.0-rc.15 | release candidate: pinned exact |
 | tract-onnx | 0.23.11 | fallback for ort |
 | rusqlite / refinery | 0.44.0 / 0.10.0 | rusqlite with `bundled` SQLite |

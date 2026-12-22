@@ -12,6 +12,8 @@ pub const FILE: &str = "apps/app/src/credits.txt";
 /// Parts of the app that are not Rust crates.
 const NOT_CRATES: &[&str] = &[
     "Verovio 6.4.1 (sheet music drawing) — LGPL-3.0-or-later",
+    "Liberation Serif 2.1.5 (letters in PDFs) — OFL-1.1",
+    "Leipzig 5.2.86 (music signs in PDFs) — OFL-1.1",
     "pdf.js 6.5.438 (PDF viewer) — Apache-2.0",
 ];
 

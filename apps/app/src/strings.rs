@@ -347,3 +347,14 @@ pub const OCTAVES: [&str; 3] = ["One higher", "Same", "One lower"];
 pub const TRANSPOSE_SAVE: &str = "Save as a new score";
 pub const TRANSPOSED: &str = "Added to your library";
 pub const UNPLAYABLE: &str = "Red notes are too low or too high for";
+
+// Export (T2.8)
+pub const EXPORT: &str = "Export";
+pub const EXPORT_LABEL: &str = "Export as";
+pub const EXPORT_PDF: &str = "PDF (print)";
+pub const EXPORT_MUSICXML: &str = "MusicXML (MuseScore)";
+pub const EXPORT_MXL: &str = "MXL (small MusicXML)";
+pub const EXPORT_MIDI: &str = "MIDI";
+pub const EXPORT_WAV: &str = "WAV (sound)";
+pub const EXPORTING: &str = "Making the file...";
+pub const EXPORTED: &str = "Saved in Downloads";

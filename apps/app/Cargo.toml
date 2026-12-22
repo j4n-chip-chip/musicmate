@@ -8,7 +8,7 @@ publish.workspace = true
 [dependencies]
 dioxus.workspace = true
 mm-core.workspace = true
-tokio = { workspace = true, features = ["time"] }
+tokio = { workspace = true, features = ["rt", "time"] }
 
 [features]
 default = ["desktop"]

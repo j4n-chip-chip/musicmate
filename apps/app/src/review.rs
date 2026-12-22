@@ -155,7 +155,8 @@ pub fn ReviewView(
 
     rsx! {
         crate::score_play::PlayControls { xml: xml.clone() }
-        crate::transpose::TransposePanel { entry: entry(), xml }
+        crate::transpose::TransposePanel { entry: entry(), xml: xml.clone() }
+        crate::export::ExportPanel { title: entry.read().title.clone(), xml }
         for u in red.read().iter() {
             p { "{strings::UNPLAYABLE} {u.instrument}: {u.notes.len()}" }
         }

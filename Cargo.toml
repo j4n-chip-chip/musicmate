@@ -44,9 +44,9 @@ signalsmith-stretch = "0.1.3"
 # score + files
 quick-xml = "0.42.0"
 zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
-midly = "0.5.3"
+midly = { version = "0.5.3", default-features = false, features = ["alloc", "std"] }
 svg2pdf = "0.13.0"
-usvg = "0.51.0"
+pdf-writer = "0.12.1" # the version svg2pdf uses
 # machine learning (ort is still a release candidate: pin exact)
 ort = "=2.0.0-rc.15"
 tract-onnx = "0.23.11"
