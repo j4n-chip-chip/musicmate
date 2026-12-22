@@ -1,12 +1,22 @@
 //! `mm-dsp`: sound analysis (no I/O): level meter, pitch detection, tuner engine.
 #![forbid(unsafe_code)]
 
+mod beats;
+mod chords;
 mod melody;
 mod pitch;
 mod tuner;
+pub use beats::beat_times;
+pub use chords::{HeardChord, heard_chords};
 pub use melody::{HeardNote, heard_notes};
 pub use pitch::{Pitch, PitchDetector, PitchError};
 pub use tuner::{Reading, Tuner};
+
+/// Hann window: fades a frame in and out.
+pub(crate) fn hann(i: usize, size: usize) -> f32 {
+    let turn = std::f32::consts::TAU * i as f32 / size as f32;
+    0.5 - 0.5 * turn.cos()
+}
 
 /// Root-mean-square loudness of samples in -1.0..=1.0. Empty input gives 0.0.
 ///

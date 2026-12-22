@@ -407,7 +407,15 @@ pub const TAKE_AGAIN: &str = "Write the last recording again";
 pub const TAKE_ASKED: &str = "Allow the microphone, then tap Record again.";
 pub const TAKE_OPEN: &str = "Open";
 pub const TAKE_WHAT: &str = "What you play";
-pub const TAKE_KINDS: [&str; 2] = ["One note at a time", "Many notes (piano, guitar)"];
-pub const TAKE_MANY_HINT: &str =
-    "This makes a draft. Yellow notes are unsure: please check them. It takes longer to write.";
-pub const TAKE_DRAFT: &str = "draft";
+pub const TAKE_KINDS: [&str; 3] = [
+    "One note at a time",
+    "Many notes (piano, guitar)",
+    "Chord names",
+];
+pub const TAKE_KIND_HINTS: [&str; 3] = [
+    "",
+    "This makes a draft. Yellow notes are unsure: please check them. It takes longer to write.",
+    "Play full chords in a steady beat. You get each chord's name and its notes, not the melody.",
+];
+/// Added to the title of the score.
+pub const TAKE_KIND_TITLES: [&str; 3] = ["", "draft", "chords"];
