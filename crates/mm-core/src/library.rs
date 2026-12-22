@@ -22,6 +22,8 @@ pub enum FileKind {
     Pdf,
     /// Photo or scan (PNG or JPEG).
     Image,
+    /// Recording (T3.8).
+    Audio,
 }
 
 impl FileKind {
@@ -38,6 +40,7 @@ impl FileKind {
             "mxl" => Some(FileKind::Mxl),
             "pdf" => Some(FileKind::Pdf),
             "png" | "jpg" | "jpeg" => Some(FileKind::Image),
+            "mp3" | "m4a" | "aac" | "wav" | "flac" | "ogg" => Some(FileKind::Audio),
             _ => None,
         }
     }
@@ -63,6 +66,9 @@ pub struct Entry {
     /// Bars the user checked and kept as they are: (part, measure) from 0.
     #[serde(default)]
     pub kept: Vec<(usize, usize)>,
+    /// Places the user marked in a recording, in seconds, in order.
+    #[serde(default)]
+    pub marks: Vec<f64>,
 }
 
 impl Entry {
@@ -86,7 +92,9 @@ pub struct Setlist {
 #[derive(Debug, thiserror::Error)]
 pub enum LibraryError {
     /// Not a file type the library takes.
-    #[error("MusicMate can open MusicXML (.musicxml, .xml, .mxl), PDF, PNG and JPEG files.")]
+    #[error(
+        "MusicMate can open MusicXML (.musicxml, .xml, .mxl), PDF, PNG, JPEG and sound files (.mp3, .m4a, .wav, .flac, .ogg)."
+    )]
     UnknownType,
     /// The file is not what its name says.
     #[error("This file could not be read: {0}")]
@@ -120,6 +128,10 @@ fn inspect(kind: FileKind, name: &str, bytes: &[u8]) -> Result<(String, String),
         FileKind::Mxl => Some(mm_score::Score::from_mxl(bytes)),
         FileKind::Pdf if bytes.starts_with(b"%PDF-") => None,
         FileKind::Image if bytes.starts_with(b"\x89PNG") || bytes.starts_with(b"\xFF\xD8\xFF") => {
+            None
+        }
+        FileKind::Audio => {
+            crate::recording::check(bytes).map_err(|e| LibraryError::Broken(e.to_string()))?;
             None
         }
         FileKind::Pdf | FileKind::Image => {
@@ -185,6 +197,7 @@ pub fn import(
         tags: Vec::new(),
         added,
         kept: Vec::new(),
+        marks: Vec::new(),
     };
     mm_store::write_bytes(&scores_dir(dir), &entry.file, bytes)?;
     if let Err(e) = store.put(Table::Scores, &id, &entry) {
@@ -213,7 +226,7 @@ pub(crate) fn to_xml(kind: FileKind, bytes: &[u8]) -> Result<String, LibraryErro
         FileKind::Mxl => mm_score::Score::from_mxl(bytes)
             .map(|s| s.to_musicxml())
             .map_err(|x| LibraryError::Broken(x.to_string())),
-        FileKind::Pdf | FileKind::Image => Err(LibraryError::UnknownType),
+        FileKind::Pdf | FileKind::Image | FileKind::Audio => Err(LibraryError::UnknownType),
     }
 }
 
@@ -238,7 +251,9 @@ pub fn save_music(dir: &Path, e: &Entry, xml: &str) -> Result<(), LibraryError> 
     let bytes = match e.kind {
         FileKind::MusicXml => score.to_musicxml().into_bytes(),
         FileKind::Mxl => score.to_mxl().map_err(broken)?,
-        FileKind::Pdf | FileKind::Image => return Err(LibraryError::UnknownType),
+        FileKind::Pdf | FileKind::Image | FileKind::Audio => {
+            return Err(LibraryError::UnknownType);
+        }
     };
     crate::versions::keep(dir, e)?;
     Ok(mm_store::write_bytes(&scores_dir(dir), &e.file, &bytes)?)

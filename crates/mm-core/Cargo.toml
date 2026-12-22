@@ -22,6 +22,7 @@ mm-transcribe.workspace = true
 image.workspace = true
 midly.workspace = true
 hound.workspace = true
+symphonia.workspace = true
 svg2pdf.workspace = true
 pdf-writer.workspace = true
 thiserror.workspace = true

@@ -236,5 +236,6 @@ fn kind_name(k: FileKind) -> &'static str {
         FileKind::Mxl => strings::KIND_MXL,
         FileKind::Pdf => strings::KIND_PDF,
         FileKind::Image => strings::KIND_IMAGE,
+        FileKind::Audio => strings::KIND_AUDIO,
     }
 }

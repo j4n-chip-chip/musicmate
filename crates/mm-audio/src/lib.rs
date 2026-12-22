@@ -124,6 +124,8 @@ struct Shared {
     callback_us: AtomicU64,
     /// Score position after the latest buffer, plus 1 (0 = no score).
     score_position: AtomicU64,
+    /// Place in the recording after the latest buffer, plus 1 (0 = none).
+    track_position: AtomicU64,
 }
 
 impl Shared {
@@ -333,6 +335,14 @@ impl AudioEngine {
             .checked_sub(1)
     }
 
+    /// Which sample of the recording is playing (`None` when none is).
+    pub fn track_position(&self) -> Option<u64> {
+        self.shared
+            .track_position
+            .load(Ordering::Relaxed)
+            .checked_sub(1)
+    }
+
     /// The mixer sample coming out of the speaker right now: the latest
     /// buffer's start, plus the time since, minus the output latency.
     /// `None` before the first buffer.
@@ -390,6 +400,8 @@ fn output_stream<T: SizedSample + FromSample<f32>>(
             render_output(&mut mixer, &mut commands, &mut hits, data, channels);
             let score = mixer.score_position().map_or(0, |p| p.saturating_add(1));
             data_shared.score_position.store(score, Ordering::Relaxed);
+            let track = mixer.track_position().map_or(0, |p| p.saturating_add(1));
+            data_shared.track_position.store(track, Ordering::Relaxed);
         },
         move |e| error_shared.report(&e),
         None,

@@ -61,11 +61,23 @@ fn callbacks_do_not_allocate() {
     drop(std::hint::black_box(vec![1_u8; 16]));
     assert!(allocations() > start);
 
+    let sound = std::sync::Arc::new((0..48_000).map(|i| (i % 100 * 90) as i16).collect());
+    let mut track = mm_dsp::Track::new(sound, 44_100, 48_000);
+    track.set_loop(Some((5_000, 20_000)));
+    commands
+        .push(Command::Track(Some(Box::new(track))))
+        .unwrap();
+
     let before = allocations();
     for i in 0..2_000 {
         // The app changes the sound now and then.
         if i % 100 == 0 {
             commands.push(Command::Tone(Some(440.0))).unwrap();
+            let speed = 0.25 + f64::from(i % 700) / 600.0;
+            commands
+                .push(Command::TrackChange(speed, i % 25 - 12))
+                .unwrap();
+            commands.push(Command::TrackSeek(9_000)).unwrap();
             commands
                 .push(Command::Drone((i % 200 == 0).then_some((
                     220.0,

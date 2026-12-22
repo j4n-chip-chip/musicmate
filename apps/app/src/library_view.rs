@@ -1,5 +1,5 @@
 //! Show one library score (T1.11b): MusicXML with Verovio, PDF with pdf.js,
-//! photos as they are. Counts as practice while open.
+//! photos as they are, recordings with the slow-down player. Counts as practice while open.
 
 use dioxus::prelude::*;
 use mm_core::journal::Source;
@@ -45,7 +45,7 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
                     Ok(bytes) => pdf(&bytes).await,
                     Err(e) => format!("{}: {e}", strings::ERROR),
                 },
-                FileKind::Image => String::new(),
+                FileKind::Image | FileKind::Audio => String::new(),
             };
             info.set(text);
         });
@@ -63,7 +63,7 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
         if !entry.composer.is_empty() {
             p { "{entry.composer}" }
         }
-        if !info().is_empty() && entry.kind != FileKind::Image {
+        if !info().is_empty() && !matches!(entry.kind, FileKind::Image | FileKind::Audio) {
             p { role: "status", "{info}" }
         }
         if let Some(src) = image {
@@ -76,6 +76,9 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
                 music,
                 photos,
             }
+        }
+        if entry.kind == FileKind::Audio {
+            crate::recording::RecordingPlayer { entry: entry.clone() }
         }
         if entry.kind == FileKind::Pdf {
             div {

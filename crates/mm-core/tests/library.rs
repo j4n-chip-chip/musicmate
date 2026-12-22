@@ -29,6 +29,7 @@ fn entry(title: &str, composer: &str, folder: &str, tags: &[&str]) -> Entry {
         folder: folder.into(),
         tags: tags.iter().map(|t| t.to_string()).collect(),
         added: Time::UNIX_EPOCH,
+        marks: Vec::new(),
         kept: Vec::new(),
     }
 }
