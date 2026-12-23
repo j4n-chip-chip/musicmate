@@ -141,8 +141,10 @@ jobs:
           if [ -z "$KEY" ]; then
             echo "::warning::No ANDROID_TEST_KEY secret: this APK can't update an installed MusicMate"
           else
-            mkdir -p ~/.android
-            printf %s "$KEY" | base64 -d > ~/.android/debug.keystore
+            # Set the folder by hand: the build tools do not look in ~/.android on this runner.
+            mkdir -p "$RUNNER_TEMP/android"
+            printf %s "$KEY" | base64 -d > "$RUNNER_TEMP/android/debug.keystore"
+            echo "ANDROID_USER_HOME=$RUNNER_TEMP/android" >> "$GITHUB_ENV"
           fi
       - name: Build debug APK (64-bit ARM phones)
         working-directory: apps/app
@@ -154,7 +156,11 @@ jobs:
           apk=$(find target/dx -name '*.apk' | head -1)
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           echo "APK: $apk"
-          "$tools/apksigner" verify --verbose --print-certs "$apk"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee certs.txt
+          if [ -n "${ANDROID_USER_HOME:-}" ]; then
+            want=$(keytool -exportcert -keystore "$ANDROID_USER_HOME/debug.keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+            grep -q "certificate SHA-256 digest: $want" certs.txt || { echo "::error::APK is not signed with the test key"; exit 1; }
+          fi
           "$tools/aapt2" dump badging "$apk" | grep -E "^(package|sdkVersion|targetSdkVersion|native-code|uses-permission|application-label)"
           "$tools/aapt2" dump badging "$apk" | grep -q "native-code: 'arm64-v8a'" || { echo "::error::APK is not built for ARM64 phones"; exit 1; }
           cp "$apk" musicmate-debug.apk
