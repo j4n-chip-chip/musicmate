@@ -41,10 +41,17 @@ pub fn router(state: AppState) -> Router {
 }
 
 async fn limit(State(s): State<AppState>, request: Request, next: Next) -> Response {
-    let ip = request
-        .extensions()
-        .get::<ConnectInfo<SocketAddr>>()
-        .map(|c| c.0.ip());
+    // Behind a proxy every visitor has the proxy's address; its header has the real one.
+    let from_proxy = s
+        .client_ip_header
+        .as_ref()
+        .and_then(|h| request.headers().get(h)?.to_str().ok()?.trim().parse().ok());
+    let ip = from_proxy.or_else(|| {
+        request
+            .extensions()
+            .get::<ConnectInfo<SocketAddr>>()
+            .map(|c| c.0.ip())
+    });
     if let Some(ip) = ip
         && !s.rate.allow(ip, Instant::now())
     {
