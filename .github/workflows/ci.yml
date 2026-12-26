@@ -133,6 +133,19 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: dioxus-cli@0.7.10  # must match the dioxus crate version
+      # Phones only update an app signed with the same key; a new runner would make a new one each time.
+      - name: Use the test signing key
+        env:
+          KEY: ${{ secrets.ANDROID_TEST_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::warning::No ANDROID_TEST_KEY secret: this APK can't update an installed MusicMate"
+          else
+            # Set the folder by hand: the build tools do not look in ~/.android on this runner.
+            mkdir -p "$RUNNER_TEMP/android"
+            printf %s "$KEY" | base64 -d > "$RUNNER_TEMP/android/debug.keystore"
+            echo "ANDROID_USER_HOME=$RUNNER_TEMP/android" >> "$GITHUB_ENV"
+          fi
       - name: Build debug APK (64-bit ARM phones)
         working-directory: apps/app
         # The runner already has the Android SDK, NDK and Java 17 installed.
@@ -143,7 +156,11 @@ jobs:
           apk=$(find target/dx -name '*.apk' | head -1)
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           echo "APK: $apk"
-          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee certs.txt
+          if [ -n "${ANDROID_USER_HOME:-}" ]; then
+            want=$(keytool -exportcert -keystore "$ANDROID_USER_HOME/debug.keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+            grep -q "certificate SHA-256 digest: $want" certs.txt || { echo "::error::APK is not signed with the test key"; exit 1; }
+          fi
           "$tools/aapt2" dump badging "$apk" | grep -E "^(package|sdkVersion|targetSdkVersion|native-code|uses-permission|application-label)"
           "$tools/aapt2" dump badging "$apk" | grep -q "native-code: 'arm64-v8a'" || { echo "::error::APK is not built for ARM64 phones"; exit 1; }
           cp "$apk" musicmate-debug.apk

@@ -4,6 +4,7 @@ use dioxus::prelude::*;
 use mm_core::journal::open_store;
 use mm_core::library::{self, Entry, FileKind, Setlist};
 
+use crate::file_picker::{FilePicker, Picked};
 use crate::library_parts::{NameInput, Row, Setlists};
 use crate::library_view::LibraryView;
 use crate::strings;
@@ -53,26 +54,20 @@ pub fn LibraryScreen() -> Element {
     };
 
     let import_dir = dir.clone();
-    let import = move |evt: FormEvent| {
-        let dir = import_dir.clone();
-        async move {
-            let mut done = Vec::new();
-            for file in evt.files() {
-                let name = file.name();
-                let result = match file.read_bytes().await {
-                    Ok(bytes) => open_store().map_err(|e| e.to_string()).and_then(|s| {
-                        library::import(&s, &dir, &name, &bytes).map_err(|e| e.to_string())
-                    }),
-                    Err(e) => Err(e.to_string()),
-                };
-                done.push(match result {
-                    Ok((_, e)) => format!("{}: {}", strings::IMPORTED, e.title),
-                    Err(e) => format!("{name}: {e}"),
-                });
-            }
-            status.set(done.join(" · "));
-            reload();
+    let import = move |files: Vec<Picked>| {
+        let mut done = Vec::new();
+        for (name, bytes) in files {
+            let result = bytes.and_then(|bytes| {
+                let store = open_store().map_err(|e| e.to_string())?;
+                library::import(&store, &import_dir, &name, &bytes).map_err(|e| e.to_string())
+            });
+            done.push(match result {
+                Ok((_, e)) => format!("{}: {}", strings::IMPORTED, e.title),
+                Err(e) => format!("{name}: {e}"),
+            });
         }
+        status.set(done.join(" · "));
+        reload();
     };
 
     if let Some(e) = open() {
@@ -103,16 +98,9 @@ pub fn LibraryScreen() -> Element {
 
     rsx! {
            h1 { {strings::LIBRARY_TITLE} }
-           label { style: "display: block; margin: 8px 0;",
-               "{strings::IMPORT}"
-               input {
-                   r#type: "file",
-                   multiple: true,
-                   accept: ".musicxml,.xml,.mxl,.pdf,.png,.jpg,.jpeg,.mp3,.m4a,.aac,.wav,.flac,.ogg",
-                   style: "display: block; font-size: 16px; margin-top: 4px;",
-                   onchange: import,
-               }
-           }
+           // No `accept`: Android does not know MusicXML and would not let you pick it.
+           // Wrong files are refused with a message.
+           FilePicker { id: "mm-pick-library", label: strings::IMPORT, onpick: import }
            if !status().is_empty() {
                p { role: "status", style: "font-weight: bold;", "{status}" }
            }

@@ -5,6 +5,7 @@
 use dioxus::prelude::*;
 use mm_core::photo::{PhotoProblem, check};
 
+use crate::file_picker::{FilePicker, Picked};
 use crate::strings;
 
 /// A page waiting to be scanned.
@@ -28,16 +29,13 @@ fn problem_text(p: PhotoProblem) -> &'static str {
 #[component]
 pub fn ScanPanel() -> Element {
     let mut pages = use_signal(Vec::<Page>::new);
-    let mut busy = use_signal(|| false);
     let mut status = use_signal(String::new);
 
-    let add = move |evt: FormEvent| async move {
-        busy.set(true);
+    let add = move |files: Vec<Picked>| {
         status.set(String::new());
-        for file in evt.files() {
-            let name = file.name();
+        for (name, bytes) in files {
             let pdf = name.to_lowercase().ends_with(".pdf");
-            let problems = match file.read_bytes().await {
+            let problems = match bytes {
                 Ok(_) if pdf => Vec::new(),
                 Ok(bytes) => check(&bytes),
                 Err(_) => vec![PhotoProblem::Unreadable],
@@ -49,25 +47,13 @@ pub fn ScanPanel() -> Element {
                 pdf,
             });
         }
-        busy.set(false);
     };
     let all_good = !pages.read().is_empty() && pages.read().iter().all(|p| p.problems.is_empty());
 
     rsx! {
         h2 { style: "font-size: 20px;", {strings::SCAN_TITLE} }
         p { style: "font-size: 14px; color: #555;", {strings::SCAN_HINT} }
-        label { style: "display: block; margin: 8px 0;",
-            "{strings::SCAN_PICK}"
-            input {
-                r#type: "file",
-                multiple: true,
-                accept: "image/*,.pdf",
-                capture: "environment",
-                style: "display: block; font-size: 16px; margin-top: 4px;",
-                onchange: add,
-            }
-        }
-        if busy() { p { role: "status", {strings::CHECKING} } }
+        FilePicker { id: "mm-pick-scan", label: strings::SCAN_PICK, accept: "image/*,.pdf", onpick: add }
         for (i, page) in pages.read().iter().cloned().enumerate() {
             div { style: "display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #ddd;",
                 div { style: "flex: 1;",

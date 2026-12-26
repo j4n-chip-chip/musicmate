@@ -5,6 +5,7 @@ mod dictionary;
 mod drone;
 mod edit_tools;
 mod export;
+mod file_picker;
 mod fingering;
 mod journal;
 mod library;
