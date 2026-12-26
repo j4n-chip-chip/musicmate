@@ -5,10 +5,10 @@ use std::time::Instant;
 
 use axum::body::Bytes;
 use axum::extract::{ConnectInfo, DefaultBodyLimit, Path, Request, State};
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, HeaderName, Method, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use object_store::{ObjectStoreExt, PutPayload, path::Path as StorePath};
 use serde::Deserialize;
@@ -27,6 +27,7 @@ pub fn router(state: AppState) -> Router {
         .route("/health", get(health))
         .route("/auth/email", post(login_email))
         .route("/auth/verify", post(login_verify))
+        .route("/auth/session", delete(sign_out))
         .route("/students", post(new_student))
         .route(
             "/uploads",
@@ -37,7 +38,25 @@ pub fn router(state: AppState) -> Router {
         .route("/jobs/{id}", get(get_job))
         .merge(crate::share::routes())
         .layer(middleware::from_fn_with_state(state.clone(), limit))
+        .layer(middleware::from_fn(any_origin))
         .with_state(state)
+}
+
+/// The app's pages come from the phone itself, so a web view only lets them
+/// talk to us if we say so. Safe for any site: we use no cookies, only tokens.
+async fn any_origin(request: Request, next: Next) -> Response {
+    const ALLOW: [(HeaderName, &str); 3] = [
+        (header::ACCESS_CONTROL_ALLOW_ORIGIN, "*"),
+        (header::ACCESS_CONTROL_ALLOW_METHODS, "GET, POST, DELETE"),
+        (
+            header::ACCESS_CONTROL_ALLOW_HEADERS,
+            "authorization, content-type",
+        ),
+    ];
+    if request.method() == Method::OPTIONS {
+        return (StatusCode::NO_CONTENT, ALLOW).into_response();
+    }
+    (ALLOW, next.run(request).await).into_response()
 }
 
 async fn limit(State(s): State<AppState>, request: Request, next: Next) -> Response {
@@ -111,10 +130,16 @@ async fn login_email(State(s): State<AppState>, Json(l): Json<EmailLogin>) -> Re
         );
     };
     let code = match auth::email_code(&s.db, email, l.teacher).await {
-        Ok(c) => c,
+        Ok(Some(c)) => c,
+        Ok(None) => {
+            return refuse(
+                StatusCode::TOO_MANY_REQUESTS,
+                "we already sent you codes, look in your email or wait 15 minutes",
+            );
+        }
         Err(e) => return server_error(e),
     };
-    match send(email, &format!("{}{code}", s.login_url)) {
+    match send(email.to_string(), code).await {
         // Same answer for new and old accounts: nobody can test which emails have one.
         Ok(()) => (
             StatusCode::ACCEPTED,
@@ -125,13 +150,26 @@ async fn login_email(State(s): State<AppState>, Json(l): Json<EmailLogin>) -> Re
     }
 }
 
+async fn sign_out(State(s): State<AppState>, headers: HeaderMap) -> Response {
+    match auth::sign_out(&s.db, auth::token(&headers).unwrap_or_default()).await {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(e) => server_error(e),
+    }
+}
+
 #[derive(Deserialize)]
 struct Code {
     code: String,
 }
 
 async fn login_verify(State(s): State<AppState>, Json(c): Json<Code>) -> Response {
-    match auth::verify(&s.db, c.code.trim()).await {
+    // People may type capitals and leave out the dash.
+    let typed = c.code.trim().to_lowercase();
+    let code = match (typed.len(), typed.split_at_checked(4)) {
+        (8, Some((a, b))) => format!("{a}-{b}"),
+        _ => typed,
+    };
+    match auth::verify(&s.db, &code).await {
         Ok(Some(token)) => Json(json!({"token": token})).into_response(),
         Ok(None) => refuse(
             StatusCode::UNAUTHORIZED,

@@ -10,7 +10,7 @@ use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode};
 use common::*;
 use musicmate_server::recognizer::{HttpWorker, run_omr};
-use musicmate_server::{AppState, jobs, routes};
+use musicmate_server::{AppState, jobs, mail, routes};
 use object_store::{ObjectStoreExt, path::Path};
 use serde_json::{Value, json};
 use std::net::SocketAddr;
@@ -383,8 +383,7 @@ async fn login_codes_work_once_and_teachers_make_student_accounts() {
     let (s, outbox) = state(db, 100);
     let adult = sign_in(&s, &outbox, "Lee@Example.com", false).await;
     // The emailed code was used up.
-    let link = outbox.lock().unwrap().last().unwrap().1.clone();
-    let code = link.rsplit('=').next().unwrap();
+    let code = outbox.lock().unwrap().last().unwrap().1.clone();
     assert_eq!(
         call(&s, None, "POST", "/auth/verify", json!({ "code": code }))
             .await
@@ -437,6 +436,97 @@ async fn login_codes_work_once_and_teachers_make_student_accounts() {
         call(&s, Some(student), "POST", "/jobs", job).await.0,
         StatusCode::CREATED
     );
+}
+
+#[tokio::test]
+async fn a_code_can_be_typed_carelessly_and_signing_out_ends_the_session() {
+    let Some(db) = fresh_db().await else { return };
+    let (s, outbox) = state(db, 100);
+    let email = json!({"email": "ivy@example.com"});
+    call(&s, None, "POST", "/auth/email", email).await;
+    let code = outbox.lock().unwrap()[0].1.clone();
+    assert_eq!((code.len(), code.find('-')), (9, Some(4)));
+    let typed = format!(" {} ", code.replace('-', "").to_uppercase());
+    let (status, body) = call(&s, None, "POST", "/auth/verify", json!({ "code": typed })).await;
+    assert_eq!(status, StatusCode::OK);
+    let token = body["token"].as_str();
+    assert_eq!(
+        call(&s, token, "GET", "/shares", Value::Null).await.0,
+        StatusCode::OK
+    );
+    let (status, _) = call(&s, token, "DELETE", "/auth/session", Value::Null).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert_eq!(
+        call(&s, token, "GET", "/shares", Value::Null).await.0,
+        StatusCode::UNAUTHORIZED
+    );
+}
+
+#[tokio::test]
+async fn one_mailbox_gets_only_a_few_codes() {
+    let Some(db) = fresh_db().await else { return };
+    let (s, outbox) = state(db, 100);
+    let ask = |email: &'static str| {
+        let s = s.clone();
+        async move { call(&s, None, "POST", "/auth/email", json!({ "email": email })).await }
+    };
+    for _ in 0..3 {
+        assert_eq!(ask("max@example.com").await.0, StatusCode::ACCEPTED);
+    }
+    assert_eq!(
+        ask("MAX@example.com").await.0,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+    assert_eq!(ask("other@example.com").await.0, StatusCode::ACCEPTED);
+    assert_eq!(outbox.lock().unwrap().len(), 4);
+}
+
+#[tokio::test]
+async fn codes_go_out_through_the_email_service() {
+    use axum::{Json, Router, http::HeaderMap, routing::post};
+    let (seen, mut mail) = tokio::sync::mpsc::unbounded_channel();
+    let answer = move |h: HeaderMap, Json(body): Json<Value>| async move {
+        let ok = h["api-key"] == "fake-key";
+        seen.send(body).unwrap();
+        if ok {
+            StatusCode::CREATED
+        } else {
+            StatusCode::UNAUTHORIZED
+        }
+    };
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/send", listener.local_addr().unwrap());
+    tokio::spawn(async { axum::serve(listener, Router::new().route("/send", post(answer))).await });
+
+    let send = mail::brevo(&url, "fake-key", "app@example.com").unwrap();
+    send("zoe@example.com".into(), "abcd-2345".into())
+        .await
+        .unwrap();
+    let body = mail.recv().await.unwrap();
+    assert_eq!(body["to"][0]["email"], "zoe@example.com");
+    assert_eq!(body["sender"]["email"], "app@example.com");
+    assert!(body["htmlContent"].as_str().unwrap().contains("abcd-2345"));
+
+    let send = mail::brevo(&url, "old-key", "app@example.com").unwrap();
+    let e = send("zoe@example.com".into(), "abcd-2345".into()).await;
+    assert!(e.unwrap_err().contains("401"));
+}
+
+#[tokio::test]
+async fn the_app_may_call_from_its_own_page() {
+    let Some(db) = fresh_db().await else { return };
+    let (s, _) = state(db, 1);
+    for (method, status) in [("OPTIONS", 204), ("OPTIONS", 204), ("GET", 200)] {
+        let req = Request::builder()
+            .method(method)
+            .uri("/health")
+            .extension(ConnectInfo(SocketAddr::from(([10, 0, 0, 1], 5000))))
+            .body(Body::empty())
+            .unwrap();
+        let res = routes::router(s.clone()).oneshot(req).await.unwrap();
+        assert_eq!(res.status(), status);
+        assert_eq!(res.headers()["access-control-allow-origin"], "*");
+    }
 }
 
 #[tokio::test]

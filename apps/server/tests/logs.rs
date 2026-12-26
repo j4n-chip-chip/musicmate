@@ -54,10 +54,10 @@ async fn codes_and_tokens_are_never_logged() {
     call(&s, Some("wrong-token"), "GET", "/health", Value::Null).await;
     let text = String::from_utf8(logs.0.lock().unwrap().clone()).unwrap();
     assert!(!text.is_empty(), "the test should see some logs");
-    let link = outbox.lock().unwrap()[0].1.clone();
+    let code = outbox.lock().unwrap()[0].1.clone();
     for secret in [
         token.as_str(),
-        link.rsplit('=').next().unwrap(),
+        code.as_str(),
         student["code"].as_str().unwrap(),
     ] {
         assert!(!text.contains(secret), "a secret was logged");

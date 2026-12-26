@@ -4,8 +4,8 @@
 
 use axum::Json;
 use axum::extract::FromRequestParts;
-use axum::http::StatusCode;
 use axum::http::request::Parts;
+use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 use sqlx::{PgPool, Row};
@@ -13,8 +13,10 @@ use uuid::Uuid;
 
 use crate::AppState;
 
-/// How long an emailed login link works, in minutes.
+/// How long an emailed login code works, in minutes.
 pub const EMAIL_CODE_MINUTES: i32 = 15;
+/// Most unused codes one address can have at a time, so nobody can flood a mailbox.
+pub const MAX_CODES: i64 = 3;
 /// How long a teacher-made student code works, in days.
 pub const STUDENT_CODE_DAYS: i32 = 7;
 /// How long a login lasts, in days.
@@ -37,6 +39,19 @@ pub fn new_secret() -> String {
     format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple())
 }
 
+/// A short code to type in from an email, like `k7mx-2pqd`: almost 40 random bits,
+/// without letters that look alike. It lives minutes, so guessing is hopeless.
+fn short_code() -> String {
+    const LETTERS: &[u8; 31] = b"abcdefghjkmnpqrstuvwxyz23456789";
+    let id = Uuid::new_v4();
+    let mut code: String = id.as_bytes()[8..]
+        .iter()
+        .map(|b| char::from(LETTERS[usize::from(b % 31)]))
+        .collect();
+    code.insert(4, '-');
+    code
+}
+
 async fn save_code(db: &PgPool, user: Uuid, code: &str, minutes: i32) -> Result<(), sqlx::Error> {
     sqlx::query(
         "INSERT INTO login_codes (code_hash, user_id, expires_at)
@@ -50,9 +65,14 @@ async fn save_code(db: &PgPool, user: Uuid, code: &str, minutes: i32) -> Result<
     Ok(())
 }
 
-/// Find or make the account for `email` and give a new login code for it.
-/// `teacher` only counts when the account is new.
-pub async fn email_code(db: &PgPool, email: &str, teacher: bool) -> Result<String, sqlx::Error> {
+/// Find or make the account for `email` and give a new login code for it, or
+/// `None` when it got [`MAX_CODES`] already. `teacher` only counts when the
+/// account is new.
+pub async fn email_code(
+    db: &PgPool,
+    email: &str,
+    teacher: bool,
+) -> Result<Option<String>, sqlx::Error> {
     let role = if teacher { "teacher" } else { "adult" };
     let row = sqlx::query(
         "INSERT INTO users (id, email, role) VALUES ($1, lower($2), $3)
@@ -64,9 +84,19 @@ pub async fn email_code(db: &PgPool, email: &str, teacher: bool) -> Result<Strin
     .bind(role)
     .fetch_one(db)
     .await?;
-    let code = new_secret();
-    save_code(db, row.try_get("id")?, &code, EMAIL_CODE_MINUTES).await?;
-    Ok(code)
+    let user: Uuid = row.try_get("id")?;
+    let sent: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM login_codes WHERE user_id = $1 AND expires_at > now()",
+    )
+    .bind(user)
+    .fetch_one(db)
+    .await?;
+    if sent >= MAX_CODES {
+        return Ok(None);
+    }
+    let code = short_code();
+    save_code(db, user, &code, EMAIL_CODE_MINUTES).await?;
+    Ok(Some(code))
 }
 
 /// A teacher makes a student account (no email) and gets its one-time code.
@@ -112,6 +142,15 @@ pub async fn verify(db: &PgPool, code: &str) -> Result<Option<String>, sqlx::Err
     Ok(Some(token))
 }
 
+/// End the session of `token`.
+pub async fn sign_out(db: &PgPool, token: &str) -> Result<(), sqlx::Error> {
+    sqlx::query("DELETE FROM sessions WHERE token_hash = sha256(convert_to($1, 'UTF8'))")
+        .bind(token)
+        .execute(db)
+        .await?;
+    Ok(())
+}
+
 /// The user a session token belongs to, if it is valid.
 pub async fn user_for_token(db: &PgPool, token: &str) -> Result<Option<User>, sqlx::Error> {
     let row = sqlx::query(
@@ -135,15 +174,17 @@ fn refuse(status: StatusCode, message: &str) -> Response {
     (status, Json(json!({ "error": message }))).into_response()
 }
 
+/// The session token sent with a request.
+pub(crate) fn token(headers: &HeaderMap) -> Option<&str> {
+    let value = headers.get("authorization")?.to_str().ok()?;
+    value.strip_prefix("Bearer ")
+}
+
 impl FromRequestParts<AppState> for User {
     type Rejection = Response;
 
     async fn from_request_parts(parts: &mut Parts, s: &AppState) -> Result<User, Response> {
-        let token = parts
-            .headers
-            .get("authorization")
-            .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.strip_prefix("Bearer "))
+        let token = token(&parts.headers)
             .ok_or_else(|| refuse(StatusCode::UNAUTHORIZED, "please sign in"))?;
         match user_for_token(&s.db, token).await {
             Ok(Some(u)) => Ok(u),

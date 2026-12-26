@@ -61,6 +61,8 @@ pub fn SettingsPanel(display: Signal<DisplaySettings>) -> Element {
             options: vec![(strings::light(), !d.dark), (strings::dark(), d.dark)],
             onpick: move |i: usize| set(DisplaySettings { dark: i == 1, ..d }),
         }
+        h2 { style: "font-size: 18px;", {strings::account()} }
+        crate::account::AccountPanel {}
         h2 { style: "font-size: 18px;", {strings::about()} }
         p { "{strings::version()} {env!(\"CARGO_PKG_VERSION\")}" }
         p { {strings::credits()} }

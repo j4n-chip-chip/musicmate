@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 dioxus.workspace = true
 mm-core.workspace = true
+serde_json.workspace = true
 tokio = { workspace = true, features = ["rt", "time"] }
 
 [features]

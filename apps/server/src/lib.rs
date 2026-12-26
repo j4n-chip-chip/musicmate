@@ -5,11 +5,13 @@
 pub mod auth;
 pub mod config;
 pub mod jobs;
+pub mod mail;
 pub mod rate;
 pub mod recognizer;
 pub mod routes;
 mod share;
 
+use std::pin::Pin;
 use std::sync::Arc;
 
 use object_store::ObjectStore;
@@ -25,16 +27,17 @@ pub struct AppState {
     pub rate: Arc<rate::RateLimit>,
     /// The proxy's header with the visitor's address, if there is a proxy.
     pub client_ip_header: Option<String>,
-    /// Sends a login link (to, link); `None` until an email service is set up.
+    /// Sends a login code (to, code); `None` without an email service.
     pub mailer: Option<Mailer>,
-    /// The login link without its code, e.g. `musicmate://login?code=`.
-    pub login_url: String,
     /// Scan pages per month.
     pub quotas: auth::Quotas,
 }
 
-/// Sends one email with a login link: (address, link).
-pub type Mailer = Arc<dyn Fn(&str, &str) -> Result<(), String> + Send + Sync>;
+/// Sends one email with a login code: (address, code).
+pub type Mailer = Arc<dyn Fn(String, String) -> Sending + Send + Sync>;
+
+/// An email on its way.
+pub type Sending = Pin<Box<dyn Future<Output = Result<(), String>> + Send>>;
 
 /// Open the upload store named by `STORAGE_URL`.
 pub fn open_store(url: &str) -> Result<Arc<dyn ObjectStore>, String> {

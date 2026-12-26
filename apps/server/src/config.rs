@@ -25,8 +25,9 @@ pub struct Config {
     pub bind: SocketAddr,
     /// Requests per minute from one address, `RATE_LIMIT_PER_MINUTE` (default 60).
     pub rate_per_minute: u32,
-    /// Start of the login link, `LOGIN_URL` (default `musicmate://login?code=`).
-    pub login_url: String,
+    /// Brevo's key and the address login codes are sent from,
+    /// `BREVO_API_KEY` and `MAIL_FROM`. Without them nobody can sign in.
+    pub mail: Option<(String, String)>,
     /// Scan pages a month on the free plan, `FREE_PAGES_PER_MONTH` (default 3).
     pub free_pages: i32,
     /// Scan pages a month on Plus, `PLUS_PAGES_PER_MONTH` (default 100).
@@ -76,12 +77,19 @@ impl Config {
         };
         let pages =
             |name, default| number(name, default).map(|n| i32::try_from(n).unwrap_or(i32::MAX));
+        let set = |name| get(name).filter(|v| !v.trim().is_empty());
+        let mail = match (set("BREVO_API_KEY"), set("MAIL_FROM")) {
+            (Some(key), Some(from)) => Some((key, from)),
+            (None, None) => None,
+            (None, _) => return Err(ConfigError::Missing("BREVO_API_KEY")),
+            (_, None) => return Err(ConfigError::Missing("MAIL_FROM")),
+        };
         Ok(Config {
             database_url,
             storage_url,
             bind,
             rate_per_minute: number("RATE_LIMIT_PER_MINUTE", 60)?,
-            login_url: get("LOGIN_URL").unwrap_or_else(|| "musicmate://login?code=".into()),
+            mail,
             free_pages: pages("FREE_PAGES_PER_MONTH", 3)?,
             plus_pages: pages("PLUS_PAGES_PER_MONTH", 100)?,
             recognizer_url: get("RECOGNIZER_URL").filter(|u| !u.trim().is_empty()),
@@ -129,6 +137,14 @@ mod tests {
             other => panic!("{other:?}"),
         };
         assert_eq!(bad(("BIND_ADDR", "nowhere")), "BIND_ADDR");
+        assert_eq!(
+            Config::from_vars(vars(&[
+                db,
+                ("STORAGE_URL", "file:///tmp/x"),
+                ("MAIL_FROM", "a@example.com")
+            ])),
+            Err(ConfigError::Missing("BREVO_API_KEY"))
+        );
         assert_eq!(bad(("RATE_LIMIT_PER_MINUTE", "0")), "RATE_LIMIT_PER_MINUTE");
         assert_eq!(
             Config::from_vars(vars(&[db, ("STORAGE_URL", "ftp://x")])).map(|_| ()),

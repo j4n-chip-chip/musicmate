@@ -52,6 +52,7 @@ const SETTINGS_FILE: &str = "tuner.toml";
 const METRONOME_FILE: &str = "metronome.toml";
 const DRONE_FILE: &str = "drone.toml";
 const DISPLAY_FILE: &str = "display.toml";
+const SESSION_FILE: &str = "session.txt";
 
 /// The text of a saved settings file, if there is one.
 fn load_text(file: &str) -> Option<String> {
@@ -105,6 +106,26 @@ pub fn load_drone_settings() -> DroneSettings {
 /// Save the drone settings for next time. `false` if that failed.
 pub fn save_drone_settings(settings: &DroneSettings) -> bool {
     save_text(DRONE_FILE, &settings.to_toml())
+}
+
+/// The secret this device is signed in with, or `None` when signed out.
+///
+/// ```no_run
+/// mm_core::save_session(Some("made-up"));
+/// assert_eq!(mm_core::load_session().as_deref(), Some("made-up"));
+/// ```
+pub fn load_session() -> Option<String> {
+    load_text(SESSION_FILE).filter(|t| !t.is_empty())
+}
+
+/// Remember the sign-in, or forget it with `None`. `false` if that failed.
+///
+/// ```no_run
+/// mm_core::save_session(None);
+/// assert_eq!(mm_core::load_session(), None);
+/// ```
+pub fn save_session(token: Option<&str>) -> bool {
+    save_text(SESSION_FILE, token.unwrap_or_default())
 }
 
 /// How often the analysis thread collects mic samples.
