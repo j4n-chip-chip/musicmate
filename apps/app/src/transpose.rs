@@ -54,7 +54,7 @@ pub fn TransposePanel(entry: Entry, xml: String) -> Element {
     let mut octave = use_signal(|| 1_usize); // same octave
     let mut status = use_signal(String::new);
     let instruments = use_hook(instrument_names);
-    let mut parts = vec![strings::ALL_PARTS.to_string()];
+    let mut parts = vec![strings::all_parts().to_string()];
     parts.extend(part_names(&xml));
 
     let save = move |_| {
@@ -74,27 +74,27 @@ pub fn TransposePanel(entry: Entry, xml: String) -> Element {
                 save_copy(&store, &dir, &entry, &moved, &name).map_err(|e| e.to_string())
             });
         status.set(match done {
-            Ok(title) => format!("{}: {title}", strings::TRANSPOSED),
-            Err(e) => format!("{}: {e}", strings::ERROR),
+            Ok(title) => format!("{}: {title}", strings::transposed()),
+            Err(e) => format!("{}: {e}", strings::error()),
         });
     };
 
     rsx! {
         details { style: "margin: 8px 0;",
-            summary { {strings::TRANSPOSE} }
+            summary { {strings::transpose()} }
             Menu {
-                label: strings::TRANSPOSE_HOW,
-                names: owned(&strings::TRANSPOSE_KINDS),
+                label: strings::transpose_how(),
+                names: owned(&strings::transpose_kinds()),
                 value: kind(),
                 onset: move |i| kind.set(i),
             }
             if kind() != 4 && parts.len() > 2 {
-                Menu { label: strings::PART, names: parts, value: part(), onset: move |i| part.set(i) }
+                Menu { label: strings::part(), names: parts, value: part(), onset: move |i| part.set(i) }
             }
             match kind() {
                 0 => rsx! {
                     Menu {
-                        label: strings::INSTRUMENT,
+                        label: strings::instrument(),
                         names: instruments,
                         value: instrument(),
                         onset: move |i| instrument.set(i),
@@ -102,7 +102,7 @@ pub fn TransposePanel(entry: Entry, xml: String) -> Element {
                 },
                 1 => rsx! {
                     Menu {
-                        label: strings::KEY,
+                        label: strings::key(),
                         names: owned(key_names()),
                         value: key(),
                         onset: move |i| key.set(i),
@@ -110,7 +110,7 @@ pub fn TransposePanel(entry: Entry, xml: String) -> Element {
                 },
                 2 => rsx! {
                     label { style: FIELD,
-                        "{strings::HALF_STEPS} "
+                        "{strings::half_steps()} "
                         input {
                             r#type: "number",
                             min: "-12",
@@ -127,14 +127,14 @@ pub fn TransposePanel(entry: Entry, xml: String) -> Element {
                 },
                 3 => rsx! {
                     Menu {
-                        label: strings::INTERVAL,
+                        label: strings::interval(),
                         names: owned(&interval_names()),
                         value: interval(),
                         onset: move |i| interval.set(i),
                     }
                     Menu {
-                        label: strings::DIRECTION,
-                        names: owned(&[strings::EDIT_UP, strings::EDIT_DOWN]),
+                        label: strings::direction(),
+                        names: owned(&[strings::edit_up(), strings::edit_down()]),
                         value: down(),
                         onset: move |i| down.set(i),
                     }
@@ -143,13 +143,13 @@ pub fn TransposePanel(entry: Entry, xml: String) -> Element {
             }
             if kind() != 4 {
                 Menu {
-                    label: strings::OCTAVE,
-                    names: owned(&strings::OCTAVES),
+                    label: strings::octave(),
+                    names: owned(&strings::octaves()),
                     value: octave(),
                     onset: move |i| octave.set(i),
                 }
             }
-            button { style: "padding: 12px; font-size: 16px;", onclick: save, {strings::TRANSPOSE_SAVE} }
+            button { style: "padding: 12px; font-size: 16px;", onclick: save, {strings::transpose_save()} }
             if !status().is_empty() {
                 p { role: "status", "{status}" }
             }

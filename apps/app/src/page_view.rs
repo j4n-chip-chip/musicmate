@@ -31,7 +31,7 @@ async fn draw(what: &Pages) -> Result<usize, String> {
         Pages::Pdf(bytes) => library_view::pdf(bytes, BOX).await?,
     };
     if count == 0 {
-        return Err(strings::SCORE_BAD_FILE.to_string());
+        return Err(strings::score_bad_file().to_string());
     }
     Ok(count)
 }
@@ -46,7 +46,7 @@ pub fn PageView(
     let mut page = use_signal(|| 0_usize);
     let mut pages = use_signal(|| 0_usize);
     let mut size = use_signal(|| (0, 0));
-    let mut status = use_signal(|| strings::PDF_LOADING.to_string());
+    let mut status = use_signal(|| strings::pdf_loading().to_string());
 
     // Draw when the size is known, and again when the phone is turned.
     use_effect(move || {
@@ -107,7 +107,7 @@ pub fn PageView(
         div {
             tabindex: "0",
             role: "dialog",
-            aria_label: strings::PAGES_TITLE,
+            aria_label: strings::pages_title(),
             style: "position: fixed; inset: 0; z-index: 10; background: white; color: black; display: flex; flex-direction: column; outline: none;",
             onmounted: move |e| async move {
                 let _ = e.set_focus(true).await; // so the pedal's keys arrive here
@@ -140,12 +140,12 @@ pub fn PageView(
                 },
             }
             div { style: "display: flex; justify-content: space-between; align-items: center; padding: 6px;",
-                button { aria_label: strings::PAGE_BACK, style: button, disabled: page() == 0, onclick: move |_| press("PageUp"), "◀" }
+                button { aria_label: strings::page_back(), style: button, disabled: page() == 0, onclick: move |_| press("PageUp"), "◀" }
                 span { role: "status",
                     if status().is_empty() { "{page() + 1} / {pages}" } else { "{status}" }
                 }
-                button { aria_label: strings::CLOSE, style: button, onclick: move |_| onclose(()), "✕ {strings::CLOSE}" }
-                button { aria_label: strings::PAGE_NEXT, style: button, disabled: page() + 1 >= pages(), onclick: move |_| press("PageDown"), "▶" }
+                button { aria_label: strings::close(), style: button, onclick: move |_| onclose(()), "✕ {strings::close()}" }
+                button { aria_label: strings::page_next(), style: button, disabled: page() + 1 >= pages(), onclick: move |_| press("PageDown"), "▶" }
             }
         }
         document::Script { src: score::VEROVIO }

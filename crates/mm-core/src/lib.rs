@@ -25,7 +25,7 @@ pub mod transpose;
 mod tuner;
 pub mod versions;
 
-pub use display::{DisplaySettings, TEXT_SIZES};
+pub use display::{DisplaySettings, Language, TEXT_SIZES};
 pub use drone::{DRONE_RANGE, DroneAction, DroneSettings};
 pub use metronome::{
     MetronomeAction, MetronomeSettings, Preset, SWING_RATIO, SubChoice, meter_text, parse_meter,

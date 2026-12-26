@@ -47,9 +47,9 @@ pub fn DictionaryPanel() -> Element {
     let entries = all.scales.iter().chain(&all.chords);
     let label = |i: usize| {
         if i < all.scales.len() {
-            strings::DICTIONARY_SCALE
+            strings::dictionary_scale()
         } else {
-            strings::DICTIONARY_CHORD
+            strings::dictionary_chord()
         }
     };
     let kinds = entries
@@ -63,21 +63,21 @@ pub fn DictionaryPanel() -> Element {
         Some((e.steps.clone(), e.notes(root)?))
     });
     rsx! {
-        Menu { label: strings::DICTIONARY_ROOT, names: owned(&ROOTS), value: root(), onset: move |i| root.set(i) }
-        Menu { label: strings::DICTIONARY_KIND, names: kinds, value: kind(), onset: move |i| kind.set(i) }
+        Menu { label: strings::dictionary_root(), names: owned(&ROOTS), value: root(), onset: move |i| root.set(i) }
+        Menu { label: strings::dictionary_kind(), names: kinds, value: kind(), onset: move |i| kind.set(i) }
         if let Some((steps, notes)) = found {
             table { style: "font-size: 18px; border-collapse: collapse; margin: 8px 0;",
-                aria_label: strings::DICTIONARY,
+                aria_label: strings::dictionary(),
                 tr {
-                    th { style: "text-align: left; padding: 4px 8px 4px 0;", {strings::DICTIONARY_NOTES} }
+                    th { style: "text-align: left; padding: 4px 8px 4px 0;", {strings::dictionary_notes()} }
                     for n in notes.iter() { td { style: "padding: 4px 6px; font-weight: bold;", {note_name(*n)} } }
                 }
                 tr {
-                    th { style: "text-align: left; padding: 4px 8px 4px 0;", {strings::DICTIONARY_STEPS} }
+                    th { style: "text-align: left; padding: 4px 8px 4px 0;", {strings::dictionary_steps()} }
                     for s in steps.split_whitespace() { td { style: "padding: 4px 6px;", "{s}" } }
                 }
             }
-            p { style: "font-size: 13px;", {strings::DICTIONARY_HINT} }
+            p { style: "font-size: 13px;", {strings::dictionary_hint()} }
             ListenButton { tones: tones(&notes, chord) }
         }
     }

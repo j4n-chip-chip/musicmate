@@ -22,7 +22,7 @@ const BOX: &str = "mm-library-view";
 #[component]
 pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) -> Element {
     crate::journal::use_practice(Source::Score, true);
-    let mut info = use_signal(|| strings::PDF_LOADING.to_string());
+    let mut info = use_signal(|| strings::pdf_loading().to_string());
     let mut music = use_signal(|| None::<String>);
     let mut file = use_signal(Vec::<u8>::new); // the PDF
     let mut full = use_signal(|| false);
@@ -47,13 +47,13 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
                 FileKind::Pdf => match library::read_file(&dir, &entry) {
                     Ok(bytes) => {
                         let text = match pdf(&bytes, BOX).await {
-                            Ok(n) => format!("{n} {}", strings::PAGES),
+                            Ok(n) => format!("{n} {}", strings::pages()),
                             Err(e) => e,
                         };
                         file.set(bytes);
                         text
                     }
-                    Err(e) => format!("{}: {e}", strings::ERROR),
+                    Err(e) => format!("{}: {e}", strings::error()),
                 },
                 FileKind::Image | FileKind::Audio => String::new(),
             };
@@ -64,10 +64,10 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
     rsx! {
         document::Script { src: score::VEROVIO }
         button {
-            aria_label: strings::BACK,
+            aria_label: strings::back(),
             style: "padding: 12px; font-size: 18px;",
             onclick: move |_| onclose(()),
-            "← {strings::BACK}"
+            "← {strings::back()}"
         }
         h2 { "{entry.title}" }
         if !entry.composer.is_empty() {
@@ -95,7 +95,7 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
                 button {
                     style: "padding: 12px; font-size: 16px; margin-bottom: 8px;",
                     onclick: move |_| full.set(true),
-                    {strings::PAGES_OPEN}
+                    {strings::pages_open()}
                 }
             }
             if full() {
@@ -107,7 +107,7 @@ pub fn LibraryView(entry: Entry, photos: Vec<Entry>, onclose: EventHandler<()>) 
                 aria_label: "{entry.title}",
                 style: "background: white; width: 100%; overflow-x: auto;",
             }
-            p { style: "font-size: 12px; color: #555;", {strings::PDF_CREDIT} }
+            p { style: "font-size: 12px; color: #555;", {strings::pdf_credit()} }
         }
     }
 }
@@ -124,10 +124,10 @@ pub(crate) async fn pdf(bytes: &[u8], box_id: &str) -> Result<usize, String> {
     match sent.map_err(|e| e.to_string()) {
         Ok(()) => match eval.join::<(i64, String)>().await {
             Ok((n, _)) if n > 0 => Ok(n as usize),
-            Ok((_, why)) => Err(format!("{} ({why})", strings::PDF_FAILED)),
-            Err(e) => Err(format!("{}: {e}", strings::ERROR)),
+            Ok((_, why)) => Err(format!("{} ({why})", strings::pdf_failed())),
+            Err(e) => Err(format!("{}: {e}", strings::error())),
         },
-        Err(e) => Err(format!("{}: {e}", strings::ERROR)),
+        Err(e) => Err(format!("{}: {e}", strings::error())),
     }
 }
 

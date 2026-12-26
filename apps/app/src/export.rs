@@ -7,11 +7,11 @@ use crate::{score, strings};
 
 fn label(format: Format) -> &'static str {
     match format {
-        Format::Pdf => strings::EXPORT_PDF,
-        Format::MusicXml => strings::EXPORT_MUSICXML,
-        Format::Mxl => strings::EXPORT_MXL,
-        Format::Midi => strings::EXPORT_MIDI,
-        Format::Wav => strings::EXPORT_WAV,
+        Format::Pdf => strings::export_pdf(),
+        Format::MusicXml => strings::export_musicxml(),
+        Format::Mxl => strings::export_mxl(),
+        Format::Midi => strings::export_midi(),
+        Format::Wav => strings::export_wav(),
     }
 }
 
@@ -43,7 +43,7 @@ async fn open_elsewhere(title: String, xml: String) -> Result<String, String> {
     .map_err(|e| e.to_string())
     .map(|(place, opened)| match opened {
         true => place,
-        false => format!("{place}. {}", strings::NOT_OPENED),
+        false => format!("{place}. {}", strings::not_opened()),
     })
 }
 
@@ -56,14 +56,14 @@ pub fn ExportPanel(title: String, xml: String) -> Element {
         move |(title, xml, format): (String, String, Option<Format>)| {
             spawn(async move {
                 busy.set(true);
-                status.set(strings::EXPORTING.to_string());
+                status.set(strings::exporting().to_string());
                 let done = match format {
                     Some(format) => run(title, xml, format).await,
                     None => open_elsewhere(title, xml).await,
                 };
                 status.set(match done {
-                    Ok(place) => format!("{}: {place}", strings::EXPORTED),
-                    Err(e) => format!("{}: {e}", strings::ERROR),
+                    Ok(place) => format!("{}: {place}", strings::exported()),
+                    Err(e) => format!("{}: {e}", strings::error()),
                 });
                 busy.set(false);
             });
@@ -71,11 +71,11 @@ pub fn ExportPanel(title: String, xml: String) -> Element {
     );
     rsx! {
         details { style: "margin: 8px 0;",
-            summary { {strings::EXPORT} }
+            summary { {strings::export()} }
             div { style: "display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0;",
                 for format in Format::ALL {
                     button {
-                        aria_label: "{strings::EXPORT_LABEL} {label(format)}",
+                        aria_label: "{strings::export_label()} {label(format)}",
                         style: "padding: 12px; font-size: 16px;",
                         disabled: busy(),
                         onclick: {
@@ -86,11 +86,11 @@ pub fn ExportPanel(title: String, xml: String) -> Element {
                     }
                 }
                 button {
-                    aria_label: strings::OPEN_MUSESCORE,
+                    aria_label: strings::open_musescore(),
                     style: "padding: 12px; font-size: 16px;",
                     disabled: busy(),
                     onclick: move |_| start.call((title.clone(), xml.clone(), None)),
-                    {strings::OPEN_MUSESCORE}
+                    {strings::open_musescore()}
                 }
             }
             if !status().is_empty() {

@@ -70,8 +70,8 @@ fn Controls(
                     };
                     let number = bar.flatten().and_then(|b| measures.get(b).copied());
                     let text = match (bar, number) {
-                        (Some(_), Some(n)) => format!("{} {n}", strings::PLAY_BAR),
-                        (Some(_), None) => strings::PLAY_COUNTING.to_string(),
+                        (Some(_), Some(n)) => format!("{} {n}", strings::play_bar()),
+                        (Some(_), None) => strings::play_counting().to_string(),
                         _ => String::new(),
                     };
                     let here = number.map(|n| n - 1);
@@ -101,7 +101,7 @@ fn Controls(
             }
         }
         let Ok((laid, _)) = lay_out(&xml, f64::from(speed()) / 100.0) else {
-            return status.set(strings::SCORE_BAD_FILE.to_string());
+            return status.set(strings::score_bad_file().to_string());
         };
         let start = from().clamp(1, bars) - 1;
         let options = PlayOptions {
@@ -123,16 +123,16 @@ fn Controls(
     rsx! {
         div { style: ROW,
             button {
-                aria_label: if playing { strings::STOP } else { strings::PLAY },
+                aria_label: if playing { strings::stop() } else { strings::play_music() },
                 style: "font-size: 20px; padding: 12px 24px;",
                 onclick: toggle,
-                if playing { "■ {strings::STOP}" } else { "▶ {strings::PLAY}" }
+                if playing { "■ {strings::stop()}" } else { "▶ {strings::play_music()}" }
             }
             span { role: "status", style: "font-size: 18px;", "{now}" }
         }
         if !playing {
             div { style: ROW,
-                label { r#for: "play-speed", "{strings::PLAY_SPEED} {speed}%" }
+                label { r#for: "play-speed", "{strings::play_speed()} {speed}%" }
                 input {
                     id: "play-speed",
                     r#type: "range",
@@ -149,7 +149,7 @@ fn Controls(
                 }
             }
             div { style: ROW,
-                label { r#for: "play-from", {strings::PLAY_FROM} }
+                label { r#for: "play-from", {strings::play_from()} }
                 input {
                     id: "play-from",
                     r#type: "number",
@@ -171,8 +171,8 @@ fn Controls(
                     checked: looping(),
                     onchange: move |e| looping.set(e.checked()),
                 }
-                label { r#for: "play-loop", "{strings::PLAY_LOOP} {from}" }
-                label { r#for: "play-loop-to", {strings::PLAY_LOOP_TO} }
+                label { r#for: "play-loop", "{strings::play_loop()} {from}" }
+                label { r#for: "play-loop-to", {strings::play_loop_to()} }
                 input {
                     id: "play-loop-to",
                     r#type: "number",
@@ -194,7 +194,7 @@ fn Controls(
                     checked: count_in(),
                     onchange: move |e| count_in.set(e.checked()),
                 }
-                label { r#for: "play-count", {strings::PLAY_COUNT_IN} }
+                label { r#for: "play-count", {strings::play_count_in()} }
             }
             if names.len() > 1 {
                 for (i, name) in names.iter().enumerate() {
@@ -211,20 +211,20 @@ fn Controls(
                                 }
                             },
                         }
-                        label { r#for: "play-mute-{i}", "{strings::PLAY_MUTE} {name}" }
+                        label { r#for: "play-mute-{i}", "{strings::play_mute()} {name}" }
                         button {
-                            aria_label: "{strings::PLAY_SOLO_LABEL} {name}",
+                            aria_label: "{strings::play_solo_label()} {name}",
                             style: "padding: 6px 12px;",
                             onclick: {
                                 let count = names.len();
                                 move |_| muted.set((0..count).filter(|&x| x != i).collect())
                             },
-                            {strings::PLAY_SOLO}
+                            {strings::play_solo()}
                         }
                     }
                 }
             }
-            p { style: "font-size: 12px; color: #555;", {strings::PLAY_SOUND_NOTE} }
+            p { style: "font-size: 12px; color: #555;", {strings::play_sound_note()} }
         }
         if !status().is_empty() {
             p { role: "alert", "{status}" }

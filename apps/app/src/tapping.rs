@@ -125,12 +125,12 @@ pub fn Tapper(
     rsx! {
         match phase() {
             Phase::Ready => rsx! {
-                button { style: "padding: 14px 28px; font-size: 18px;", aria_label: strings::START_RHYTHM, onclick: start, {strings::START_RHYTHM} }
+                button { style: "padding: 14px 28px; font-size: 18px;", aria_label: strings::start_rhythm(), onclick: start, {strings::start_rhythm()} }
             },
             Phase::Running(at) => rsx! {
-                p { role: "status", style: "font-size: 20px;", if at.is_some() { {strings::NOW_TAP} } else { {strings::LISTEN} } }
+                p { role: "status", style: "font-size: 20px;", if at.is_some() { {strings::now_tap()} } else { {strings::listen()} } }
                 button {
-                    aria_label: strings::TAP_NOTE_LABEL,
+                    aria_label: strings::tap_note_label(),
                     style: "width: 100%; padding: 40px; font-size: 28px; touch-action: manipulation;",
                     onpointerdown: move |_| tap(),
                     onkeydown: move |e| {
@@ -138,7 +138,7 @@ pub fn Tapper(
                             tap_key();
                         }
                     },
-                    {strings::TAP_NOTE}
+                    {strings::tap_note()}
                 }
             },
         }

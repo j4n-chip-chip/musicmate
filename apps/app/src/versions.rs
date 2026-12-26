@@ -17,13 +17,13 @@ pub fn VersionsPanel(entry: Entry, xml: String, onrestore: EventHandler<Version>
     }
     rsx! {
         details { style: "margin: 8px 0;",
-            summary { {strings::VERSIONS} }
-            p { style: "margin: 4px 0;", {strings::VERSIONS_HINT} }
+            summary { {strings::versions()} }
+            p { style: "margin: 4px 0;", {strings::versions_hint()} }
             div { style: "display: flex; flex-wrap: wrap; gap: 6px; max-height: 30vh; overflow: auto;",
                 for v in versions {
                     button {
                         key: "{v.until}",
-                        aria_label: "{strings::VERSION_RESTORE} {v.label()}",
+                        aria_label: "{strings::version_restore()} {v.label()}",
                         style: "padding: 12px 8px; font-size: 14px;",
                         onclick: {
                             let v = v.clone();

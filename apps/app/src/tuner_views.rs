@@ -17,7 +17,7 @@ pub fn Needle(cents: Option<f64>) -> Element {
     rsx! {
         svg {
             role: "img",
-            "aria-label": strings::VIEW_NEEDLE,
+            "aria-label": strings::view_needle(),
             view_box: "0 0 200 110",
             width: "100%",
             path { d: "M 10 100 A 90 90 0 0 1 190 100", fill: "none", stroke: "#ccc", stroke_width: "8" }
@@ -38,7 +38,7 @@ pub fn Strobe(cents: Option<f64>) -> Element {
     rsx! {
         div {
             role: "img",
-            aria_label: strings::VIEW_STROBE,
+            aria_label: strings::view_strobe(),
             class: "strobe",
             style: "{style}",
         }
@@ -47,11 +47,11 @@ pub fn Strobe(cents: Option<f64>) -> Element {
 
 #[component]
 pub fn TrafficLight(cents: Option<f64>) -> Element {
-    let (colour, icon, word) = cents.map_or(("#999", "·", strings::LIGHT_WAITING), |c| {
+    let (colour, icon, word) = cents.map_or(("#999", "·", strings::light_waiting()), |c| {
         let (icon, word) = match Light::for_cents(c) {
-            Light::Green => ("✓", strings::LIGHT_GREEN),
-            Light::Yellow => ("~", strings::LIGHT_YELLOW),
-            Light::Red => ("✗", strings::LIGHT_RED),
+            Light::Green => ("✓", strings::light_green()),
+            Light::Yellow => ("~", strings::light_yellow()),
+            Light::Red => ("✗", strings::light_red()),
         };
         (colour_for(c), icon, word)
     });
@@ -59,9 +59,9 @@ pub fn TrafficLight(cents: Option<f64>) -> Element {
         .filter(|c| Light::for_cents(*c) != Light::Green)
         .map(|c| {
             if c > 0.0 {
-                strings::TOO_HIGH
+                strings::too_high()
             } else {
-                strings::TOO_LOW
+                strings::too_low()
             }
         });
     rsx! {
@@ -81,7 +81,7 @@ pub fn HistoryGraph(points: String) -> Element {
     rsx! {
         svg {
             role: "img",
-            "aria-label": strings::HISTORY,
+            "aria-label": strings::history(),
             view_box: "0 0 100 50",
             width: "100%",
             style: "background: #f4f4f4;",
@@ -123,7 +123,7 @@ fn colour_for(cents: f64) -> &'static str {
 }
 
 pub fn cents_text(cents: Option<f64>) -> String {
-    cents.map_or_else(String::new, |c| format!("{c:+.0} {}", strings::CENTS))
+    cents.map_or_else(String::new, |c| format!("{c:+.0} {}", strings::cents()))
 }
 
 /// SVG points for the history graph: x 0..100, y 0..50 with in tune in the middle.

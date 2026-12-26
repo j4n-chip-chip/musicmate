@@ -32,9 +32,9 @@ fn result(
                 .count();
             let text = format!(
                 "{} {}, {} {note}: {}",
-                strings::PLAY_BAR,
+                strings::play_bar(),
                 bar + 1,
-                strings::RHYTHM_NOTE,
+                strings::rhythm_note(),
                 judgement_name(*j)
             );
             (text, format!("mm-0-{bar}-{place}"))
@@ -44,10 +44,10 @@ fn result(
         "{} / {} {}",
         judged.len() - bad.len(),
         judged.len(),
-        strings::RHYTHM_GOOD
+        strings::rhythm_good()
     );
     if extra > 0 {
-        line += &format!(" · {extra} {}", strings::EXTRA_TAPS);
+        line += &format!(" · {extra} {}", strings::extra_taps());
     }
     (line, bad)
 }
@@ -92,8 +92,8 @@ pub fn SightPanel(#[props(default)] rhythm: bool) -> Element {
                 };
                 match result {
                     Ok((ms, _)) if ms >= 0.0 => drawn.set(xml),
-                    Ok(_) => return status.set(strings::SCORE_BAD_FILE.to_string()),
-                    Err(e) => return status.set(format!("{}: {e}", strings::ERROR)),
+                    Ok(_) => return status.set(strings::score_bad_file().to_string()),
+                    Err(e) => return status.set(format!("{}: {e}", strings::error())),
                 }
             }
             let eval = document::eval(include_str!("review_mark.js"));
@@ -130,32 +130,32 @@ pub fn SightPanel(#[props(default)] rhythm: bool) -> Element {
     rsx! {
         document::Script { src: score::VEROVIO }
         if rhythm {
-            p { {strings::RHYTHM_HINT} }
+            p { {strings::rhythm_hint()} }
         } else {
             Menu {
-                label: strings::INSTRUMENT,
+                label: strings::instrument(),
                 names,
                 value: instrument(),
                 onset: move |i| instrument.set(i),
             }
         }
         Menu {
-            label: strings::SIGHT_LEVEL,
+            label: strings::sight_level(),
             names: level_names,
             value: level(),
             onset: move |i| level.set(i),
         }
         button {
-            aria_label: strings::SIGHT_NEW,
+            aria_label: strings::sight_new(),
             style: "padding: 14px 20px; font-size: 17px;",
             onclick: new,
-            {strings::SIGHT_NEW}
+            {strings::sight_new()}
         }
         if !status().is_empty() { p { role: "status", "{status}" } }
         div {
             id: box_id,
             role: "img",
-            aria_label: if rhythm { strings::RHYTHM } else { strings::SIGHT },
+            aria_label: if rhythm { strings::rhythm() } else { strings::sight() },
             style: "background: white; overflow-x: auto; margin: 8px 0;",
         }
         if let Some((seed, e)) = tapped() {

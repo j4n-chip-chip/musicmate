@@ -13,51 +13,51 @@ pub fn SettingsPanel(s: TunerSettings, act: Callback<TunerAction>) -> Element {
     let a4 = s.a4_hz;
     let current = s.instrument.clone();
     rsx! {
-    h2 { {strings::SETTINGS} }
+    h2 { {strings::settings()} }
     Choice {
-        label: strings::VIEW,
+        label: strings::view(),
         options: vec![
-            (strings::VIEW_NEEDLE, s.view == TunerView::Needle),
-            (strings::VIEW_STROBE, s.view == TunerView::Strobe),
-            (strings::VIEW_LIGHT, s.view == TunerView::TrafficLight),
+            (strings::view_needle(), s.view == TunerView::Needle),
+            (strings::view_strobe(), s.view == TunerView::Strobe),
+            (strings::view_light(), s.view == TunerView::TrafficLight),
         ],
         onpick: move |i: usize| act(TunerAction::View(
             [TunerView::Needle, TunerView::Strobe, TunerView::TrafficLight][i.min(2)],
         )),
     }
     Choice {
-        label: strings::NAMES,
+        label: strings::names(),
         options: vec![
-            (strings::NAMES_LETTERS, s.names == NoteNames::Letters),
-            (strings::NAMES_SOLFEGE, s.names == NoteNames::Solfege),
-            (strings::NAMES_BOTH, s.names == NoteNames::Both),
+            (strings::names_letters(), s.names == NoteNames::Letters),
+            (strings::names_solfege(), s.names == NoteNames::Solfege),
+            (strings::names_both(), s.names == NoteNames::Both),
         ],
         onpick: move |i: usize| act(TunerAction::Names(
             [NoteNames::Letters, NoteNames::Solfege, NoteNames::Both][i.min(2)],
         )),
     }
     Choice {
-        label: strings::ACCIDENTALS,
-        options: vec![(strings::SHARPS, !s.flats), (strings::FLATS, s.flats)],
+        label: strings::accidentals(),
+        options: vec![(strings::sharps(), !s.flats), (strings::flats(), s.flats)],
         onpick: move |i: usize| act(TunerAction::Flats(i == 1)),
     }
     Choice {
-        label: strings::PITCH_SHOWN,
-        options: vec![(strings::CONCERT, !s.written), (strings::WRITTEN, s.written)],
+        label: strings::pitch_shown(),
+        options: vec![(strings::concert(), !s.written), (strings::written(), s.written)],
         onpick: move |i: usize| act(TunerAction::Written(i == 1)),
     }
 
-    p { style: "margin: 12px 0 4px;", "{strings::A4}: {s.a4_hz:.0} Hz" }
+    p { style: "margin: 12px 0 4px;", "{strings::a4()}: {s.a4_hz:.0} Hz" }
     div { style: "display: flex; flex-wrap: wrap; gap: 6px;",
         button {
-            aria_label: strings::A4_DOWN,
+            aria_label: strings::a4_down(),
             disabled: s.a4_hz <= A4_RANGE.0,
             onclick: move |_| { act(TunerAction::A4(a4 - 1.0)) },
             "−"
         }
         for hz in A4_PRESETS {
             button {
-                aria_label: "{strings::A4} {hz:.0} Hz",
+                aria_label: "{strings::a4()} {hz:.0} Hz",
                 aria_pressed: s.a4_hz == hz,
                 style: if s.a4_hz == hz { "font-weight: bold;" } else { "font-weight: normal;" },
                 onclick: move |_| act(TunerAction::A4(hz)),
@@ -65,7 +65,7 @@ pub fn SettingsPanel(s: TunerSettings, act: Callback<TunerAction>) -> Element {
             }
         }
         button {
-            aria_label: strings::A4_UP,
+            aria_label: strings::a4_up(),
             disabled: s.a4_hz >= A4_RANGE.1,
             onclick: move |_| { act(TunerAction::A4(a4 + 1.0)) },
             "+"
@@ -73,50 +73,50 @@ pub fn SettingsPanel(s: TunerSettings, act: Callback<TunerAction>) -> Element {
     }
 
     Toggle {
-        label: strings::STRINGS_MODE,
+        label: strings::strings_mode(),
         on: s.strings_mode,
         onflip: move |on: bool| act(TunerAction::StringsMode(on)),
     }
     Toggle {
-        label: strings::HISTORY,
+        label: strings::history(),
         on: s.show_history,
         onflip: move |on: bool| act(TunerAction::History(on)),
     }
 
     details {
-        summary { {strings::CLASS_MODE} }
-        p { {strings::CLASS_HELP} }
+        summary { {strings::class_mode()} }
+        p { {strings::class_help()} }
         for (i, name) in s.class_list.iter().enumerate() {
             div { style: "display: flex; justify-content: space-between; align-items: center;",
                 span { style: if *name == s.instrument { "font-weight: bold;" } else { "font-weight: normal;" }, "{name}" }
                 button {
-                    aria_label: "{strings::CLASS_REMOVE} {name}",
+                    aria_label: "{strings::class_remove()} {name}",
                     onclick: move |_| act(TunerAction::ClassRemove(i)),
-                    {strings::CLASS_REMOVE}
+                    {strings::class_remove()}
                 }
             }
         }
         div { style: "display: flex; gap: 8px; margin-top: 8px;",
             button {
-                aria_label: strings::CLASS_ADD,
+                aria_label: strings::class_add(),
                 onclick: move |_| act(TunerAction::ClassAdd(current.clone())),
-                {strings::CLASS_ADD}
+                {strings::class_add()}
             }
             button {
-                aria_label: strings::CLASS_NEXT,
+                aria_label: strings::class_next(),
                 disabled: s.class_list.is_empty(),
                 onclick: move |_| act(TunerAction::ClassNext),
-                {strings::CLASS_NEXT}
+                {strings::class_next()}
             }
         }
     }
 
     details {
-        summary { {strings::HINTS} }
-        p { {strings::HINTS_HELP} }
+        summary { {strings::hints()} }
+        p { {strings::hints_help()} }
         ul {
             for (name, ratio, semis) in ENSEMBLE_HINTS {
-                li { "{hint_name(name)}: {pure_interval_offset(ratio, semis):+.0} {strings::CENTS}" }
+                li { "{hint_name(name)}: {pure_interval_offset(ratio, semis):+.0} {strings::cents()}" }
             }
         }
     }
@@ -168,9 +168,9 @@ pub(crate) fn Toggle(label: &'static str, on: bool, onflip: EventHandler<bool>) 
 
 fn hint_name(key: &str) -> &'static str {
     match key {
-        "major third" => strings::HINT_MAJOR_THIRD,
-        "perfect fifth" => strings::HINT_FIFTH,
-        _ => strings::HINT_MINOR_THIRD,
+        "major third" => strings::hint_major_third(),
+        "perfect fifth" => strings::hint_fifth(),
+        _ => strings::hint_minor_third(),
     }
 }
 

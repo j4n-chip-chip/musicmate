@@ -96,7 +96,7 @@ pub fn TunerScreen() -> Element {
                         live.set(Some(t));
                         status.set(String::new());
                     }
-                    Err(e) => status.set(format!("{}: {e}", strings::ERROR)),
+                    Err(e) => status.set(format!("{}: {e}", strings::error())),
                 },
                 Some(Err(e)) => status.set(error_text(&e)),
                 None => {}
@@ -114,7 +114,7 @@ pub fn TunerScreen() -> Element {
             listen(());
         }
         if !mm_core::save_tuner_settings(&settings.read()) {
-            status.set(strings::NOT_SAVED.to_string());
+            status.set(strings::not_saved().to_string());
         }
     });
 
@@ -127,7 +127,7 @@ pub fn TunerScreen() -> Element {
             return;
         }
         match mm_core::request_mic_permission() {
-            Ok(MicPermission::Asked) => status.set(strings::MIC_ASKED.to_string()),
+            Ok(MicPermission::Asked) => status.set(strings::mic_asked().to_string()),
             Ok(MicPermission::Granted) => listen(()),
             Err(e) => status.set(error_text(&e)),
         }
@@ -177,12 +177,12 @@ pub fn TunerScreen() -> Element {
 
     rsx! {
         style { {STROBE_CSS} }
-        h1 { {strings::TUNER_TITLE} }
+        h1 { {strings::tuner_title()} }
 
-        label { r#for: "instrument", {strings::INSTRUMENT} }
+        label { r#for: "instrument", {strings::instrument()} }
         select {
             id: "instrument",
-            aria_label: strings::INSTRUMENT,
+            aria_label: strings::instrument(),
             style: "font-size: 18px; width: 100%; padding: 8px; margin: 4px 0 12px;",
             onchange: move |e| act(TunerAction::Instrument(e.value())),
             for i in all.iter() {
@@ -191,16 +191,16 @@ pub fn TunerScreen() -> Element {
         }
 
         button {
-            aria_label: strings::LISTEN_LABEL,
+            aria_label: strings::listen_label(),
             style: "font-size: 20px; padding: 14px; width: 100%;",
             onclick: toggle_listen,
-            if listening { {strings::LISTEN_STOP} } else { {strings::LISTEN_START} }
+            if listening { {strings::listen_stop()} } else { {strings::listen_start()} }
         }
         if let Some(problem) = health_text(health) { p { role: "alert", style: "color: {FAR_COLOUR};", {problem} } }
         if !status().is_empty() { p { role: "status", "{status}" } }
 
         if let Some(t) = target {
-            p { style: "font-size: 18px;", "{strings::TUNE_STRING}: {s.label(t)}" }
+            p { style: "font-size: 18px;", "{strings::tune_string()}: {s.label(t)}" }
         }
 
         div {
@@ -208,7 +208,7 @@ pub fn TunerScreen() -> Element {
             style: "text-align: center; margin: 16px 0;",
             div { style: "font-size: 56px; font-weight: bold;", "{note}" }
             div { style: "font-size: 22px;", "{cents_text(cents)}" }
-            if s.written && transposes { div { {strings::WRITTEN_NOTE} } }
+            if s.written && transposes { div { {strings::written_note()} } }
         }
 
         match s.view {
@@ -221,33 +221,33 @@ pub fn TunerScreen() -> Element {
 
         div { style: "display: flex; gap: 8px; margin: 12px 0;",
             button {
-                aria_label: strings::TONE_LABEL,
+                aria_label: strings::tone_label(),
                 style: "flex: 1; padding: 12px;",
                 onclick: move |_| {
                     let on = !tone_on();
                     sound(Command::Tone(on.then_some(play_hz)));
                     tone_on.set(on);
                 },
-                if tone_on() { {strings::TONE_STOP} } else { {strings::TONE_START} }
+                if tone_on() { {strings::tone_stop()} } else { {strings::tone_start()} }
             }
             button {
-                aria_label: strings::DRONE_LABEL,
+                aria_label: strings::drone_label(),
                 style: "flex: 1; padding: 12px;",
                 onclick: move |_| {
                     let on = !drone_on();
                     sound(Command::Drone(on.then_some((play_hz, Timbre::Sine, 0.5))));
                     drone_on.set(on);
                 },
-                if drone_on() { {strings::DRONE_STOP} } else { {strings::DRONE_START} }
+                if drone_on() { {strings::drone_stop()} } else { {strings::drone_start()} }
             }
         }
 
         tuner_settings::SettingsPanel { s: s.clone(), act }
 
         details {
-            summary { {strings::AUDIO_INFO} }
-            p { "{strings::FIRST_SOUND}: {fmt_ms(first_ms)}" }
-            p { "{strings::BUFFER}: {fmt_ms(buffer_ms)}" }
+            summary { {strings::audio_info()} }
+            p { "{strings::first_sound()}: {fmt_ms(first_ms)}" }
+            p { "{strings::buffer()}: {fmt_ms(buffer_ms)}" }
         }
     }
 }

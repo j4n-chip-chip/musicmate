@@ -23,7 +23,7 @@ struct Job {
     bpm: Option<f64>,
     beats: u8,
     title: String,
-    /// Place in [`strings::TAKE_KINDS`].
+    /// Place in [`strings::take_kinds()`].
     kind: usize,
 }
 
@@ -35,7 +35,7 @@ fn save(job: &Job) -> Result<Entry, String> {
         1 => write_down_many,
         _ => write_down_names,
     };
-    let title = match strings::TAKE_KIND_TITLES.get(job.kind) {
+    let title = match strings::take_kind_titles().get(job.kind) {
         Some(kind) if !kind.is_empty() => format!("{} ({kind})", job.title),
         _ => job.title.clone(),
     };
@@ -68,7 +68,7 @@ pub fn ListenPanel(
     let mut kind = use_signal(|| 0_usize);
     let mut beats = use_signal(|| 0_usize);
     let mut bpm = use_signal(String::new);
-    let mut title = use_signal(|| strings::TAKE_TUNE.to_string());
+    let mut title = use_signal(|| strings::take_tune().to_string());
     let mut engine = use_signal(|| None::<AudioEngine>);
     let mut recorder = use_signal(|| None::<Recorder>);
     let mut saved = use_signal(|| None::<Entry>);
@@ -87,7 +87,7 @@ pub fn ListenPanel(
         let typed = bpm.peek().trim().to_string();
         let known = typed.parse::<f64>().ok();
         if !typed.is_empty() && !known.is_some_and(|b| (20.0..=300.0).contains(&b)) {
-            return status.set(strings::EDIT_NOT_READ.to_string());
+            return status.set(strings::edit_not_read().to_string());
         }
         let job = Job {
             sound,
@@ -99,14 +99,14 @@ pub fn ListenPanel(
         };
         busy.set(true);
         saved.set(None);
-        status.set(strings::TAKE_WRITING.to_string());
+        status.set(strings::take_writing().to_string());
         spawn(async move {
             // Takes a while: not on the screen's thread.
             let done = tokio::task::spawn_blocking(move || save(&job)).await;
             busy.set(false);
             match done.map_err(|e| e.to_string()).and_then(|r| r) {
                 Ok(entry) => {
-                    status.set(format!("{}: {}", strings::TAKE_SAVED, entry.title));
+                    status.set(format!("{}: {}", strings::take_saved(), entry.title));
                     saved.set(Some(entry));
                     onsaved(());
                 }
@@ -139,7 +139,7 @@ pub fn ListenPanel(
     let start = move |_| {
         match mm_core::request_mic_permission() {
             Ok(MicPermission::Granted) => {}
-            Ok(MicPermission::Asked) => return status.set(strings::TAKE_ASKED.to_string()),
+            Ok(MicPermission::Asked) => return status.set(strings::take_asked().to_string()),
             Err(e) => return status.set(error_text(&e)),
         }
         let started = AudioEngine::start().and_then(|mut e| Ok((e.start_mic()?, e)));
@@ -156,39 +156,39 @@ pub fn ListenPanel(
     let recording = recorder.read().is_some();
 
     rsx! {
-        p { {strings::TAKE_HINT} }
+        p { {strings::take_hint()} }
         if recording {
             button {
-                aria_label: strings::TAKE_STOP,
+                aria_label: strings::take_stop(),
                 style: "padding: 14px 28px; font-size: 18px;",
                 onclick: move |_| stop.call(()),
-                "■ {strings::TAKE_STOP}"
+                "■ {strings::take_stop()}"
             }
-            p { role: "timer", "{strings::TAKE_RECORDING}: {seconds} s" }
+            p { role: "timer", "{strings::take_recording()}: {seconds} s" }
         } else {
             Menu {
-                label: strings::INSTRUMENT,
+                label: strings::instrument(),
                 names,
                 value: instrument(),
                 onset: move |i| instrument.set(i),
             }
             Menu {
-                label: strings::TAKE_WHAT,
-                names: owned(&strings::TAKE_KINDS),
+                label: strings::take_what(),
+                names: owned(&strings::take_kinds()),
                 value: kind(),
                 onset: move |i| kind.set(i),
             }
-            if let Some(hint) = strings::TAKE_KIND_HINTS.get(kind()).filter(|h| !h.is_empty()) {
+            if let Some(hint) = strings::take_kind_hints().get(kind()).filter(|h| !h.is_empty()) {
                 p { {*hint} }
             }
             Menu {
-                label: strings::TAKE_BEATS,
+                label: strings::take_beats(),
                 names: BEATS.iter().map(|b| format!("{b}/4")).collect::<Vec<_>>(),
                 value: beats(),
                 onset: move |i| beats.set(i),
             }
             label { style: "display: block; margin: 8px 0;",
-                "{strings::TAKE_SPEED} "
+                "{strings::take_speed()} "
                 input {
                     r#type: "number",
                     min: "20",
@@ -199,27 +199,27 @@ pub fn ListenPanel(
                 }
             }
             label { style: "display: block; margin: 8px 0;",
-                "{strings::EDIT_TITLE} "
+                "{strings::edit_title()} "
                 input {
-                    initial_value: strings::TAKE_TUNE,
+                    initial_value: strings::take_tune(),
                     style: "padding: 8px; font-size: 16px;",
                     oninput: move |e| title.set(e.value()),
                 }
             }
             button {
-                aria_label: strings::TAKE_RECORD,
+                aria_label: strings::take_record(),
                 style: "padding: 14px 28px; font-size: 18px;",
                 disabled: busy(),
                 onclick: start,
-                "● {strings::TAKE_RECORD}"
+                "● {strings::take_record()}"
             }
             if sound.read().is_some() {
                 button {
-                    aria_label: strings::TAKE_AGAIN,
+                    aria_label: strings::take_again(),
                     style: "padding: 14px; font-size: 16px; margin-left: 8px;",
                     disabled: busy(),
                     onclick: move |_| write.call(()),
-                    {strings::TAKE_AGAIN}
+                    {strings::take_again()}
                 }
             }
         }
@@ -230,7 +230,7 @@ pub fn ListenPanel(
             button {
                 style: "padding: 14px 28px; font-size: 18px;",
                 onclick: move |_| onopen(entry.clone()),
-                "{strings::TAKE_OPEN} {entry.title}"
+                "{strings::take_open()} {entry.title}"
             }
         }
     }

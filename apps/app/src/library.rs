@@ -62,7 +62,7 @@ pub fn LibraryScreen() -> Element {
                 library::import(&store, &import_dir, &name, &bytes).map_err(|e| e.to_string())
             });
             done.push(match result {
-                Ok((_, e)) => format!("{}: {}", strings::IMPORTED, e.title),
+                Ok((_, e)) => format!("{}: {}", strings::imported(), e.title),
                 Err(e) => format!("{name}: {e}"),
             });
         }
@@ -97,66 +97,66 @@ pub fn LibraryScreen() -> Element {
     drop(all);
 
     rsx! {
-           h1 { {strings::LIBRARY_TITLE} }
+           h1 { {strings::library_title()} }
            // No `accept`: Android does not know MusicXML and would not let you pick it.
            // Wrong files are refused with a message.
-           FilePicker { id: "mm-pick-library", label: strings::IMPORT, onpick: import }
+           FilePicker { id: "mm-pick-library", label: strings::import(), onpick: import }
            if !status().is_empty() {
                p { role: "status", style: "font-weight: bold;", "{status}" }
            }
            details { style: "margin: 8px 0;",
-               summary { {strings::SCAN_TITLE} }
+               summary { {strings::scan_title()} }
                crate::scan::ScanPanel {}
            }
            details { style: "margin: 8px 0;",
-               summary { {strings::TAKE} }
+               summary { {strings::take()} }
                crate::listen::ListenPanel {
     sound: take, onsaved: move |()| reload(), onopen: move |e| open.set(Some(e)) }
            }
            details { style: "margin: 8px 0;",
-               summary { {strings::SIGHT} }
+               summary { {strings::sight()} }
                crate::sight::SightPanel {}
            }
            details { style: "margin: 8px 0;",
-               summary { {strings::RHYTHM} }
+               summary { {strings::rhythm()} }
                crate::sight::SightPanel { rhythm: true }
            }
            details { style: "margin: 8px 0;",
-               summary { {strings::DICTIONARY} }
+               summary { {strings::dictionary()} }
                crate::dictionary::DictionaryPanel {}
            }
            details { style: "margin: 8px 0;",
-               summary { {strings::FINGERING_CHART} }
+               summary { {strings::fingering_chart()} }
                crate::fingering::FingeringPanel { whole: true }
            }
            input {
                r#type: "search",
-               aria_label: strings::SEARCH,
-               placeholder: strings::SEARCH,
+               aria_label: strings::search(),
+               placeholder: strings::search(),
                value: "{query}",
                style: "width: 100%; padding: 10px; font-size: 16px; box-sizing: border-box;",
                oninput: move |e| query.set(e.value()),
            }
            select {
-               aria_label: strings::FOLDER,
+               aria_label: strings::folder(),
                style: "margin: 8px 0; padding: 8px; font-size: 16px;",
                onchange: move |e| folder.set(e.value()),
-               option { value: "", selected: folder().is_empty(), {strings::ALL_FOLDERS} }
+               option { value: "", selected: folder().is_empty(), {strings::all_folders()} }
                for f in folders() {
                    option { value: "{f}", selected: folder() == f, "{f}" }
                }
            }
            NameInput {
-               label: strings::NEW_FOLDER,
-               button: strings::ADD_FOLDER,
+               label: strings::new_folder(),
+               button: strings::add_folder(),
                onadd: move |n: String| change(
                    Box::new(move |s| library::save_folder(s, &n).map_err(|e| e.to_string())),
                ),
            }
            if empty {
-               p { {strings::LIBRARY_EMPTY} }
+               p { {strings::library_empty()} }
            } else if shown.is_empty() {
-               p { {strings::NOTHING_FOUND} }
+               p { {strings::nothing_found()} }
            }
            ul { style: "list-style: none; padding: 0;",
                for (id, e) in shown {
