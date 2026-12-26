@@ -1,6 +1,7 @@
 //! MusicMate app: tuner (T1.5), metronome (T1.7) and drone (T1.8), journal (T1.10), library (T1.11), Theory Quest (T1.13), plus the sheet-music test from T0.5.
 #![forbid(unsafe_code)]
 
+mod account;
 mod dictionary;
 mod drone;
 mod edit_tools;
@@ -25,6 +26,7 @@ mod scan;
 mod score;
 mod score_play;
 mod settings;
+mod share;
 mod sight;
 mod strings;
 mod tapping;

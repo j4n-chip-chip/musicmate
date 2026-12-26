@@ -974,6 +974,68 @@ texts! {
         => "Mga hakbang";
     dictionary_hint: "Steps are counted in the major scale of the root: b3 is the third note, a half step lower."
         => "Binibilang ang mga hakbang sa major scale ng root: ang b3 ay ang ikatlong nota, na mas mababa nang isang half step.";
+    account: "Account";
+    sign_in_hint: "You only need this to share a score. We send a code to your email; there is no password."
+        => "Kailangan lang ito para magbahagi ng piyesa. Magpapadala kami ng code sa email mo; walang password.";
+    your_email: "Your email"
+        => "Email mo";
+    send_code: "Send me a code"
+        => "Padalhan ako ng code";
+    code_sent: "We sent you an email. Type the code from it here. Look in Spam too."
+        => "Nagpadala kami ng email. I-type dito ang code na nandoon. Tingnan din ang Spam.";
+    your_code: "Code from the email"
+        => "Code mula sa email";
+    sign_in: "Sign in"
+        => "Mag-sign in";
+    sign_out: "Sign out"
+        => "Mag-sign out";
+    signed_in: "You are signed in."
+        => "Naka-sign in ka.";
+    signed_out_here: "Signed out on this device. The server could not be told."
+        => "Naka-sign out na sa device na ito. Hindi naabisuhan ang server.";
+    not_remembered: "Signed in, but only until you close the app."
+        => "Naka-sign in, pero hanggang isara mo lang ang app.";
+    asking_server: "Asking the server. The first time can take a minute."
+        => "Kinakausap ang server. Maaaring umabot ng isang minuto sa unang beses.";
+    no_server: "The server can't be reached. Check your internet and try again."
+        => "Hindi maabot ang server. Tingnan ang internet mo at subukan ulit.";
+    server_problem: "The server had a problem. Try again later."
+        => "Nagkaproblema ang server. Subukan ulit mamaya.";
+    sign_in_again: "Please sign in again."
+        => "Mag-sign in ulit.";
+    wrong_code: "That code is wrong or too old. Check it, or ask for a new one."
+        => "Mali o luma na ang code. Tingnan ulit, o humingi ng bago.";
+    too_many_tries: "Too many tries. Look for the newest code in your email, or wait 15 minutes."
+        => "Masyadong maraming subok. Hanapin ang pinakabagong code sa email mo, o maghintay ng 15 minuto.";
+    sign_in_off: "Signing in is not available yet."
+        => "Hindi pa puwedeng mag-sign in.";
+    too_big_to_share: "This score is too big to share."
+        => "Masyadong malaki ang piyesang ito para ibahagi.";
+    share: "Share"
+        => "Ibahagi";
+    share_hint: "This sends the score to our server and makes a link. Anyone with the link can see and play it, until you remove it."
+        => "Ipapadala nito ang piyesa sa server namin at gagawa ng link. Makikita at mapapatugtog ito ng sinumang may link, hanggang alisin mo.";
+    have_rights: "Yes, I have the right to share this music"
+        => "Oo, may karapatan akong ibahagi ang musikang ito";
+    make_link: "Make a link"
+        => "Gumawa ng link";
+    link_ready: "Your link is ready. Copy it now: it is shown only once."
+        => "Handa na ang link mo. Kopyahin na ngayon: isang beses lang itong ipapakita.";
+    link: "Link";
+    copy_link: "Copy"
+        => "Kopyahin";
+    copied: "Copied."
+        => "Nakopya na.";
+    copy_by_hand: "Press and hold the link to copy it."
+        => "Pindutin nang matagal ang link para kopyahin.";
+    my_links: "My links"
+        => "Mga link ko";
+    no_links: "You have no links."
+        => "Wala kang link.";
+    remove_link: "Remove"
+        => "Alisin";
+    link_removed: "Removed. The link no longer works."
+        => "Naalis na. Hindi na gumagana ang link.";
 }
 
 #[cfg(test)]

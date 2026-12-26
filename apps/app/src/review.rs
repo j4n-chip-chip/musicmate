@@ -271,6 +271,7 @@ pub fn ReviewView(
             xml: xml.clone(),
             onrestore: move |v| bring_back.call(v),
         }
+        crate::share::SharePanel { xml: xml.clone() }
         crate::export::ExportPanel { title: entry.read().title.clone(), xml }
         for u in red.read().iter() {
             p { "{strings::unplayable()} {u.instrument}: {u.notes.len()}" }
