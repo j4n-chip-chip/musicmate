@@ -23,6 +23,8 @@ pub struct AppState {
     pub store: Arc<dyn ObjectStore>,
     /// Requests per minute per address.
     pub rate: Arc<rate::RateLimit>,
+    /// The proxy's header with the visitor's address, if there is a proxy.
+    pub client_ip_header: Option<String>,
     /// Sends a login link (to, link); `None` until an email service is set up.
     pub mailer: Option<Mailer>,
     /// The login link without its code, e.g. `musicmate://login?code=`.

@@ -1,0 +1,24 @@
+# Puts the server on Render's free plan. How-to: docs/hosting.md
+services:
+  - type: web
+    name: musicmate-server
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    # Each build uses free minutes, so deploy by hand.
+    autoDeployTrigger: "off"
+    envVars:
+      # Asked for once on Render's page; never write it here.
+      - key: DATABASE_URL
+        sync: false
+      # shortcut: files here vanish on restart; fine while nothing is uploaded, switch to s3:// before scanning goes live.
+      - key: STORAGE_URL
+        value: file:///tmp/uploads
+      - key: BIND_ADDR
+        value: 0.0.0.0:10000
+      # Render's proxy (Cloudflare) sets this header itself.
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
