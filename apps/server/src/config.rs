@@ -34,6 +34,10 @@ pub struct Config {
     /// The scanner worker, `RECOGNIZER_URL` (like `http://audiveris:8000`).
     /// Without it, scan jobs fail with a clear message.
     pub recognizer_url: Option<String>,
+    /// Header in which the host's proxy puts the visitor's address,
+    /// `CLIENT_IP_HEADER`. Leave it out when there is no proxy: visitors
+    /// could then write any address in it.
+    pub client_ip_header: Option<String>,
 }
 
 impl Config {
@@ -81,6 +85,7 @@ impl Config {
             free_pages: pages("FREE_PAGES_PER_MONTH", 3)?,
             plus_pages: pages("PLUS_PAGES_PER_MONTH", 100)?,
             recognizer_url: get("RECOGNIZER_URL").filter(|u| !u.trim().is_empty()),
+            client_ip_header: get("CLIENT_IP_HEADER").filter(|h| !h.trim().is_empty()),
         })
     }
 }

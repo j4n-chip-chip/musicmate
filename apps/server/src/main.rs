@@ -45,6 +45,7 @@ async fn run() -> Result<(), String> {
         db: db.clone(),
         store: open_store(&config.storage_url)?,
         rate: Arc::new(RateLimit::new(config.rate_per_minute)),
+        client_ip_header: config.client_ip_header.clone(),
         // shortcut: no email service yet, so email login answers "not available"; plug one in here when the host is chosen.
         mailer: None,
         login_url: config.login_url.clone(),

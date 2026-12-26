@@ -10,7 +10,7 @@ use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode};
 use common::*;
 use musicmate_server::recognizer::{HttpWorker, run_omr};
-use musicmate_server::{jobs, routes};
+use musicmate_server::{AppState, jobs, routes};
 use object_store::{ObjectStoreExt, path::Path};
 use serde_json::{Value, json};
 use std::net::SocketAddr;
@@ -202,6 +202,48 @@ async fn upload_is_stored_and_health_is_ok() {
     assert_eq!(
         call(&s, t, "GET", &missing, Value::Null).await.0,
         StatusCode::NOT_FOUND
+    );
+}
+
+/// The answer to /health for a visitor whose proxy header says `ip`.
+async fn health_from(s: &AppState, ip: &str) -> StatusCode {
+    let req = Request::builder()
+        .uri("/health")
+        .header("CF-Connecting-IP", ip)
+        .extension(ConnectInfo(SocketAddr::from(([10, 0, 0, 1], 5000))))
+        .body(Body::empty())
+        .unwrap();
+    let res = routes::router(s.clone()).oneshot(req).await.unwrap();
+    res.status()
+}
+
+#[tokio::test]
+async fn behind_a_proxy_each_visitor_has_their_own_limit() {
+    let Some(db) = fresh_db().await else { return };
+    let (mut s, _) = state(db, 1);
+    s.client_ip_header = Some("CF-Connecting-IP".into());
+    assert_eq!(health_from(&s, "203.0.113.1").await, StatusCode::OK);
+    assert_eq!(health_from(&s, "2001:db8::2").await, StatusCode::OK);
+    assert_eq!(
+        health_from(&s, "203.0.113.1").await,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+    // Nonsense in the header counts as the proxy's own address.
+    assert_eq!(health_from(&s, "nonsense").await, StatusCode::OK);
+    assert_eq!(
+        health_from(&s, "more nonsense").await,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+}
+
+#[tokio::test]
+async fn without_a_proxy_the_header_is_ignored() {
+    let Some(db) = fresh_db().await else { return };
+    let (s, _) = state(db, 1);
+    assert_eq!(health_from(&s, "203.0.113.1").await, StatusCode::OK);
+    assert_eq!(
+        health_from(&s, "203.0.113.2").await,
+        StatusCode::TOO_MANY_REQUESTS
     );
 }
 

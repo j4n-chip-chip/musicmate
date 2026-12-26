@@ -58,6 +58,7 @@ pub fn state(db: sqlx::PgPool, per_minute: u32) -> (AppState, Outbox) {
         db,
         store: open_store(&format!("file://{}", dir.display())).unwrap(),
         rate: Arc::new(RateLimit::new(per_minute)),
+        client_ip_header: None,
         mailer: Some(mailer),
         login_url: "musicmate://login?code=".into(),
         quotas: Quotas { free: 3, plus: 100 },
