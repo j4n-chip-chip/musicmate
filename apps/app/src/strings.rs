@@ -1,529 +1,990 @@
-//! Every text the user sees (AGENTS.md rule 19).
+//! Every text the user sees (AGENTS.md rule 19), in English and Filipino.
+//!
+//! `name: "English" => "Filipino";` makes the function `strings::name()`.
+//! Without `=>` both languages use the same words (names and music terms).
 
-pub const MIC_ASKED: &str = "Allow the microphone, then tap Listen again.";
-pub const STOPPED: &str = "Audio stopped (call, headphones or error). Tap again to restart.";
-pub const DEVICE_CHANGED: &str = "Headphones or speaker changed. Tap a button to restart sound.";
-pub const DEVICE_LOST: &str =
-    "The speaker or microphone went away (a call, or unplugged). Tap a button to restart sound.";
-pub const MIC_DENIED: &str =
-    "MusicMate may not use the microphone. Allow it in your phone's settings, then tap Listen.";
-pub const NO_DEVICE: &str = "No speaker or microphone found.";
-pub const CENTS: &str = "cents";
-pub const FIRST_SOUND: &str = "Tap to first audio callback";
-pub const BUFFER: &str = "Output buffer";
-pub const ERROR: &str = "Error";
-pub const SCORE_TITLE: &str = "Sheet music test";
-pub const SCORE_PIANO: &str = "Piano";
-pub const SCORE_VIOLIN: &str = "Violin I (quartet)";
-pub const SCORE_CLARINET: &str = "Clarinet in B\u{266d}";
-pub const SCORE_SHOW_LABEL: &str = "Show the test score for";
-pub const SCORE_LABEL: &str = "Sheet music";
-pub const SCORE_LOADING: &str = "Drawing...";
-pub const SCORE_TIME: &str = "Drawn in";
-pub const SCORE_BAD_FILE: &str = "This MusicXML file could not be read.";
-pub const VEROVIO_CREDIT: &str = "Music engraving by Verovio";
-pub const TUNER_TITLE: &str = "MusicMate tuner";
-pub const INSTRUMENT: &str = "Instrument";
-pub const LISTEN_LABEL: &str = "Start or stop listening to your instrument";
-pub const LISTEN_START: &str = "Listen";
-pub const LISTEN_STOP: &str = "Stop listening";
-pub const TUNE_STRING: &str = "Tune this string";
-pub const WRITTEN_NOTE: &str = "Written note";
-pub const TONE_LABEL: &str = "Play or stop a reference tone";
-pub const TONE_START: &str = "Play tone";
-pub const TONE_STOP: &str = "Stop tone";
-pub const DRONE_LABEL: &str = "Play or stop a drone to tune against";
-pub const DRONE_START: &str = "Play drone";
-pub const DRONE_STOP: &str = "Stop drone";
-pub const SETTINGS: &str = "Settings";
-pub const VIEW: &str = "Display";
-pub const VIEW_NEEDLE: &str = "Needle";
-pub const VIEW_STROBE: &str = "Strobe";
-pub const VIEW_LIGHT: &str = "Traffic light";
-pub const NAMES: &str = "Note names";
-pub const NAMES_LETTERS: &str = "Letters (C D E)";
-pub const NAMES_SOLFEGE: &str = "Solfège (Do Re Mi)";
-pub const NAMES_BOTH: &str = "Both";
-pub const ACCIDENTALS: &str = "Black-key names";
-pub const SHARPS: &str = "Sharps (C#)";
-pub const FLATS: &str = "Flats (Db)";
-pub const PITCH_SHOWN: &str = "Pitch shown";
-pub const CONCERT: &str = "Concert (sounding)";
-pub const WRITTEN: &str = "Written (for my part)";
-pub const A4: &str = "A4 reference (Hz)";
-pub const A4_DOWN: &str = "Lower A4 by 1 hertz";
-pub const A4_UP: &str = "Raise A4 by 1 hertz";
-pub const STRINGS_MODE: &str = "Tune strings one by one";
-pub const HISTORY: &str = "Show pitch history";
-pub const CLASS_MODE: &str = "Class mode";
-pub const CLASS_HELP: &str = "Add instruments, then tap Next for each student.";
-pub const CLASS_REMOVE: &str = "Remove from class list";
-pub const CLASS_ADD: &str = "Add this instrument to the class list";
-pub const CLASS_NEXT: &str = "Next instrument";
-pub const HINTS: &str = "Ensemble hints";
-pub const HINTS_HELP: &str =
-    "In a chord, pure intervals sound best when tuned this far from the tuner's zero:";
-pub const HINT_MAJOR_THIRD: &str = "Major third";
-pub const HINT_FIFTH: &str = "Perfect fifth";
-pub const HINT_MINOR_THIRD: &str = "Minor third";
-pub const LIGHT_WAITING: &str = "Play a note";
-pub const LIGHT_GREEN: &str = "In tune";
-pub const LIGHT_YELLOW: &str = "Close";
-pub const LIGHT_RED: &str = "Out of tune";
-pub const TOO_HIGH: &str = "too high";
-pub const TOO_LOW: &str = "too low";
-pub const AUDIO_INFO: &str = "Audio details";
-pub const NOT_SAVED: &str = "Settings could not be saved.";
-pub const TAB_TUNER: &str = "Tuner";
-pub const TAB_METRONOME: &str = "Metronome";
-pub const TABS_LABEL: &str = "Choose a tool";
-pub const METRONOME_TITLE: &str = "MusicMate metronome";
-pub const BPM: &str = "BPM";
-pub const TEMPO_LABEL: &str = "Tempo in beats per minute";
-pub const SLOWER_5: &str = "5 beats per minute slower";
-pub const SLOWER_1: &str = "1 beat per minute slower";
-pub const FASTER_1: &str = "1 beat per minute faster";
-pub const FASTER_5: &str = "5 beats per minute faster";
-pub const TAP: &str = "Tap";
-pub const TAP_LABEL: &str = "Tap this in time to set the tempo";
-pub const START: &str = "Start";
-pub const STOP: &str = "Stop";
-pub const START_LABEL: &str = "Start or stop the metronome";
-pub const FLASH_LABEL: &str = "Beat flash";
-pub const BEATS: &str = "Beats per bar (groups like 2+3)";
-pub const BAD_METER: &str = "Type beats like 4, or groups like 2+3 or 3+2+2 (up to 32 beats).";
-pub const ACCENTS: &str = "Accents (tap a beat: strong, weak, silent)";
-pub const BEAT: &str = "Beat";
-pub const STRONG: &str = "strong";
-pub const WEAK: &str = "weak";
-pub const SILENT: &str = "silent";
-pub const SUBDIVISION: &str = "Subdivision";
-pub const SUB_NONE: &str = "None";
-pub const SUB_EIGHTHS: &str = "2";
-pub const SUB_TRIPLETS: &str = "3";
-pub const SUB_SIXTEENTHS: &str = "4";
-pub const SUB_SWING: &str = "Swing";
-pub const SUB_VOLUME: &str = "Subdivision volume";
-pub const SOUND: &str = "Sound";
-pub const SOUND_CLICK: &str = "Click";
-pub const SOUND_WOODBLOCK: &str = "Woodblock";
-pub const SOUND_COWBELL: &str = "Cowbell";
-pub const VIBRATE: &str = "Vibrate on each beat";
-pub const SPEED_TRAINER: &str = "Speed trainer";
-pub const SPEED_ON: &str = "Change the tempo as I play";
-pub const SPEED_START: &str = "Start BPM";
-pub const SPEED_STEP: &str = "Add BPM (minus to slow down)";
-pub const SPEED_EVERY: &str = "Every this many bars";
-pub const SPEED_END: &str = "End BPM";
-pub const GAP_TRAINER: &str = "Gap trainer";
-pub const GAP_ON: &str = "Leave out some bars";
-pub const GAP_PLAY: &str = "Bars with sound";
-pub const GAP_REST: &str = "Silent bars after them";
-pub const PRESETS: &str = "Setlist";
-pub const PRESET_NAME: &str = "Name for this setup";
-pub const PRESET_SAVE: &str = "Save";
-pub const PRESET_SAVE_LABEL: &str = "Save this setup in the setlist";
-pub const PRESET_LOAD: &str = "Use";
-pub const PRESET_DELETE: &str = "Delete";
-pub const PRESET_EMPTY: &str = "No saved setups yet.";
-pub const OUTPUT_DELAY: &str = "Speaker delay (subtracted from the flash)";
-pub const VIBRATE_FAILED: &str = "Vibration did not work";
-pub const TAB_DRONE: &str = "Drone";
-pub const DRONE_TITLE: &str = "MusicMate drone";
-pub const DRONE_NOTE: &str = "Note";
-pub const DRONE_PLAY: &str = "Play";
-pub const DRONE_PLAY_LABEL: &str = "Play or stop the drone";
-pub const DRONE_SOUND: &str = "Sound";
-pub const TIMBRE_SINE: &str = "Pure";
-pub const TIMBRE_ORGAN: &str = "Organ";
-pub const TIMBRE_CELLO: &str = "Cello";
-pub const VOLUME: &str = "Volume";
-pub const DRONE_A4: &str = "Tuned to A4 =";
-pub const DRONE_A4_HELP: &str = "Change A4 in the Tuner settings.";
-pub const TAB_JOURNAL: &str = "Journal";
-pub const JOURNAL_TITLE: &str = "Practice journal";
-pub const STREAK_DAY: &str = "day in a row";
-pub const STREAK_DAYS: &str = "days in a row";
-pub const TODAY: &str = "Today";
-pub const THIS_WEEK: &str = "This week";
-pub const MINUTES: &str = "min";
-pub const WEEK_CHART_LABEL: &str = "Minutes practised each day this week, Monday to Sunday";
-pub const WEEKDAYS: [&str; 7] = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-pub const GOALS: &str = "Goals";
-pub const GOAL_DAY: &str = "Minutes per day (0 = no goal)";
-pub const GOAL_WEEK: &str = "Minutes per week (0 = no goal)";
-pub const ADD_SESSION: &str = "Add practice by hand";
-pub const ADD_MINUTES: &str = "Minutes";
-pub const ADD_NOTE: &str = "Note";
-pub const ADD_SAVE: &str = "Save practice";
-pub const RECENT: &str = "Recent practice";
-pub const NO_SESSIONS: &str = "No practice yet. Use the tuner, metronome or drone for over a minute, or add practice by hand.";
-pub const SOURCE_TUNER: &str = "Tuner";
-pub const SOURCE_METRONOME: &str = "Metronome";
-pub const SOURCE_DRONE: &str = "Drone";
-pub const SOURCE_MANUAL: &str = "By hand";
-pub const SOURCE_SCORE: &str = "Sheet music";
-pub const TAB_LIBRARY: &str = "Library";
-pub const LIBRARY_TITLE: &str = "Sheet music library";
-pub const IMPORT: &str =
-    "Add sheet music (MusicXML, MXL, PDF, PNG, JPEG) or a recording (MP3, M4A, WAV, FLAC, OGG)";
-pub const PICK_READING: &str = "Reading the files…";
-pub const IMPORTED: &str = "Added";
-pub const SEARCH: &str = "Search title, composer, folder or tag";
-pub const ALL_FOLDERS: &str = "All folders";
-pub const NO_FOLDER: &str = "No folder";
-pub const FOLDER: &str = "Folder";
-pub const NEW_FOLDER: &str = "New folder name";
-pub const ADD_FOLDER: &str = "Add folder";
-pub const TAGS: &str = "Tags (comma between)";
-pub const EDIT: &str = "Edit";
-pub const DELETE: &str = "Delete";
-pub const DELETE_LABEL: &str = "Delete this score from the library";
-pub const OPEN_LABEL: &str = "Open";
-pub const LIBRARY_EMPTY: &str = "Nothing here yet. Add a file above.";
-pub const NOTHING_FOUND: &str = "Nothing matches your search.";
-pub const SETLISTS: &str = "Setlists";
-pub const NEW_SETLIST: &str = "New setlist name";
-pub const ADD_SETLIST: &str = "Add setlist";
-pub const ADD_TO_SETLIST: &str = "Add to setlist";
-pub const REMOVE: &str = "Remove";
-pub const REMOVE_LABEL: &str = "Remove from this setlist";
-pub const BACK: &str = "Back to library";
-pub const PDF_LOADING: &str = "Opening…";
-pub const PDF_FAILED: &str = "This PDF could not be shown.";
-pub const PAGES: &str = "page(s)";
-pub const KIND_MUSICXML: &str = "MusicXML";
-pub const KIND_MXL: &str = "MusicXML (zipped)";
-pub const KIND_PDF: &str = "PDF";
-pub const KIND_IMAGE: &str = "Photo";
-pub const KIND_AUDIO: &str = "Recording";
-pub const DELETE_SURE: &str = "Tap again to delete";
-pub const PDF_CREDIT: &str = "PDFs shown with pdf.js (Apache-2.0)";
+use std::sync::atomic::{AtomicBool, Ordering};
 
-// Theory Quest (T1.13)
-pub const TAB_QUEST: &str = "Quest";
-pub const QUEST_TITLE: &str = "Theory Quest";
-pub const XP: &str = "XP";
-pub const BEST: &str = "best";
-pub const LOCKED: &str = "Locked: pass the level before it";
-pub const PLAY: &str = "Play";
-pub const PLAY_LABEL: &str = "Play this level";
-pub const REVIEW_DUE: &str = "Time to review";
-pub const CERTIFICATE: &str = "Certificate: you finished";
-pub const PLACEMENT: &str = "Already know some theory? Take the placement test";
-pub const PLACEMENT_DONE: &str = "Placement done. You start in";
-pub const READ_LESSON: &str = "Read the lesson";
-pub const LESSON_SOON: &str = "The lesson for this level is not linked yet.";
-pub const QUIT: &str = "Back to the map";
-pub const NEXT: &str = "Next";
-pub const RIGHT: &str = "Right!";
-pub const WRONG: &str = "Not quite. The answer is";
-pub const ROUND_DONE: &str = "Round finished";
-pub const PASSED: &str = "Passed! Next level unlocked.";
-pub const NOT_PASSED: &str = "Get 80% to pass. Try again!";
-pub const NEW_BADGE: &str = "New badge";
-pub const GAME_NOTE_CATCHER: &str = "Note Catcher";
-pub const GAME_RHYTHM: &str = "Rhythm Runner";
-pub const GAME_KEY_BUILDER: &str = "Key Builder";
-pub const GAME_CIRCLE: &str = "Circle of Fifths";
-pub const GAME_QUIZ: &str = "Quiz";
-pub const GAME_EAR_GYM: &str = "Ear Gym";
-pub const GAME_WORKSHOP: &str = "Composer's Workshop";
-pub const Q_MINOR_SIGNATURE: &str = "Which minor key has this key signature?";
-pub const Q_RELATIVE: &str = "Which minor key has the same key signature as";
-pub const Q_INTERVAL: &str = "Which interval is this?";
-pub const Q_CHORD: &str = "Which chord is this?";
-pub const Q_INVERSION: &str = "Which position is this chord in? The lowest note is first.";
-pub const Q_WHICH_CHORD: &str = "Which chord is";
-pub const Q_WHICH_IS: &str = "Which scale is";
-pub const Q_IN: &str = "in";
-pub const Q_METER: &str = "How many beats do you feel in one bar of";
-pub const Q_FASTEST: &str = "Which tempo word is the fastest?";
-pub const Q_SLOWEST: &str = "Which tempo word is the slowest?";
-pub const Q_CADENCE: &str = "Which cadence is this?";
-pub const Q_MODE: &str = "Which mode is this?";
-pub const Q_DOMINANT: &str = "Which dominant 7th chord leads to";
-pub const Q_HEAR_INTERVAL: &str = "Listen. How far apart are the two notes?";
-pub const Q_HEAR_CHORD: &str = "Listen. What kind of chord is it?";
-pub const Q_HEAR_SCALE: &str = "Listen. Which scale is it?";
-pub const Q_HEAR_MELODY: &str = "Listen. Which notes did you hear? The first note is";
-pub const Q_HEAR_RHYTHM: &str = "Listen. Which rhythm is it?";
-pub const Q_VOICES: &str = "Four voices sing two chords. What is wrong?";
-pub const SCALE_NATURAL_MINOR: &str = "natural minor";
-pub const SCALE_HARMONIC_MINOR: &str = "harmonic minor";
-pub const SCALE_MELODIC_MINOR: &str = "melodic minor (going up)";
-pub const PLAY_SOUND: &str = "▶ Play the sound";
-pub const PLAY_SOUND_LABEL: &str = "Play the sound";
-pub const VOICE: &str = "Voice";
-pub const VOICE_CHORD: &str = "Chord";
-pub const VOICE_RANGE: &str = "Can sing";
-pub const Q_NOTE: &str = "What is this note?";
-pub const Q_COUNT: &str = "How many beats (quarter notes) are in this bar?";
-pub const Q_RHYTHM: &str = "Listen to one bar of clicks, then tap each note on the next bar.";
-pub const Q_HALF_UP: &str = "What is a half step up from";
-pub const Q_HALF_DOWN: &str = "What is a half step down from";
-pub const Q_STEP: &str = "Half step or whole step?";
-pub const Q_SCALE: &str = "Which is the major scale of";
-pub const Q_SIGNATURE: &str = "Which major key has this key signature?";
-pub const NO_SHARPS_FLATS: &str = "No sharps or flats";
-pub const Q_CIRCLE_CW: &str = "Going clockwise (one more sharp), which key comes after";
-pub const Q_CIRCLE_ACW: &str = "Going anticlockwise (one more flat), which key comes after";
-pub const STAFF_LABEL: &str = "A note on the staff";
-pub const TREBLE: &str = "Treble clef";
-pub const BASS: &str = "Bass clef";
-pub const CIRCLE_LABEL: &str = "Circle of fifths with the start key marked";
-pub const START_RHYTHM: &str = "Start";
-pub const TAP_NOTE: &str = "Tap";
-pub const TAP_NOTE_LABEL: &str = "Tap on each note";
-pub const LISTEN: &str = "Listen…";
-pub const NOW_TAP: &str = "Now tap!";
-pub const PERFECT: &str = "Perfect";
-pub const GOOD: &str = "Good";
-pub const EARLY: &str = "Early";
-pub const LATE: &str = "Late";
-pub const MISS: &str = "Missed";
-pub const EXTRA_TAPS: &str = "extra tap(s)";
-pub const LEN_EIGHTH: &str = "eighth";
-pub const LEN_QUARTER: &str = "quarter";
-pub const LEN_DOTTED_QUARTER: &str = "dotted quarter";
-pub const LEN_HALF: &str = "half";
-pub const LEN_DOTTED_HALF: &str = "dotted half";
-pub const LEN_WHOLE: &str = "whole";
-pub const BEATS_IN_BAR: &str = "beats in the bar";
-pub const RHYTHM_WRONG: &str = "Not quite in time. Try the next one!";
+use mm_core::Language;
 
-// Settings and About (T1.14)
-pub const SETTINGS_ABOUT: &str = "Settings and about";
-pub const TEXT_SIZE: &str = "Text size";
-pub const TEXT_NORMAL: &str = "Normal";
-pub const TEXT_LARGE: &str = "Large";
-pub const TEXT_LARGEST: &str = "Largest";
-pub const COLOURS: &str = "Colours";
-pub const LIGHT: &str = "Light";
-pub const DARK: &str = "Dark";
-pub const ABOUT: &str = "About MusicMate";
-pub const VERSION: &str = "Version";
-pub const CREDITS: &str =
-    "MusicMate is built with these open-source parts. Thank you to their authors.";
+static FILIPINO: AtomicBool = AtomicBool::new(false);
 
-// Scan pages (T2.4)
-pub const SCAN_TITLE: &str = "Scan sheet music";
-pub const SCAN_PICK: &str = "Choose photos of the pages, or a PDF";
-pub const SCAN_HINT: &str =
-    "Hold the phone straight over the page, with the whole page inside the photo and good light.";
-pub const PAGE: &str = "Page";
-pub const PAGE_OK: &str = "Looks good";
-pub const PAGE_PDF: &str = "PDF added";
-pub const PHOTO_UNREADABLE: &str = "This is not a photo we can open.";
-pub const PHOTO_SMALL: &str = "The photo is too small. Move closer or use a higher camera setting.";
-pub const PHOTO_BLURRY: &str = "The photo is blurry. Hold still and tap the page to focus.";
-pub const PHOTO_DARK: &str = "The photo is too dark. Find more light.";
-pub const RETAKE: &str = "Remove and retake";
-pub const SCAN_BUTTON: &str = "Scan";
-pub const SCAN_NOT_YET: &str =
-    "Scanning needs the MusicMate server, which is not online yet. Nothing has been sent.";
-pub const SCAN_FIX_FIRST: &str = "Retake the pages marked above first.";
+/// Choose the language of every text from now on.
+pub fn set_language(language: Language) {
+    FILIPINO.store(language == Language::Filipino, Ordering::Relaxed);
+}
 
-// Score playback (T2.5)
-pub const PLAY_SPEED: &str = "Speed";
-pub const PLAY_FROM: &str = "Start at bar";
-pub const PLAY_LOOP: &str = "Loop bars";
-pub const PLAY_LOOP_TO: &str = "to bar";
-pub const PLAY_COUNT_IN: &str = "Count in 4 beats";
-pub const PLAY_MUTE: &str = "Mute";
-pub const PLAY_SOLO: &str = "Solo";
-pub const PLAY_SOLO_LABEL: &str = "Play only";
-pub const PLAY_BAR: &str = "Bar";
-pub const PLAY_COUNTING: &str = "Counting in...";
-pub const PLAY_SOUND_NOTE: &str = "Playback uses a simple built-in sound.";
+fn pick<T>(english: T, filipino: T) -> T {
+    if FILIPINO.load(Ordering::Relaxed) {
+        filipino
+    } else {
+        english
+    }
+}
 
-// Review mode (T2.6)
-pub const REVIEW_HINT: &str =
-    "Tap a note to change it. Then drag it up or down, or use the buttons.";
-pub const REVIEW_LEFT: &str = "Bars to check";
-pub const REVIEW_NEXT: &str = "Next bar to check";
-pub const REVIEW_KEEP: &str = "Keep this bar";
-pub const REVIEW_TOO_LONG: &str = "too many beats";
-pub const REVIEW_TOO_SHORT: &str = "too few beats";
-pub const REVIEW_UNDO: &str = "Undo";
-pub const REVIEW_PHOTO: &str = "Compare with photo";
-pub const REVIEW_NO_PHOTO: &str = "No photo";
-pub const EDIT_UP: &str = "Up";
-pub const EDIT_DOWN: &str = "Down";
-pub const EDIT_SHARPER: &str = "Sharper";
-pub const EDIT_FLATTER: &str = "Flatter";
-pub const EDIT_LONGER: &str = "Longer";
-pub const EDIT_SHORTER: &str = "Shorter";
-pub const EDIT_DOT: &str = "Dot";
-pub const EDIT_REPEAT: &str = "Add same note";
-pub const EDIT_REMOVE: &str = "Remove";
+macro_rules! texts {
+    ($($name:ident: $english:literal $(=> $filipino:literal)?;)*) => {
+        $(pub fn $name() -> &'static str {
+            texts!(@pick $english $(, $filipino)?)
+        })*
+    };
+    (@pick $same:literal) => { $same };
+    (@pick $english:literal, $filipino:literal) => { pick($english, $filipino) };
+}
 
-// Touch editor (T3.2)
-pub const REDO: &str = "Redo";
-pub const EDIT_MORE: &str = "More changes";
-pub const EDIT_THIS_NOTE: &str = "This note";
-pub const EDIT_TO_REST: &str = "Make it a rest";
-pub const EDIT_TO_NOTE: &str = "Make it a note";
-pub const EDIT_TIE: &str = "Tie to next note";
-pub const EDIT_SLUR: &str = "Slur";
-pub const EDIT_SLUR_HINT: &str = "Now tap the last note of the slur.";
-pub const EDIT_LOUDNESS: &str = "Loudness mark";
-pub const EDIT_NONE: &str = "none";
-pub const EDIT_LYRIC: &str = "Words to sing";
-pub const EDIT_CHORD: &str = "Chord symbol";
-pub const EDIT_CHORD_HINT: &str = "like F#m7; empty removes it";
-pub const EDIT_SET: &str = "Set";
-pub const EDIT_WHOLE: &str = "Whole score";
-pub const EDIT_FROM_BAR: &str = "From bar";
-pub const EDIT_TITLE: &str = "Title";
-pub const EDIT_COMPOSER: &str = "Composer";
-pub const EDIT_TEMPO: &str = "Tempo (quarter notes a minute)";
-pub const EDIT_TIME: &str = "Time signature (like 3/4)";
-pub const EDIT_NOT_READ: &str = "I can't read that. Check the example.";
+pub fn weekdays() -> [&'static str; 7] {
+    pick(
+        ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+        ["Lu", "Ma", "Mi", "Hu", "Bi", "Sa", "Li"],
+    )
+}
 
-// Transpose (T2.7)
-pub const TRANSPOSE: &str = "Transpose";
-pub const TRANSPOSE_HOW: &str = "How";
 /// In the order the transpose panel handles them.
-pub const TRANSPOSE_KINDS: [&str; 5] = [
-    "For an instrument",
-    "To a key",
-    "By half steps (for a singer)",
-    "By an interval",
-    "All parts as they sound (concert pitch)",
-];
-pub const ALL_PARTS: &str = "All parts";
-pub const PART: &str = "Part";
-pub const KEY: &str = "Key";
-pub const HALF_STEPS: &str = "Half steps (minus is lower)";
-pub const INTERVAL: &str = "Interval";
-pub const DIRECTION: &str = "Direction";
-pub const OCTAVE: &str = "Octave";
-pub const OCTAVES: [&str; 3] = ["One higher", "Same", "One lower"];
-pub const TRANSPOSE_SAVE: &str = "Save as a new score";
-pub const TRANSPOSED: &str = "Added to your library";
-pub const UNPLAYABLE: &str = "Red notes are too low or too high for";
+pub fn transpose_kinds() -> [&'static str; 5] {
+    pick(
+        [
+            "For an instrument",
+            "To a key",
+            "By half steps (for a singer)",
+            "By an interval",
+            "All parts as they sound (concert pitch)",
+        ],
+        [
+            "Para sa isang instrumento",
+            "Papunta sa isang key",
+            "Nang ilang half step (para sa mang-aawit)",
+            "Nang isang interval",
+            "Lahat ng parte ayon sa totoong tunog (concert pitch)",
+        ],
+    )
+}
 
-// Export (T2.8)
-pub const EXPORT: &str = "Export";
-pub const EXPORT_LABEL: &str = "Export as";
-pub const EXPORT_PDF: &str = "PDF (print)";
-pub const EXPORT_MUSICXML: &str = "MusicXML (MuseScore)";
-pub const EXPORT_MXL: &str = "MXL (small MusicXML)";
-pub const EXPORT_MIDI: &str = "MIDI";
-pub const EXPORT_WAV: &str = "WAV (sound)";
-pub const EXPORTING: &str = "Making the file...";
-pub const EXPORTED: &str = "Saved in Downloads";
-pub const OPEN_MUSESCORE: &str = "Open in MuseScore";
-pub const NOT_OPENED: &str =
-    "No app opened it. Install MuseScore, then open the file from Downloads.";
+pub fn octaves() -> [&'static str; 3] {
+    pick(
+        ["One higher", "Same", "One lower"],
+        ["Isang octave pataas", "Pareho", "Isang octave pababa"],
+    )
+}
 
-// Earlier versions (T3.3)
-pub const VERSIONS: &str = "Earlier versions";
-pub const VERSIONS_HINT: &str = "Each change is saved at once. Tap a time to bring back the score from just before that change. You can undo this.";
-pub const VERSION_RESTORE: &str = "Bring back the score from";
+pub fn take_kinds() -> [&'static str; 3] {
+    pick(
+        [
+            "One note at a time",
+            "Many notes (piano, guitar)",
+            "Chord names",
+        ],
+        [
+            "Isang nota sa bawat pagkakataon",
+            "Maraming nota (piano, gitara)",
+            "Pangalan ng mga chord",
+        ],
+    )
+}
 
-// Listen & Write (T3.4)
-pub const TAKE: &str = "Write down what I play";
-pub const TAKE_HINT: &str =
-    "Start right on the first beat. The app writes the notes as a score that you can fix.";
-pub const TAKE_BEATS: &str = "Beats in a bar";
-pub const TAKE_SPEED: &str = "Speed in beats a minute (leave empty if you don't know)";
-pub const TAKE_TUNE: &str = "My tune";
-pub const TAKE_RECORD: &str = "Record";
-pub const TAKE_STOP: &str = "Stop and write";
-pub const TAKE_RECORDING: &str = "Recording";
-pub const TAKE_WRITING: &str = "Writing the notes...";
-pub const TAKE_SAVED: &str = "Saved in the library";
-pub const TAKE_AGAIN: &str = "Write the last recording again";
-pub const TAKE_ASKED: &str = "Allow the microphone, then tap Record again.";
-pub const TAKE_OPEN: &str = "Open";
-pub const TAKE_WHAT: &str = "What you play";
-pub const TAKE_KINDS: [&str; 3] = [
-    "One note at a time",
-    "Many notes (piano, guitar)",
-    "Chord names",
-];
-pub const TAKE_KIND_HINTS: [&str; 3] = [
-    "",
-    "This makes a draft. Yellow notes are unsure: please check them. It takes longer to write.",
-    "Play full chords in a steady beat. You get each chord's name and its notes, not the melody.",
-];
+pub fn take_kind_hints() -> [&'static str; 3] {
+    pick(
+        [
+            "",
+            "This makes a draft. Yellow notes are unsure: please check them. It takes longer to write.",
+            "Play full chords in a steady beat. You get each chord's name and its notes, not the melody.",
+        ],
+        [
+            "",
+            "Draft ang magagawa nito. Hindi sigurado ang mga dilaw na nota: pakisuri ang mga ito. Mas matagal itong isulat.",
+            "Tumugtog ng buong chord sa pantay na beat. Makukuha mo ang pangalan at mga nota ng bawat chord, hindi ang himig.",
+        ],
+    )
+}
+
 /// Added to the title of the score.
-pub const TAKE_KIND_TITLES: [&str; 3] = ["", "draft", "chords"];
+pub fn take_kind_titles() -> [&'static str; 3] {
+    pick(["", "draft", "chords"], ["", "draft", "mga chord"])
+}
 
-// Slow-down player (T3.8).
-pub const REC_OPENING: &str = "Opening the recording...";
-pub const REC_PLACE: &str = "Place in the recording";
-pub const REC_PITCH: &str = "Pitch";
-pub const REC_AS_RECORDED: &str = "as recorded";
-pub const REC_SEMITONES: &str = "half steps";
-pub const REC_LOWER: &str = "One half step lower";
-pub const REC_HIGHER: &str = "One half step higher";
-pub const REC_LOOP_START: &str = "Loop starts here";
-pub const REC_LOOP_END: &str = "Loop ends here";
-pub const REC_NO_LOOP: &str = "No loop";
-pub const REC_LOOPING: &str = "Repeating";
-pub const REC_LOOP_FROM: &str = "The loop starts at";
-pub const REC_LOOP_NEXT: &str = "Now go to its end and tap \"Loop ends here\".";
-pub const REC_MARK: &str = "Mark this place";
-pub const REC_GO: &str = "Go to";
+texts! {
+    mic_asked: "Allow the microphone, then tap Listen again."
+        => "Payagan ang mikropono, tapos pindutin ulit ang Makinig.";
+    stopped: "Audio stopped (call, headphones or error). Tap again to restart."
+        => "Huminto ang tunog (may tawag, headphones o error). Pindutin ulit para magsimula.";
+    device_changed: "Headphones or speaker changed. Tap a button to restart sound."
+        => "Nagbago ang headphones o speaker. Pumindot ng button para bumalik ang tunog.";
+    device_lost: "The speaker or microphone went away (a call, or unplugged). Tap a button to restart sound."
+        => "Nawala ang speaker o mikropono (may tawag, o natanggal sa saksak). Pumindot ng button para bumalik ang tunog.";
+    mic_denied: "MusicMate may not use the microphone. Allow it in your phone's settings, then tap Listen."
+        => "Hindi magamit ng MusicMate ang mikropono. Payagan ito sa settings ng phone mo, tapos pindutin ang Makinig.";
+    no_device: "No speaker or microphone found."
+        => "Walang nakitang speaker o mikropono.";
+    cents: "cents";
+    first_sound: "Tap to first audio callback"
+        => "Mula pindot hanggang unang tunog";
+    buffer: "Output buffer";
+    error: "Error";
+    score_title: "Sheet music test"
+        => "Subok ng sheet music";
+    score_piano: "Piano";
+    score_violin: "Violin I (quartet)";
+    score_clarinet: "Clarinet in B\u{266d}";
+    score_show_label: "Show the test score for"
+        => "Ipakita ang pansubok na piyesa para sa";
+    score_label: "Sheet music";
+    score_loading: "Drawing..."
+        => "Iginuguhit...";
+    score_time: "Drawn in"
+        => "Naiguhit sa loob ng";
+    score_bad_file: "This MusicXML file could not be read."
+        => "Hindi mabasa ang MusicXML file na ito.";
+    verovio_credit: "Music engraving by Verovio"
+        => "Ang nota ay iginuhit ng Verovio";
+    tuner_title: "MusicMate tuner";
+    instrument: "Instrument"
+        => "Instrumento";
+    listen_label: "Start or stop listening to your instrument"
+        => "Simulan o ihinto ang pakikinig sa instrumento mo";
+    listen_start: "Listen"
+        => "Makinig";
+    listen_stop: "Stop listening"
+        => "Ihinto ang pakikinig";
+    tune_string: "Tune this string"
+        => "Itono ang string na ito";
+    written_note: "Written note"
+        => "Nakasulat na nota";
+    tone_label: "Play or stop a reference tone"
+        => "Patugtugin o ihinto ang gabay na tono";
+    tone_start: "Play tone"
+        => "Patugtugin ang tono";
+    tone_stop: "Stop tone"
+        => "Ihinto ang tono";
+    drone_label: "Play or stop a drone to tune against"
+        => "Patugtugin o ihinto ang drone na gabay sa pagtono";
+    drone_start: "Play drone"
+        => "Patugtugin ang drone";
+    drone_stop: "Stop drone"
+        => "Ihinto ang drone";
+    settings: "Settings";
+    view: "Display"
+        => "Itsura";
+    view_needle: "Needle"
+        => "Karayom";
+    view_strobe: "Strobe";
+    view_light: "Traffic light";
+    names: "Note names"
+        => "Pangalan ng mga nota";
+    names_letters: "Letters (C D E)"
+        => "Mga letra (C D E)";
+    names_solfege: "Solfège (Do Re Mi)";
+    names_both: "Both"
+        => "Pareho";
+    accidentals: "Black-key names"
+        => "Pangalan ng itim na tiklado";
+    sharps: "Sharps (C#)";
+    flats: "Flats (Db)";
+    pitch_shown: "Pitch shown"
+        => "Ipinapakitang tono";
+    concert: "Concert (sounding)"
+        => "Concert (totoong tunog)";
+    written: "Written (for my part)"
+        => "Nakasulat (para sa parte ko)";
+    a4: "A4 reference (Hz)"
+        => "Batayang A4 (Hz)";
+    a4_down: "Lower A4 by 1 hertz"
+        => "Ibaba ang A4 nang 1 hertz";
+    a4_up: "Raise A4 by 1 hertz"
+        => "Itaas ang A4 nang 1 hertz";
+    strings_mode: "Tune strings one by one"
+        => "Itono ang mga string nang isa-isa";
+    history: "Show pitch history"
+        => "Ipakita ang mga nakaraang tono";
+    class_mode: "Class mode"
+        => "Pang-klase";
+    class_help: "Add instruments, then tap Next for each student."
+        => "Magdagdag ng mga instrumento, tapos pindutin ang Susunod na instrumento para sa bawat estudyante.";
+    class_remove: "Remove from class list"
+        => "Alisin sa listahan ng klase";
+    class_add: "Add this instrument to the class list"
+        => "Idagdag ang instrumentong ito sa listahan ng klase";
+    class_next: "Next instrument"
+        => "Susunod na instrumento";
+    hints: "Ensemble hints"
+        => "Mga tip sa pagtugtog nang sabay";
+    hints_help: "In a chord, pure intervals sound best when tuned this far from the tuner's zero:"
+        => "Sa isang chord, pinakamaganda ang tunog ng mga interval kapag ganito kalayo ang tono mula sa zero ng tuner:";
+    hint_major_third: "Major third";
+    hint_fifth: "Perfect fifth";
+    hint_minor_third: "Minor third";
+    light_waiting: "Play a note"
+        => "Tumugtog ng nota";
+    light_green: "In tune"
+        => "Nasa tono";
+    light_yellow: "Close"
+        => "Malapit na";
+    light_red: "Out of tune"
+        => "Wala sa tono";
+    too_high: "too high"
+        => "masyadong mataas";
+    too_low: "too low"
+        => "masyadong mababa";
+    audio_info: "Audio details"
+        => "Detalye ng tunog";
+    not_saved: "Settings could not be saved."
+        => "Hindi na-save ang settings.";
+    tab_tuner: "Tuner";
+    tab_metronome: "Metronome";
+    tabs_label: "Choose a tool"
+        => "Pumili ng gamit";
+    metronome_title: "MusicMate metronome";
+    bpm: "BPM";
+    tempo_label: "Tempo in beats per minute"
+        => "Tempo sa beats per minute";
+    slower_5: "5 beats per minute slower"
+        => "Mas mabagal nang 5 beats per minute";
+    slower_1: "1 beat per minute slower"
+        => "Mas mabagal nang 1 beat per minute";
+    faster_1: "1 beat per minute faster"
+        => "Mas mabilis nang 1 beat per minute";
+    faster_5: "5 beats per minute faster"
+        => "Mas mabilis nang 5 beats per minute";
+    tap: "Tap"
+        => "Pindot";
+    tap_label: "Tap this in time to set the tempo"
+        => "Pindutin ito nang nasa tiyempo para itakda ang tempo";
+    start: "Start"
+        => "Simulan";
+    stop: "Stop"
+        => "Ihinto";
+    start_label: "Start or stop the metronome"
+        => "Simulan o ihinto ang metronome";
+    flash_label: "Beat flash"
+        => "Ilaw sa bawat beat";
+    beats: "Beats per bar (groups like 2+3)"
+        => "Beats sa bawat bar (o mga grupo gaya ng 2+3)";
+    bad_meter: "Type beats like 4, or groups like 2+3 or 3+2+2 (up to 32 beats)."
+        => "Mag-type ng beats gaya ng 4, o mga grupo gaya ng 2+3 o 3+2+2 (hanggang 32 beats).";
+    accents: "Accents (tap a beat: strong, weak, silent)"
+        => "Mga diin (pindutin ang beat: malakas, mahina, tahimik)";
+    beat: "Beat";
+    strong: "strong"
+        => "malakas";
+    weak: "weak"
+        => "mahina";
+    silent: "silent"
+        => "tahimik";
+    subdivision: "Subdivision"
+        => "Hati ng beat";
+    sub_none: "None"
+        => "Wala";
+    sub_eighths: "2";
+    sub_triplets: "3";
+    sub_sixteenths: "4";
+    sub_swing: "Swing";
+    sub_volume: "Subdivision volume"
+        => "Lakas ng hati ng beat";
+    sound: "Sound"
+        => "Tunog";
+    sound_click: "Click";
+    sound_woodblock: "Woodblock";
+    sound_cowbell: "Cowbell";
+    vibrate: "Vibrate on each beat"
+        => "Mag-vibrate sa bawat beat";
+    speed_trainer: "Speed trainer"
+        => "Pagsasanay sa bilis";
+    speed_on: "Change the tempo as I play"
+        => "Baguhin ang tempo habang tumutugtog ako";
+    speed_start: "Start BPM"
+        => "Simulang BPM";
+    speed_step: "Add BPM (minus to slow down)"
+        => "Dagdag na BPM (minus para bumagal)";
+    speed_every: "Every this many bars"
+        => "Tuwing ilang bar";
+    speed_end: "End BPM"
+        => "Huling BPM";
+    gap_trainer: "Gap trainer"
+        => "Pagsasanay sa katahimikan";
+    gap_on: "Leave out some bars"
+        => "Patahimikin ang ilang bar";
+    gap_play: "Bars with sound"
+        => "Mga bar na may tunog";
+    gap_rest: "Silent bars after them"
+        => "Mga tahimik na bar pagkatapos";
+    presets: "Setlist";
+    preset_name: "Name for this setup"
+        => "Pangalan ng setup na ito";
+    preset_save: "Save"
+        => "I-save";
+    preset_save_label: "Save this setup in the setlist"
+        => "I-save ang setup na ito sa setlist";
+    preset_load: "Use"
+        => "Gamitin";
+    preset_delete: "Delete"
+        => "Burahin";
+    preset_empty: "No saved setups yet."
+        => "Wala pang naka-save na setup.";
+    output_delay: "Speaker delay (subtracted from the flash)"
+        => "Antala ng speaker (ibinabawas sa ilaw)";
+    vibrate_failed: "Vibration did not work"
+        => "Hindi gumana ang vibration";
+    tab_drone: "Drone";
+    drone_title: "MusicMate drone";
+    drone_note: "Note"
+        => "Nota";
+    play_music: "Play"
+        => "Patugtugin";
+    drone_play_label: "Play or stop the drone"
+        => "Patugtugin o ihinto ang drone";
+    drone_sound: "Sound"
+        => "Tunog";
+    timbre_sine: "Pure"
+        => "Payak";
+    timbre_organ: "Organ";
+    timbre_cello: "Cello";
+    volume: "Volume"
+        => "Lakas";
+    drone_a4: "Tuned to A4 ="
+        => "Nakatono sa A4 =";
+    drone_a4_help: "Change A4 in the Tuner settings."
+        => "Baguhin ang A4 sa settings ng Tuner.";
+    tab_journal: "Journal"
+        => "Talaan";
+    journal_title: "Practice journal"
+        => "Talaan ng ensayo";
+    streak_day: "day in a row"
+        => "araw na sunod-sunod";
+    streak_days: "days in a row"
+        => "araw na sunod-sunod";
+    today: "Today"
+        => "Ngayong araw";
+    this_week: "This week"
+        => "Ngayong linggo";
+    minutes: "min";
+    week_chart_label: "Minutes practised each day this week, Monday to Sunday"
+        => "Minutong inensayo bawat araw ngayong linggo, Lunes hanggang Linggo";
+    goals: "Goals"
+        => "Mga layunin";
+    goal_day: "Minutes per day (0 = no goal)"
+        => "Minuto bawat araw (0 = walang layunin)";
+    goal_week: "Minutes per week (0 = no goal)"
+        => "Minuto bawat linggo (0 = walang layunin)";
+    add_session: "Add practice by hand"
+        => "Magdagdag ng ensayo nang mano-mano";
+    add_minutes: "Minutes"
+        => "Minuto";
+    add_note: "Note"
+        => "Paalala";
+    add_save: "Save practice"
+        => "I-save ang ensayo";
+    recent: "Recent practice"
+        => "Mga huling ensayo";
+    no_sessions: "No practice yet. Use the tuner, metronome or drone for over a minute, or add practice by hand."
+        => "Wala pang ensayo. Gamitin ang tuner, metronome o drone nang higit sa isang minuto, o magdagdag ng ensayo nang mano-mano.";
+    source_tuner: "Tuner";
+    source_metronome: "Metronome";
+    source_drone: "Drone";
+    source_manual: "By hand"
+        => "Mano-mano";
+    source_score: "Sheet music";
+    tab_library: "Library"
+        => "Aklatan";
+    library_title: "Sheet music library"
+        => "Aklatan ng sheet music";
+    import: "Add sheet music (MusicXML, MXL, PDF, PNG, JPEG) or a recording (MP3, M4A, WAV, FLAC, OGG)"
+        => "Magdagdag ng sheet music (MusicXML, MXL, PDF, PNG, JPEG) o recording (MP3, M4A, WAV, FLAC, OGG)";
+    pick_reading: "Reading the files…"
+        => "Binabasa ang mga file…";
+    imported: "Added"
+        => "Naidagdag";
+    search: "Search title, composer, folder or tag"
+        => "Hanapin ang pamagat, kompositor, folder o tag";
+    all_folders: "All folders"
+        => "Lahat ng folder";
+    no_folder: "No folder"
+        => "Walang folder";
+    folder: "Folder";
+    new_folder: "New folder name"
+        => "Pangalan ng bagong folder";
+    add_folder: "Add folder"
+        => "Magdagdag ng folder";
+    tags: "Tags (comma between)"
+        => "Mga tag (kuwit sa pagitan)";
+    edit: "Edit"
+        => "Baguhin";
+    delete: "Delete"
+        => "Burahin";
+    delete_label: "Delete this score from the library"
+        => "Burahin ang piyesang ito sa aklatan";
+    open_label: "Open"
+        => "Buksan";
+    library_empty: "Nothing here yet. Add a file above."
+        => "Wala pang laman. Magdagdag ng file sa itaas.";
+    nothing_found: "Nothing matches your search."
+        => "Walang tumugma sa hinanap mo.";
+    setlists: "Setlists"
+        => "Mga setlist";
+    new_setlist: "New setlist name"
+        => "Pangalan ng bagong setlist";
+    add_setlist: "Add setlist"
+        => "Magdagdag ng setlist";
+    add_to_setlist: "Add to setlist"
+        => "Idagdag sa setlist";
+    remove: "Remove"
+        => "Alisin";
+    remove_label: "Remove from this setlist"
+        => "Alisin sa setlist na ito";
+    back: "Back to library"
+        => "Bumalik sa aklatan";
+    pdf_loading: "Opening…"
+        => "Binubuksan…";
+    pdf_failed: "This PDF could not be shown."
+        => "Hindi maipakita ang PDF na ito.";
+    pages: "page(s)"
+        => "pahina";
+    kind_musicxml: "MusicXML";
+    kind_mxl: "MusicXML (zipped)";
+    kind_pdf: "PDF";
+    kind_image: "Photo"
+        => "Larawan";
+    kind_audio: "Recording";
+    delete_sure: "Tap again to delete"
+        => "Pindutin ulit para burahin";
+    pdf_credit: "PDFs shown with pdf.js (Apache-2.0)"
+        => "Ipinapakita ang mga PDF gamit ang pdf.js (Apache-2.0)";
 
-// Fingering charts (T4.3)
-pub const FINGERING: &str = "Fingering";
-pub const FINGERING_CHART: &str = "Fingering chart";
-pub const FINGERING_TAP: &str = "Tap a note to see how to play it.";
-pub const FINGERING_OUT: &str = "This note is outside the instrument's range.";
-pub const FINGERING_SOUNDS: &str = "sounds";
-pub const FINGERING_CHECK: &str =
-    "These charts have not been checked by a teacher yet. If one looks wrong, trust your teacher.";
-pub const STRING: &str = "string";
-pub const FRET: &str = "fret";
-pub const FINGER: &str = "finger";
-pub const HALF_STEPS_UP: &str = "half steps up";
-pub const OR: &str = "or";
+    // Theory Quest (T1.13)
+    tab_quest: "Quest";
+    quest_title: "Theory Quest";
+    xp: "XP";
+    best: "best"
+        => "pinakamataas";
+    locked: "Locked: pass the level before it"
+        => "Naka-lock: ipasa muna ang level bago nito";
+    play: "Play"
+        => "Laruin";
+    play_label: "Play this level"
+        => "Laruin ang level na ito";
+    review_due: "Time to review"
+        => "Oras nang magbalik-aral";
+    certificate: "Certificate: you finished"
+        => "Sertipiko: natapos mo ang";
+    placement: "Already know some theory? Take the placement test"
+        => "May alam ka na ba sa theory? Kunin ang placement test";
+    placement_done: "Placement done. You start in"
+        => "Tapos na ang placement test. Magsisimula ka sa";
+    read_lesson: "Read the lesson"
+        => "Basahin ang aralin";
+    lesson_soon: "The lesson for this level is not linked yet."
+        => "Wala pang nakakabit na aralin sa level na ito.";
+    quit: "Back to the map"
+        => "Bumalik sa mapa";
+    next: "Next"
+        => "Susunod";
+    right: "Right!"
+        => "Tama!";
+    wrong: "Not quite. The answer is"
+        => "Hindi pa tama. Ang sagot ay";
+    round_done: "Round finished"
+        => "Tapos na ang round";
+    passed: "Passed! Next level unlocked."
+        => "Pasado! Bukas na ang susunod na level.";
+    not_passed: "Get 80% to pass. Try again!"
+        => "Kailangan ng 80% para pumasa. Subukan ulit!";
+    new_badge: "New badge"
+        => "Bagong badge";
+    game_note_catcher: "Note Catcher";
+    game_rhythm: "Rhythm Runner";
+    game_key_builder: "Key Builder";
+    game_circle: "Circle of Fifths";
+    game_quiz: "Quiz";
+    game_ear_gym: "Ear Gym";
+    game_workshop: "Composer's Workshop";
+    q_minor_signature: "Which minor key has this key signature?"
+        => "Aling minor key ang may ganitong key signature?";
+    q_relative: "Which minor key has the same key signature as"
+        => "Aling minor key ang kapareho ng key signature ng";
+    q_interval: "Which interval is this?"
+        => "Anong interval ito?";
+    q_chord: "Which chord is this?"
+        => "Anong chord ito?";
+    q_inversion: "Which position is this chord in? The lowest note is first."
+        => "Nasa anong posisyon ang chord na ito? Nauuna ang pinakamababang nota.";
+    q_which_chord: "Which chord is"
+        => "Aling chord ang";
+    q_which_is: "Which scale is"
+        => "Aling scale ang";
+    q_in: "in"
+        => "sa";
+    q_meter: "How many beats do you feel in one bar of"
+        => "Ilang beat ang nararamdaman mo sa isang bar ng";
+    q_fastest: "Which tempo word is the fastest?"
+        => "Aling salita sa tempo ang pinakamabilis?";
+    q_slowest: "Which tempo word is the slowest?"
+        => "Aling salita sa tempo ang pinakamabagal?";
+    q_cadence: "Which cadence is this?"
+        => "Anong cadence ito?";
+    q_mode: "Which mode is this?"
+        => "Anong mode ito?";
+    q_dominant: "Which dominant 7th chord leads to"
+        => "Aling dominant 7th chord ang papunta sa";
+    q_hear_interval: "Listen. How far apart are the two notes?"
+        => "Makinig. Gaano kalayo ang dalawang nota sa isa't isa?";
+    q_hear_chord: "Listen. What kind of chord is it?"
+        => "Makinig. Anong uri ng chord ito?";
+    q_hear_scale: "Listen. Which scale is it?"
+        => "Makinig. Aling scale ito?";
+    q_hear_melody: "Listen. Which notes did you hear? The first note is"
+        => "Makinig. Anong mga nota ang narinig mo? Ang unang nota ay";
+    q_hear_rhythm: "Listen. Which rhythm is it?"
+        => "Makinig. Aling ritmo ito?";
+    q_voices: "Four voices sing two chords. What is wrong?"
+        => "Apat na boses ang kumakanta ng dalawang chord. Ano ang mali?";
+    scale_natural_minor: "natural minor";
+    scale_harmonic_minor: "harmonic minor";
+    scale_melodic_minor: "melodic minor (going up)"
+        => "melodic minor (paakyat)";
+    play_sound: "▶ Play the sound"
+        => "▶ Patugtugin";
+    play_sound_label: "Play the sound"
+        => "Patugtugin ang tunog";
+    voice: "Voice"
+        => "Boses";
+    voice_chord: "Chord";
+    voice_range: "Can sing"
+        => "Kayang kantahin";
+    q_note: "What is this note?"
+        => "Anong nota ito?";
+    q_count: "How many beats (quarter notes) are in this bar?"
+        => "Ilang beat (quarter notes) ang nasa bar na ito?";
+    q_rhythm: "Listen to one bar of clicks, then tap each note on the next bar."
+        => "Makinig sa isang bar ng clicks, tapos pindutin ang bawat nota sa susunod na bar.";
+    q_half_up: "What is a half step up from"
+        => "Ano ang isang half step pataas mula sa";
+    q_half_down: "What is a half step down from"
+        => "Ano ang isang half step pababa mula sa";
+    q_step: "Half step or whole step?"
+        => "Half step o whole step?";
+    q_scale: "Which is the major scale of"
+        => "Alin ang major scale ng";
+    q_signature: "Which major key has this key signature?"
+        => "Aling major key ang may ganitong key signature?";
+    no_sharps_flats: "No sharps or flats"
+        => "Walang sharps o flats";
+    q_circle_cw: "Going clockwise (one more sharp), which key comes after"
+        => "Pakanan sa bilog (dagdag ng isang sharp), aling key ang kasunod ng";
+    q_circle_acw: "Going anticlockwise (one more flat), which key comes after"
+        => "Pakaliwa sa bilog (dagdag ng isang flat), aling key ang kasunod ng";
+    staff_label: "A note on the staff"
+        => "Isang nota sa staff";
+    treble: "Treble clef";
+    bass: "Bass clef";
+    circle_label: "Circle of fifths with the start key marked"
+        => "Circle of fifths na may marka ang simulang key";
+    start_rhythm: "Start"
+        => "Simulan";
+    tap_note: "Tap"
+        => "Pindot";
+    tap_note_label: "Tap on each note"
+        => "Pumindot sa bawat nota";
+    listen: "Listen…"
+        => "Makinig…";
+    now_tap: "Now tap!"
+        => "Pumindot na!";
+    perfect: "Perfect"
+        => "Perpekto";
+    good: "Good"
+        => "Magaling";
+    early: "Early"
+        => "Maaga";
+    late: "Late"
+        => "Huli";
+    miss: "Missed"
+        => "Nalaktawan";
+    extra_taps: "extra tap(s)"
+        => "sobrang pindot";
+    len_eighth: "eighth";
+    len_quarter: "quarter";
+    len_dotted_quarter: "dotted quarter";
+    len_half: "half";
+    len_dotted_half: "dotted half";
+    len_whole: "whole";
+    beats_in_bar: "beats in the bar"
+        => "beats sa bar";
+    rhythm_wrong: "Not quite in time. Try the next one!"
+        => "Hindi pa nasa tiyempo. Subukan ang susunod!";
 
-// Sight-reading and the practice recorder (T4.4, T4.5)
-pub const SIGHT: &str = "Sight-reading exercise";
-pub const SIGHT_LEVEL: &str = "Level";
-pub const SIGHT_NEW: &str = "New exercise";
-pub const CHECK: &str = "Check my playing";
-pub const CHECK_HINT: &str =
-    "You hear one bar of beeps, then play. Play one note at a time, near the microphone.";
-pub const CHECK_START: &str = "Record and check";
-pub const CHECK_STOP: &str = "Stop";
-pub const CHECK_PLAY_NOW: &str = "Play now! Press Stop when you are done.";
-pub const CHECK_BUSY: &str = "Checking your playing...";
-pub const CHECK_LISTEN: &str = "Hear my recording";
-pub const CHECK_GOOD: &str = "notes were good";
-pub const CHECK_SPEED: &str = "Your speed";
-pub const CHECK_TUNING: &str = "Your tuning";
-pub const CHECK_EXTRA: &str = "Extra notes";
-pub const CHECK_MISSED: &str = "not heard";
-pub const CHECK_HEARD: &str = "I heard";
-pub const CHECK_HIGH: &str = "cents too high";
-pub const CHECK_LOW: &str = "cents too low";
-pub const CHECK_GRAPH: &str = "Graph of your tuning, note by note; the list below says the same";
-pub const CHECK_LEGEND: &str = "Higher dots are sharper, lower dots are flatter; the green band is in tune. A ring means early or late, a cross means wrong or not heard. The numbers below are bars. The same notes are red in the music.";
+    // Settings and About (T1.14)
+    settings_about: "Settings and about"
+        => "Settings at tungkol sa app";
+    language: "Language" => "Wika";
+    text_size: "Text size"
+        => "Laki ng letra";
+    text_normal: "Normal"
+        => "Karaniwan";
+    text_large: "Large"
+        => "Malaki";
+    text_largest: "Largest"
+        => "Pinakamalaki";
+    colours: "Colours"
+        => "Kulay";
+    light: "Light"
+        => "Maliwanag";
+    dark: "Dark"
+        => "Madilim";
+    about: "About MusicMate"
+        => "Tungkol sa MusicMate";
+    version: "Version"
+        => "Bersyon";
+    credits: "MusicMate is built with these open-source parts. Thank you to their authors."
+        => "Ginawa ang MusicMate gamit ang mga open-source na bahaging ito. Salamat sa mga may-akda nila.";
 
-// Full screen pages (T4.6)
-pub const PAGES_OPEN: &str = "Full screen pages (for a page pedal)";
-pub const PAGES_TITLE: &str = "Pages. Turn with a pedal, the arrow keys or a tap.";
-pub const PAGE_NEXT: &str = "Next page";
-pub const PAGE_BACK: &str = "Page before";
-pub const CLOSE: &str = "Close";
+    // Scan pages (T2.4)
+    scan_title: "Scan sheet music"
+        => "Mag-scan ng sheet music";
+    scan_pick: "Choose photos of the pages, or a PDF"
+        => "Pumili ng mga larawan ng pahina, o isang PDF";
+    scan_hint: "Hold the phone straight over the page, with the whole page inside the photo and good light."
+        => "Itapat nang tuwid ang phone sa pahina, kita ang buong pahina sa larawan, at may sapat na ilaw.";
+    page: "Page"
+        => "Pahina";
+    page_ok: "Looks good"
+        => "Maayos";
+    page_pdf: "PDF added"
+        => "Naidagdag ang PDF";
+    photo_unreadable: "This is not a photo we can open."
+        => "Hindi ito larawan na kaya naming buksan.";
+    photo_small: "The photo is too small. Move closer or use a higher camera setting."
+        => "Masyadong maliit ang larawan. Lumapit o gumamit ng mas mataas na setting ng camera.";
+    photo_blurry: "The photo is blurry. Hold still and tap the page to focus."
+        => "Malabo ang larawan. Huwag gumalaw at pindutin ang pahina para mag-focus.";
+    photo_dark: "The photo is too dark. Find more light."
+        => "Masyadong madilim ang larawan. Humanap ng mas maliwanag na lugar.";
+    retake: "Remove and retake"
+        => "Alisin at kunan ulit";
+    scan_button: "Scan"
+        => "I-scan";
+    scan_not_yet: "Scanning needs the MusicMate server, which is not online yet. Nothing has been sent."
+        => "Kailangan ng pag-scan ang MusicMate server, na hindi pa online. Walang naipadala.";
+    scan_fix_first: "Retake the pages marked above first."
+        => "Kunan muna ulit ang mga pahinang may marka sa itaas.";
 
-// Rhythm trainer, chord and scale dictionary (T4.7)
-pub const RHYTHM: &str = "Rhythm trainer";
-pub const RHYTHM_HINT: &str = "Press Start, listen to one bar of clicks, then tap every note. Use the phone's speaker or a cable: Bluetooth sound comes too late.";
-pub const RHYTHM_GOOD: &str = "notes in time";
-pub const RHYTHM_NOTE: &str = "note";
-pub const DICTIONARY: &str = "Chord and scale dictionary";
-pub const DICTIONARY_ROOT: &str = "Root note";
-pub const DICTIONARY_KIND: &str = "Scale or chord";
-pub const DICTIONARY_SCALE: &str = "Scale";
-pub const DICTIONARY_CHORD: &str = "Chord";
-pub const DICTIONARY_NOTES: &str = "Notes";
-pub const DICTIONARY_STEPS: &str = "Steps";
-pub const DICTIONARY_HINT: &str =
-    "Steps are counted in the major scale of the root: b3 is the third note, a half step lower.";
+    // Score playback (T2.5)
+    play_speed: "Speed"
+        => "Bilis";
+    play_from: "Start at bar"
+        => "Magsimula sa bar";
+    play_loop: "Loop bars"
+        => "Ulitin ang mga bar";
+    play_loop_to: "to bar"
+        => "hanggang bar";
+    play_count_in: "Count in 4 beats"
+        => "Bumilang muna ng 4 na beat";
+    play_mute: "Mute"
+        => "Patahimikin";
+    play_solo: "Solo";
+    play_solo_label: "Play only"
+        => "Patugtugin lang ang";
+    play_bar: "Bar";
+    play_counting: "Counting in..."
+        => "Bumibilang...";
+    play_sound_note: "Playback uses a simple built-in sound."
+        => "Simpleng tunog na kasama sa app ang gamit sa pagpapatugtog.";
+
+    // Review mode (T2.6)
+    review_hint: "Tap a note to change it. Then drag it up or down, or use the buttons."
+        => "Pindutin ang nota para baguhin ito. Tapos hilahin ito pataas o pababa, o gamitin ang mga button.";
+    review_left: "Bars to check"
+        => "Mga bar na susuriin";
+    review_next: "Next bar to check"
+        => "Susunod na bar na susuriin";
+    review_keep: "Keep this bar"
+        => "Panatilihin ang bar na ito";
+    review_too_long: "too many beats"
+        => "sobra ang beats";
+    review_too_short: "too few beats"
+        => "kulang ang beats";
+    review_undo: "Undo"
+        => "I-undo";
+    review_photo: "Compare with photo"
+        => "Ihambing sa larawan";
+    review_no_photo: "No photo"
+        => "Walang larawan";
+    edit_up: "Up"
+        => "Pataas";
+    edit_down: "Down"
+        => "Pababa";
+    edit_sharper: "Sharper";
+    edit_flatter: "Flatter";
+    edit_longer: "Longer"
+        => "Mas mahaba";
+    edit_shorter: "Shorter"
+        => "Mas maikli";
+    edit_dot: "Dot"
+        => "Tuldok";
+    edit_repeat: "Add same note"
+        => "Idagdag ang parehong nota";
+    edit_remove: "Remove"
+        => "Alisin";
+
+    // Touch editor (T3.2)
+    redo: "Redo"
+        => "I-redo";
+    edit_more: "More changes"
+        => "Iba pang pagbabago";
+    edit_this_note: "This note"
+        => "Ang notang ito";
+    edit_to_rest: "Make it a rest"
+        => "Gawing rest";
+    edit_to_note: "Make it a note"
+        => "Gawing nota";
+    edit_tie: "Tie to next note"
+        => "I-tie sa susunod na nota";
+    edit_slur: "Slur";
+    edit_slur_hint: "Now tap the last note of the slur."
+        => "Pindutin naman ang huling nota ng slur.";
+    edit_loudness: "Loudness mark"
+        => "Marka ng lakas";
+    edit_none: "none"
+        => "wala";
+    edit_lyric: "Words to sing"
+        => "Mga salitang kakantahin";
+    edit_chord: "Chord symbol"
+        => "Simbolo ng chord";
+    edit_chord_hint: "like F#m7; empty removes it"
+        => "gaya ng F#m7; iwanang walang laman para alisin";
+    edit_set: "Set"
+        => "Itakda";
+    edit_whole: "Whole score"
+        => "Buong piyesa";
+    edit_from_bar: "From bar"
+        => "Mula sa bar";
+    edit_title: "Title"
+        => "Pamagat";
+    edit_composer: "Composer"
+        => "Kompositor";
+    edit_tempo: "Tempo (quarter notes a minute)"
+        => "Tempo (quarter notes kada minuto)";
+    edit_time: "Time signature (like 3/4)"
+        => "Time signature (gaya ng 3/4)";
+    edit_not_read: "I can't read that. Check the example."
+        => "Hindi ko ito mabasa. Tingnan ang halimbawa.";
+
+    // Transpose (T2.7)
+    transpose: "Transpose"
+        => "I-transpose";
+    transpose_how: "How"
+        => "Paano";
+
+    all_parts: "All parts"
+        => "Lahat ng parte";
+    part: "Part"
+        => "Parte";
+    key: "Key";
+    half_steps: "Half steps (minus is lower)"
+        => "Half steps (minus kung pababa)";
+    interval: "Interval";
+    direction: "Direction"
+        => "Direksyon";
+    octave: "Octave";
+    transpose_save: "Save as a new score"
+        => "I-save bilang bagong piyesa";
+    transposed: "Added to your library"
+        => "Naidagdag sa aklatan mo";
+    unplayable: "Red notes are too low or too high for"
+        => "Ang mga pulang nota ay masyadong mababa o mataas para sa";
+
+    // Export (T2.8)
+    export: "Export"
+        => "I-export";
+    export_label: "Export as"
+        => "I-export bilang";
+    export_pdf: "PDF (print)";
+    export_musicxml: "MusicXML (MuseScore)";
+    export_mxl: "MXL (small MusicXML)"
+        => "MXL (maliit na MusicXML)";
+    export_midi: "MIDI";
+    export_wav: "WAV (sound)"
+        => "WAV (tunog)";
+    exporting: "Making the file..."
+        => "Ginagawa ang file...";
+    exported: "Saved in Downloads"
+        => "Na-save sa Downloads";
+    open_musescore: "Open in MuseScore"
+        => "Buksan sa MuseScore";
+    not_opened: "No app opened it. Install MuseScore, then open the file from Downloads."
+        => "Walang app na nakapagbukas nito. I-install ang MuseScore, tapos buksan ang file mula sa Downloads.";
+
+    // Earlier versions (T3.3)
+    versions: "Earlier versions"
+        => "Mga naunang bersyon";
+    versions_hint: "Each change is saved at once. Tap a time to bring back the score from just before that change. You can undo this."
+        => "Nase-save agad ang bawat pagbabago. Pumindot ng oras para ibalik ang piyesa bago ang pagbabagong iyon. Puwede mo itong i-undo.";
+    version_restore: "Bring back the score from"
+        => "Ibalik ang piyesa mula noong";
+
+    // Listen & Write (T3.4)
+    take: "Write down what I play"
+        => "Isulat ang tinutugtog ko";
+    take_hint: "Start right on the first beat. The app writes the notes as a score that you can fix."
+        => "Magsimula mismo sa unang beat. Isusulat ng app ang mga nota bilang piyesa na puwede mong ayusin.";
+    take_beats: "Beats in a bar"
+        => "Beats sa isang bar";
+    take_speed: "Speed in beats a minute (leave empty if you don't know)"
+        => "Bilis sa beats kada minuto (iwanang walang laman kung hindi mo alam)";
+    take_tune: "My tune"
+        => "Himig ko";
+    take_record: "Record"
+        => "Mag-record";
+    take_stop: "Stop and write"
+        => "Ihinto at isulat";
+    take_recording: "Recording"
+        => "Nagre-record";
+    take_writing: "Writing the notes..."
+        => "Isinusulat ang mga nota...";
+    take_saved: "Saved in the library"
+        => "Na-save sa aklatan";
+    take_again: "Write the last recording again"
+        => "Isulat ulit ang huling recording";
+    take_asked: "Allow the microphone, then tap Record again."
+        => "Payagan ang mikropono, tapos pindutin ulit ang button.";
+    take_open: "Open"
+        => "Buksan";
+    take_what: "What you play"
+        => "Ang tinutugtog mo";
+
+
+    // Slow-down player (T3.8).
+    rec_opening: "Opening the recording..."
+        => "Binubuksan ang recording...";
+    rec_place: "Place in the recording"
+        => "Lugar sa recording";
+    rec_pitch: "Pitch"
+        => "Tono";
+    rec_as_recorded: "as recorded"
+        => "gaya ng na-record";
+    rec_semitones: "half steps";
+    rec_lower: "One half step lower"
+        => "Isang half step pababa";
+    rec_higher: "One half step higher"
+        => "Isang half step pataas";
+    rec_loop_start: "Loop starts here"
+        => "Dito magsisimula ang ulit";
+    rec_loop_end: "Loop ends here"
+        => "Dito matatapos ang ulit";
+    rec_no_loop: "No loop"
+        => "Walang ulit";
+    rec_looping: "Repeating"
+        => "Inuulit";
+    rec_loop_from: "The loop starts at"
+        => "Nagsisimula ang ulit sa";
+    rec_loop_next: "Now go to its end and tap \"Loop ends here\"."
+        => "Pumunta naman sa dulo nito at pindutin ang \"Dito matatapos ang ulit\".";
+    rec_mark: "Mark this place"
+        => "Markahan ang lugar na ito";
+    rec_go: "Go to"
+        => "Pumunta sa";
+
+    // Fingering charts (T4.3)
+    fingering: "Fingering";
+    fingering_chart: "Fingering chart";
+    fingering_tap: "Tap a note to see how to play it."
+        => "Pindutin ang nota para makita kung paano ito tugtugin.";
+    fingering_out: "This note is outside the instrument's range."
+        => "Hindi abot ng instrumento ang notang ito.";
+    fingering_sounds: "sounds"
+        => "tunog ay";
+    fingering_check: "These charts have not been checked by a teacher yet. If one looks wrong, trust your teacher."
+        => "Hindi pa nasusuri ng guro ang mga chart na ito. Kung mukhang mali ang isa, sundin ang guro mo.";
+    string: "string";
+    fret: "fret";
+    finger: "finger"
+        => "daliri";
+    half_steps_up: "half steps up"
+        => "half steps pataas";
+    or: "or"
+        => "o";
+
+    // Sight-reading and the practice recorder (T4.4, T4.5)
+    sight: "Sight-reading exercise"
+        => "Pagsasanay sa sight-reading";
+    sight_level: "Level";
+    sight_new: "New exercise"
+        => "Bagong pagsasanay";
+    check: "Check my playing"
+        => "Suriin ang tugtog ko";
+    check_hint: "You hear one bar of beeps, then play. Play one note at a time, near the microphone."
+        => "Makakarinig ka ng isang bar ng beep, tapos tumugtog ka. Isang nota lang sa bawat pagkakataon, malapit sa mikropono.";
+    check_start: "Record and check"
+        => "Mag-record at suriin";
+    check_stop: "Stop"
+        => "Ihinto";
+    check_play_now: "Play now! Press Stop when you are done."
+        => "Tumugtog na! Pindutin ang Ihinto kapag tapos ka na.";
+    check_busy: "Checking your playing..."
+        => "Sinusuri ang tugtog mo...";
+    check_listen: "Hear my recording"
+        => "Pakinggan ang recording ko";
+    check_good: "notes were good"
+        => "nota ang tama";
+    check_speed: "Your speed"
+        => "Bilis mo";
+    check_tuning: "Your tuning"
+        => "Tono mo";
+    check_extra: "Extra notes"
+        => "Mga sobrang nota";
+    check_missed: "not heard"
+        => "hindi narinig";
+    check_heard: "I heard"
+        => "Ang narinig ko ay";
+    check_high: "cents too high"
+        => "cents na masyadong mataas";
+    check_low: "cents too low"
+        => "cents na masyadong mababa";
+    check_graph: "Graph of your tuning, note by note; the list below says the same"
+        => "Graph ng tono mo, bawat nota; pareho ang sinasabi ng listahan sa ibaba";
+    check_legend: "Higher dots are sharper, lower dots are flatter; the green band is in tune. A ring means early or late, a cross means wrong or not heard. The numbers below are bars. The same notes are red in the music."
+        => "Mas mataas ang tono ng mga tuldok sa itaas, mas mababa ang mga nasa ibaba; nasa tono ang berdeng bahagi. Ang bilog ay maaga o huli, ang ekis ay mali o hindi narinig. Ang mga numero sa ibaba ay ang mga bar. Pula sa piyesa ang parehong mga nota.";
+
+    // Full screen pages (T4.6)
+    pages_open: "Full screen pages (for a page pedal)"
+        => "Buong screen na mga pahina (para sa page pedal)";
+    pages_title: "Pages. Turn with a pedal, the arrow keys or a tap."
+        => "Mga pahina. Lumipat gamit ang pedal, mga arrow key o pindot.";
+    page_next: "Next page"
+        => "Susunod na pahina";
+    page_back: "Page before"
+        => "Nakaraang pahina";
+    close: "Close"
+        => "Isara";
+
+    // Rhythm trainer, chord and scale dictionary (T4.7)
+    rhythm: "Rhythm trainer"
+        => "Pagsasanay sa ritmo";
+    rhythm_hint: "Press Start, listen to one bar of clicks, then tap every note. Use the phone's speaker or a cable: Bluetooth sound comes too late."
+        => "Pindutin ang Simulan, makinig sa isang bar ng clicks, tapos pumindot sa bawat nota. Gamitin ang speaker ng phone o may kableng headphones: huli ang tunog ng Bluetooth.";
+    rhythm_good: "notes in time"
+        => "nota ang nasa tiyempo";
+    rhythm_note: "note"
+        => "nota";
+    dictionary: "Chord and scale dictionary"
+        => "Diksiyonaryo ng chord at scale";
+    dictionary_root: "Root note";
+    dictionary_kind: "Scale or chord"
+        => "Scale o chord";
+    dictionary_scale: "Scale";
+    dictionary_chord: "Chord";
+    dictionary_notes: "Notes"
+        => "Mga nota";
+    dictionary_steps: "Steps"
+        => "Mga hakbang";
+    dictionary_hint: "Steps are counted in the major scale of the root: b3 is the third note, a half step lower."
+        => "Binibilang ang mga hakbang sa major scale ng root: ang b3 ay ang ikatlong nota, na mas mababa nang isang half step.";
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_chosen_language_is_used() {
+        set_language(Language::Filipino);
+        assert_eq!((stop(), octaves()[1], bpm()), ("Ihinto", "Pareho", "BPM"));
+        set_language(Language::English);
+        assert_eq!((stop(), octaves()[1], bpm()), ("Stop", "Same", "BPM"));
+    }
+}

@@ -11,7 +11,7 @@ use crate::tuner_settings::Toggle;
 pub fn MeterInput(meter: Meter, act: Callback<MetronomeAction>) -> Element {
     let mut bad = use_signal(|| false);
     rsx! {
-        label { style: "display: block; margin: 12px 0 4px;", r#for: "meter", {strings::BEATS} }
+        label { style: "display: block; margin: 12px 0 4px;", r#for: "meter", {strings::beats()} }
         input {
             id: "meter",
             r#type: "text",
@@ -26,7 +26,7 @@ pub fn MeterInput(meter: Meter, act: Callback<MetronomeAction>) -> Element {
                 None => bad.set(true),
             },
         }
-        if bad() { p { role: "alert", {strings::BAD_METER} } }
+        if bad() { p { role: "alert", {strings::bad_meter()} } }
     }
 }
 
@@ -39,11 +39,11 @@ pub fn AccentEditor(
     act: Callback<MetronomeAction>,
 ) -> Element {
     rsx! {
-        p { style: "margin: 12px 0 4px;", {strings::ACCENTS} }
+        p { style: "margin: 12px 0 4px;", {strings::accents()} }
         div { style: "display: flex; flex-wrap: wrap; gap: 6px;",
             for (i, level) in accents.into_iter().enumerate() {
                 button {
-                    aria_label: "{strings::BEAT} {i + 1}: {level_name(level)}",
+                    aria_label: "{strings::beat()} {i + 1}: {level_name(level)}",
                     style: "{accent_style(level, now == Some(i as u32))}",
                     onclick: move |_| act(MetronomeAction::Accent(i)),
                     "{i + 1}"
@@ -69,17 +69,17 @@ pub fn SpeedPanel(
     let set = move |t: SpeedTrainer| act(MetronomeAction::Speed(Some(t)));
     rsx! {
         details {
-            summary { {strings::SPEED_TRAINER} }
+            summary { {strings::speed_trainer()} }
             Toggle {
-                label: strings::SPEED_ON,
+                label: strings::speed_on(),
                 on: trainer.is_some(),
                 onflip: move |on: bool| act(MetronomeAction::Speed(on.then_some(t))),
             }
             if trainer.is_some() {
-                Number { label: strings::SPEED_START, value: t.start, onset: move |v| set(SpeedTrainer { start: v, ..t }) }
-                Number { label: strings::SPEED_STEP, value: t.step, onset: move |v| set(SpeedTrainer { step: v, ..t }) }
-                Number { label: strings::SPEED_EVERY, value: f64::from(t.every_bars), onset: move |v: f64| set(SpeedTrainer { every_bars: v.max(1.0) as u32, ..t }) }
-                Number { label: strings::SPEED_END, value: t.end, onset: move |v| set(SpeedTrainer { end: v, ..t }) }
+                Number { label: strings::speed_start(), value: t.start, onset: move |v| set(SpeedTrainer { start: v, ..t }) }
+                Number { label: strings::speed_step(), value: t.step, onset: move |v| set(SpeedTrainer { step: v, ..t }) }
+                Number { label: strings::speed_every(), value: f64::from(t.every_bars), onset: move |v: f64| set(SpeedTrainer { every_bars: v.max(1.0) as u32, ..t }) }
+                Number { label: strings::speed_end(), value: t.end, onset: move |v| set(SpeedTrainer { end: v, ..t }) }
             }
         }
     }
@@ -95,15 +95,15 @@ pub fn GapPanel(gap: Option<GapTrainer>, act: Callback<MetronomeAction>) -> Elem
     let set = move |g: GapTrainer| act(MetronomeAction::Gap(Some(g)));
     rsx! {
         details {
-            summary { {strings::GAP_TRAINER} }
+            summary { {strings::gap_trainer()} }
             Toggle {
-                label: strings::GAP_ON,
+                label: strings::gap_on(),
                 on: gap.is_some(),
                 onflip: move |on: bool| act(MetronomeAction::Gap(on.then_some(g))),
             }
             if gap.is_some() {
-                Number { label: strings::GAP_PLAY, value: f64::from(g.on_bars), onset: move |v: f64| set(GapTrainer { on_bars: v.max(1.0) as u32, ..g }) }
-                Number { label: strings::GAP_REST, value: f64::from(g.off_bars), onset: move |v: f64| set(GapTrainer { off_bars: v.max(0.0) as u32, ..g }) }
+                Number { label: strings::gap_play(), value: f64::from(g.on_bars), onset: move |v: f64| set(GapTrainer { on_bars: v.max(1.0) as u32, ..g }) }
+                Number { label: strings::gap_rest(), value: f64::from(g.off_bars), onset: move |v: f64| set(GapTrainer { off_bars: v.max(0.0) as u32, ..g }) }
             }
         }
     }
@@ -115,38 +115,38 @@ pub fn PresetPanel(names: Vec<String>, act: Callback<MetronomeAction>) -> Elemen
     let mut name = use_signal(String::new);
     rsx! {
         details {
-            summary { {strings::PRESETS} }
+            summary { {strings::presets()} }
             div { style: "display: flex; gap: 6px; margin: 8px 0;",
                 input {
                     r#type: "text",
-                    aria_label: strings::PRESET_NAME,
-                    placeholder: strings::PRESET_NAME,
+                    aria_label: strings::preset_name(),
+                    placeholder: strings::preset_name(),
                     value: "{name}",
                     style: "flex: 1; padding: 8px;",
                     oninput: move |e| name.set(e.value()),
                 }
                 button {
-                    aria_label: strings::PRESET_SAVE_LABEL,
+                    aria_label: strings::preset_save_label(),
                     onclick: move |_| {
                         act(MetronomeAction::SavePreset(name()));
                         name.set(String::new());
                     },
-                    {strings::PRESET_SAVE}
+                    {strings::preset_save()}
                 }
             }
-            if names.is_empty() { p { {strings::PRESET_EMPTY} } }
+            if names.is_empty() { p { {strings::preset_empty()} } }
             for (i, n) in names.into_iter().enumerate() {
                 div { style: "display: flex; gap: 6px; align-items: center; margin: 4px 0;",
                     span { style: "flex: 1;", "{n}" }
                     button {
-                        aria_label: "{strings::PRESET_LOAD} {n}",
+                        aria_label: "{strings::preset_load()} {n}",
                         onclick: move |_| act(MetronomeAction::LoadPreset(i)),
-                        {strings::PRESET_LOAD}
+                        {strings::preset_load()}
                     }
                     button {
-                        aria_label: "{strings::PRESET_DELETE} {n}",
+                        aria_label: "{strings::preset_delete()} {n}",
                         onclick: move |_| act(MetronomeAction::DeletePreset(i)),
-                        {strings::PRESET_DELETE}
+                        {strings::preset_delete()}
                     }
                 }
             }
@@ -176,9 +176,9 @@ pub(crate) fn Number(label: &'static str, value: f64, onset: EventHandler<f64>) 
 
 fn level_name(level: Level) -> &'static str {
     match level {
-        Level::Strong => strings::STRONG,
-        Level::Weak => strings::WEAK,
-        Level::Silent => strings::SILENT,
+        Level::Strong => strings::strong(),
+        Level::Weak => strings::weak(),
+        Level::Silent => strings::silent(),
     }
 }
 

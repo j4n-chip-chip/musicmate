@@ -70,16 +70,16 @@ pub fn Row(
     rsx! {
         li { style: "border-bottom: 1px solid #ccc; padding: 8px 0;",
             button {
-                aria_label: "{strings::OPEN_LABEL} {entry.title}",
+                aria_label: "{strings::open_label()} {entry.title}",
                 style: "font-size: 18px; padding: 8px; text-align: left; width: 100%; background: none; border: none; font-weight: bold;",
                 onclick: move |_| onopen(e1.clone()),
                 "{entry.title}"
             }
             p { style: "margin: 2px 8px; color: #444;", "{details}" }
             details { style: "margin: 4px 8px;",
-                summary { {strings::EDIT} }
+                summary { {strings::edit()} }
                 label { style: "display: block; margin: 4px 0;",
-                    "{strings::FOLDER} "
+                    "{strings::folder()} "
                     select {
                         onchange: move |ev| onchange(
                             save(
@@ -90,14 +90,14 @@ pub fn Row(
                                 },
                             ),
                         ),
-                        option { value: "", selected: entry.folder.is_empty(), {strings::NO_FOLDER} }
+                        option { value: "", selected: entry.folder.is_empty(), {strings::no_folder()} }
                         for f in folders {
                             option { value: "{f}", selected: entry.folder == f, "{f}" }
                         }
                     }
                 }
                 label { style: "display: block; margin: 4px 0;",
-                    "{strings::TAGS}"
+                    "{strings::tags()}"
                     input {
                         value: "{tags}",
                         style: "display: block; width: 100%; padding: 6px; font-size: 16px; box-sizing: border-box;",
@@ -114,7 +114,7 @@ pub fn Row(
                 }
                 if !setlists.is_empty() {
                     label { style: "display: block; margin: 4px 0;",
-                        "{strings::ADD_TO_SETLIST} "
+                        "{strings::add_to_setlist()} "
                         select {
                             onchange: move |ev| {
                                 let (name, id) = (ev.value(), id3.clone());
@@ -137,7 +137,7 @@ pub fn Row(
                     }
                 }
                 button {
-                    aria_label: strings::DELETE_LABEL,
+                    aria_label: strings::delete_label(),
                     style: "padding: 8px; margin-top: 6px; color: #b00020;",
                     onclick: move |_| {
                         // Two taps: a score and its file cannot be brought back.
@@ -152,9 +152,9 @@ pub fn Row(
                         );
                     },
                     if sure() {
-                        {strings::DELETE_SURE}
+                        {strings::delete_sure()}
                     } else {
-                        {strings::DELETE}
+                        {strings::delete()}
                     }
                 }
             }
@@ -171,10 +171,10 @@ pub fn Setlists(
     onchange: EventHandler<Change>,
 ) -> Element {
     rsx! {
-        h2 { {strings::SETLISTS} }
+        h2 { {strings::setlists()} }
         NameInput {
-            label: strings::NEW_SETLIST,
-            button: strings::ADD_SETLIST,
+            label: strings::new_setlist(),
+            button: strings::add_setlist(),
             onadd: move |name: String| onchange(
                 Box::new(move |s| {
                     library::save_setlist(
@@ -196,7 +196,7 @@ pub fn Setlists(
                         if let Some((_, e)) = entries.iter().find(|(x, _)| x == id) {
                             li { key: "{i}",
                                 button {
-                                    aria_label: "{strings::OPEN_LABEL} {e.title}",
+                                    aria_label: "{strings::open_label()} {e.title}",
                                     style: "padding: 6px; font-size: 16px;",
                                     onclick: {
                                         let e = e.clone();
@@ -205,7 +205,7 @@ pub fn Setlists(
                                     "{e.title}"
                                 }
                                 button {
-                                    aria_label: strings::REMOVE_LABEL,
+                                    aria_label: strings::remove_label(),
                                     style: "padding: 6px; margin-left: 6px;",
                                     onclick: {
                                         let l = list.clone();
@@ -219,7 +219,7 @@ pub fn Setlists(
                                             );
                                         }
                                     },
-                                    {strings::REMOVE}
+                                    {strings::remove()}
                                 }
                             }
                         }
@@ -232,10 +232,10 @@ pub fn Setlists(
 
 fn kind_name(k: FileKind) -> &'static str {
     match k {
-        FileKind::MusicXml => strings::KIND_MUSICXML,
-        FileKind::Mxl => strings::KIND_MXL,
-        FileKind::Pdf => strings::KIND_PDF,
-        FileKind::Image => strings::KIND_IMAGE,
-        FileKind::Audio => strings::KIND_AUDIO,
+        FileKind::MusicXml => strings::kind_musicxml(),
+        FileKind::Mxl => strings::kind_mxl(),
+        FileKind::Pdf => strings::kind_pdf(),
+        FileKind::Image => strings::kind_image(),
+        FileKind::Audio => strings::kind_audio(),
     }
 }

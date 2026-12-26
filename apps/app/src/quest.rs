@@ -92,11 +92,11 @@ pub fn QuestScreen() -> Element {
             let due = p.due_reviews(today());
             let fresh = p.best.is_empty();
             rsx! {
-                p { style: "font-size: 18px;", "{p.xp} {strings::XP}" }
+                p { style: "font-size: 18px;", "{p.xp} {strings::xp()}" }
                 if fresh {
                     button {
                         style: "padding: 10px; margin-bottom: 12px;",
-                        aria_label: strings::PLACEMENT,
+                        aria_label: strings::placement(),
                         onclick: {
                             let quest = quest.clone();
                             move |_| {
@@ -106,13 +106,13 @@ pub fn QuestScreen() -> Element {
                                 view.set(View::Round(None, ids));
                             }
                         },
-                        {strings::PLACEMENT}
+                        {strings::placement()}
                     }
                 }
                 for (n, world) in quest.worlds.iter().enumerate() {
                     h2 { style: "font-size: 20px;", "{world.name}" }
                     if p.badges.contains(&format!("world:{}", n + 1)) {
-                        p { style: "font-weight: bold;", "🏅 {strings::CERTIFICATE} {world.name}" }
+                        p { style: "font-weight: bold;", "🏅 {strings::certificate()} {world.name}" }
                     }
                     for level in world.levels.iter() {
                         {
@@ -126,20 +126,20 @@ pub fn QuestScreen() -> Element {
                                         div { style: "font-weight: bold;", "{level.name}" }
                                         div { style: "font-size: 13px; color: #555;",
                                             {game_name(level.topic.game())}
-                                            if let Some(b) = best { " · {strings::BEST} {b}%" }
-                                            if is_due { " · {strings::REVIEW_DUE}" }
-                                            if !unlocked { " · {strings::LOCKED}" }
+                                            if let Some(b) = best { " · {strings::best()} {b}%" }
+                                            if is_due { " · {strings::review_due()}" }
+                                            if !unlocked { " · {strings::locked()}" }
                                         }
                                     }
                                     button {
                                         disabled: !unlocked,
-                                        aria_label: "{strings::PLAY_LABEL}: {level.name}",
+                                        aria_label: "{strings::play_label()}: {level.name}",
                                         style: "padding: 10px 16px;",
                                         onclick: move |_| {
                                             play.set(Play::new(round(&level, seed())));
                                             view.set(View::Round(Some(level.id.clone()), Vec::new()));
                                         },
-                                        {strings::PLAY}
+                                        {strings::play()}
                                     }
                                 }
                             }
@@ -155,7 +155,7 @@ pub fn QuestScreen() -> Element {
                 .and_then(|id| quest.levels().find(|l| &l.id == id))
                 .cloned();
             let Some(q) = p.current().cloned() else {
-                return rsx! { p { {strings::ROUND_DONE} } };
+                return rsx! { p { {strings::round_done()} } };
             };
             let game = q.topic.game();
             let rhythm = game == Game::RhythmRunner;
@@ -163,7 +163,7 @@ pub fn QuestScreen() -> Element {
             let quest_next = quest.clone();
             rsx! {
                 div { style: "display: flex; justify-content: space-between;",
-                    button { aria_label: strings::QUIT, onclick: move |_| view.set(View::Map), {strings::QUIT} }
+                    button { aria_label: strings::quit(), onclick: move |_| view.set(View::Map), {strings::quit()} }
                     // The placement test can stop early, so it shows no total.
                     span { if level_id.is_some() { "{p.position() + 1} / {p.total()}" } else { "{p.position() + 1}" } }
                 }
@@ -171,9 +171,9 @@ pub fn QuestScreen() -> Element {
                 if let Some(level) = level {
                     if level.lesson > 0 {
                         // shortcut: lesson PDFs are not in the app yet; this button gets its target when the owner maps lessons to levels.
-                        button { disabled: true, aria_label: strings::READ_LESSON, {strings::READ_LESSON} }
+                        button { disabled: true, aria_label: strings::read_lesson(), {strings::read_lesson()} }
                     } else {
-                        p { style: "font-size: 13px; color: #555;", {strings::LESSON_SOON} }
+                        p { style: "font-size: 13px; color: #555;", {strings::lesson_soon()} }
                     }
                 }
                 p { style: "font-size: 18px;", {prompt_text(&q.prompt, rhythm)} }
@@ -214,10 +214,10 @@ pub fn QuestScreen() -> Element {
                 }
                 if let Some(right) = p.answered() {
                     p { role: "status", style: "font-size: 18px; font-weight: bold;",
-                        if right { {strings::RIGHT} } else if rhythm { {strings::RHYTHM_WRONG} } else { "{strings::WRONG} {q.choices.get(q.answer).cloned().unwrap_or_default()}" }
+                        if right { {strings::right()} } else if rhythm { {strings::rhythm_wrong()} } else { "{strings::wrong()} {q.choices.get(q.answer).cloned().unwrap_or_default()}" }
                     }
                     button {
-                        aria_label: strings::NEXT,
+                        aria_label: strings::next(),
                         style: "padding: 14px 28px; font-size: 18px;",
                         onclick: move |_| {
                             play.write().next();
@@ -225,7 +225,7 @@ pub fn QuestScreen() -> Element {
                                 finish();
                             }
                         },
-                        {strings::NEXT}
+                        {strings::next()}
                     }
                 }
             }
@@ -237,14 +237,14 @@ pub fn QuestScreen() -> Element {
                 .map(|l| l.name.clone())
                 .unwrap_or_default();
             rsx! {
-                h2 { "{strings::ROUND_DONE}: {name}" }
+                h2 { "{strings::round_done()}: {name}" }
                 p { style: "font-size: 32px; font-weight: bold;", "{r.percent}%" }
-                p { if r.passed { {strings::PASSED} } else { {strings::NOT_PASSED} } }
-                p { "+{r.xp} {strings::XP}" }
+                p { if r.passed { {strings::passed()} } else { {strings::not_passed()} } }
+                p { "+{r.xp} {strings::xp()}" }
                 for b in r.new_badges.iter() {
-                    p { "🏅 {strings::NEW_BADGE}: {badge_name(&quest, b)}" }
+                    p { "🏅 {strings::new_badge()}: {badge_name(&quest, b)}" }
                 }
-                button { aria_label: strings::QUIT, style: "padding: 12px;", onclick: move |_| view.set(View::Map), {strings::QUIT} }
+                button { aria_label: strings::quit(), style: "padding: 12px;", onclick: move |_| view.set(View::Map), {strings::quit()} }
             }
         }
         View::Placed(world) => {
@@ -253,14 +253,14 @@ pub fn QuestScreen() -> Element {
                 .get(world)
                 .map_or_else(String::new, |w| w.name.clone());
             rsx! {
-                p { style: "font-size: 18px;", "{strings::PLACEMENT_DONE} {name}." }
-                button { aria_label: strings::QUIT, style: "padding: 12px;", onclick: move |_| view.set(View::Map), {strings::QUIT} }
+                p { style: "font-size: 18px;", "{strings::placement_done()} {name}." }
+                button { aria_label: strings::quit(), style: "padding: 12px;", onclick: move |_| view.set(View::Map), {strings::quit()} }
             }
         }
     };
 
     rsx! {
-        h1 { {strings::QUEST_TITLE} }
+        h1 { {strings::quest_title()} }
         {body}
         if !status().is_empty() { p { role: "alert", "{status}" } }
     }

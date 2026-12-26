@@ -53,7 +53,7 @@ pub fn MetronomeScreen() -> Element {
                 }
             }
             if !mm_core::save_metronome_settings(&settings.read()) {
-                status.set(strings::NOT_SAVED.to_string());
+                status.set(strings::not_saved().to_string());
             }
         }
     });
@@ -104,24 +104,24 @@ pub fn MetronomeScreen() -> Element {
     let sub_choice = SubChoice::of(s.setup.sub);
 
     rsx! {
-        h1 { {strings::METRONOME_TITLE} }
+        h1 { {strings::metronome_title()} }
 
         div { style: "display: flex; align-items: center; gap: 16px;",
             div {
                 role: "img",
-                aria_label: strings::FLASH_LABEL,
+                aria_label: strings::flash_label(),
                 style: "width: 96px; height: 96px; border-radius: 50%; background: {flash_colour}; color: white; font-size: 48px; line-height: 96px; text-align: center; flex: none;",
                 "{flash_text}"
             }
             div {
-                div { style: "font-size: 56px; font-weight: bold;", "{bpm:.0} " span { style: "font-size: 20px;", {strings::BPM} } }
+                div { style: "font-size: 56px; font-weight: bold;", "{bpm:.0} " span { style: "font-size: 20px;", {strings::bpm()} } }
                 div { style: "font-size: 20px;", "{tempo_name}" }
             }
         }
 
         input {
             r#type: "range",
-            aria_label: strings::TEMPO_LABEL,
+            aria_label: strings::tempo_label(),
             min: TEMPO_RANGE.0,
             max: TEMPO_RANGE.1,
             value: "{bpm:.0}",
@@ -133,7 +133,7 @@ pub fn MetronomeScreen() -> Element {
             },
         }
         div { style: "display: flex; gap: 6px;",
-            for (step, text, label) in [(-5.0, "−5", strings::SLOWER_5), (-1.0, "−1", strings::SLOWER_1), (1.0, "+1", strings::FASTER_1), (5.0, "+5", strings::FASTER_5)] {
+            for (step, text, label) in [(-5.0, "−5", strings::slower_5()), (-1.0, "−1", strings::slower_1()), (1.0, "+1", strings::faster_1()), (5.0, "+5", strings::faster_5())] {
                 button {
                     aria_label: label,
                     style: "flex: 1; padding: 12px; font-size: 18px;",
@@ -144,20 +144,20 @@ pub fn MetronomeScreen() -> Element {
         }
         div { style: "display: flex; gap: 8px; margin: 12px 0;",
             button {
-                aria_label: strings::TAP_LABEL,
+                aria_label: strings::tap_label(),
                 style: "flex: 1; padding: 18px; font-size: 20px;",
                 onclick: move |_| {
                     if let Some(bpm) = tap.write().tap(tap_zero.elapsed().as_secs_f64()) {
                         act(MetronomeAction::Tempo(bpm.round()));
                     }
                 },
-                {strings::TAP}
+                {strings::tap()}
             }
             button {
-                aria_label: strings::START_LABEL,
+                aria_label: strings::start_label(),
                 style: "flex: 2; padding: 18px; font-size: 22px;",
                 onclick: start_stop,
-                if playing() { {strings::STOP} } else { {strings::START} }
+                if playing() { {strings::stop()} } else { {strings::start()} }
             }
         }
         if let Some(problem) = health_text(health) { p { role: "alert", {problem} } }
@@ -166,15 +166,15 @@ pub fn MetronomeScreen() -> Element {
         MeterInput { meter: s.setup.meter, act }
         AccentEditor { accents: s.accents().to_vec(), now: shown.map(|h| h.pulse), act }
 
-        h2 { {strings::SETTINGS} }
+        h2 { {strings::settings()} }
         Choice {
-            label: strings::SUBDIVISION,
+            label: strings::subdivision(),
             options: SubChoice::ALL.iter().map(|c| (sub_name(*c), Some(*c) == sub_choice)).collect(),
             onpick: move |i: usize| act(MetronomeAction::Sub(SubChoice::ALL[i.min(SubChoice::ALL.len() - 1)])),
         }
         if sub_choice != Some(SubChoice::None) {
             label { style: "display: block; margin: 8px 0;",
-                "{strings::SUB_VOLUME}"
+                "{strings::sub_volume()}"
                 input {
                     r#type: "range", min: 0, max: 100,
                     value: "{(s.setup.sub_volume * 100.0).round()}",
@@ -188,19 +188,19 @@ pub fn MetronomeScreen() -> Element {
             }
         }
         Choice {
-            label: strings::SOUND,
+            label: strings::sound(),
             options: Sound::ALL.iter().map(|x| (sound_name(*x), *x == s.sound)).collect(),
             onpick: move |i: usize| act(MetronomeAction::Sound(Sound::ALL[i.min(Sound::ALL.len() - 1)])),
         }
-        Toggle { label: strings::VIBRATE, on: s.vibrate, onflip: move |on| act(MetronomeAction::Vibrate(on)) }
+        Toggle { label: strings::vibrate(), on: s.vibrate, onflip: move |on| act(MetronomeAction::Vibrate(on)) }
 
         SpeedPanel { trainer: s.setup.speed, bpm, act }
         GapPanel { gap: s.setup.gap, act }
         PresetPanel { names: s.presets.iter().map(|p| p.name.clone()).collect::<Vec<_>>(), act }
 
         details {
-            summary { {strings::AUDIO_INFO} }
-            p { "{strings::OUTPUT_DELAY}: {fmt_ms(delay)}" }
+            summary { {strings::audio_info()} }
+            p { "{strings::output_delay()}: {fmt_ms(delay)}" }
         }
     }
 }
@@ -236,7 +236,7 @@ async fn flash_loop(
                 {
                     // Shown once, so the owner can tell us what the phone said.
                     vibrate_failed = true;
-                    status.set(format!("{}: {e}", strings::VIBRATE_FAILED));
+                    status.set(format!("{}: {e}", strings::vibrate_failed()));
                 }
                 latest = Some(hit);
             }
@@ -251,19 +251,19 @@ async fn flash_loop(
 
 fn sub_name(choice: SubChoice) -> &'static str {
     match choice {
-        SubChoice::None => strings::SUB_NONE,
-        SubChoice::Eighths => strings::SUB_EIGHTHS,
-        SubChoice::Triplets => strings::SUB_TRIPLETS,
-        SubChoice::Sixteenths => strings::SUB_SIXTEENTHS,
-        SubChoice::Swing => strings::SUB_SWING,
+        SubChoice::None => strings::sub_none(),
+        SubChoice::Eighths => strings::sub_eighths(),
+        SubChoice::Triplets => strings::sub_triplets(),
+        SubChoice::Sixteenths => strings::sub_sixteenths(),
+        SubChoice::Swing => strings::sub_swing(),
     }
 }
 
 fn sound_name(sound: Sound) -> &'static str {
     match sound {
-        Sound::Click => strings::SOUND_CLICK,
-        Sound::Woodblock => strings::SOUND_WOODBLOCK,
-        Sound::Cowbell => strings::SOUND_COWBELL,
+        Sound::Click => strings::sound_click(),
+        Sound::Woodblock => strings::sound_woodblock(),
+        Sound::Cowbell => strings::sound_cowbell(),
     }
 }
 

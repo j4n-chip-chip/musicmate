@@ -10,20 +10,22 @@ pub(crate) const VEROVIO: Asset = asset!(
 );
 
 /// The three T0.5 test scores: (button text, MusicXML).
-const SCORES: [(&str, &str); 3] = [
-    (
-        strings::SCORE_PIANO,
-        include_str!("../../../fixtures/musicxml/piano.musicxml"),
-    ),
-    (
-        strings::SCORE_VIOLIN,
-        include_str!("../../../fixtures/musicxml/string-quartet-violin1.musicxml"),
-    ),
-    (
-        strings::SCORE_CLARINET,
-        include_str!("../../../fixtures/musicxml/clarinet-bb.musicxml"),
-    ),
-];
+fn scores() -> [(&'static str, &'static str); 3] {
+    [
+        (
+            strings::score_piano(),
+            include_str!("../../../fixtures/musicxml/piano.musicxml"),
+        ),
+        (
+            strings::score_violin(),
+            include_str!("../../../fixtures/musicxml/string-quartet-violin1.musicxml"),
+        ),
+        (
+            strings::score_clarinet(),
+            include_str!("../../../fixtures/musicxml/clarinet-bb.musicxml"),
+        ),
+    ]
+}
 
 /// Draw MusicXML with Verovio into the element with id `box_id`.
 /// Gives (milliseconds, Verovio version); a negative time means a bad file.
@@ -54,27 +56,27 @@ pub fn ScoreView() -> Element {
     let mut version = use_signal(String::new);
 
     let show = move |xml: &'static str| async move {
-        info.set(strings::SCORE_LOADING.to_string());
+        info.set(strings::score_loading().to_string());
         match draw(xml, "mm-score").await {
             Ok((ms, v)) if ms >= 0.0 => {
-                info.set(format!("{}: {ms:.0} ms", strings::SCORE_TIME));
+                info.set(format!("{}: {ms:.0} ms", strings::score_time()));
                 version.set(v);
             }
             Ok((_, v)) => {
-                info.set(strings::SCORE_BAD_FILE.to_string());
+                info.set(strings::score_bad_file().to_string());
                 version.set(v);
             }
-            Err(e) => info.set(format!("{}: {e}", strings::ERROR)),
+            Err(e) => info.set(format!("{}: {e}", strings::error())),
         }
     };
 
     rsx! {
         document::Script { src: VEROVIO }
-        h2 { {strings::SCORE_TITLE} }
+        h2 { {strings::score_title()} }
         div { style: "display: flex; gap: 8px; flex-wrap: wrap;",
-            for (label, xml) in SCORES {
+            for (label, xml) in scores() {
                 button {
-                    aria_label: "{strings::SCORE_SHOW_LABEL} {label}",
+                    aria_label: "{strings::score_show_label()} {label}",
                     style: "font-size: 18px; padding: 12px; flex: 1;",
                     onclick: move |_| show(xml),
                     {label}
@@ -85,12 +87,12 @@ pub fn ScoreView() -> Element {
         div {
             id: "mm-score",
             role: "img",
-            aria_label: strings::SCORE_LABEL,
+            aria_label: strings::score_label(),
             style: "background: white; width: 100%; overflow-x: auto;",
         }
         if !version().is_empty() {
             p { style: "font-size: 12px; color: #555;",
-                "{strings::VEROVIO_CREDIT} {version} (LGPL-3.0)"
+                "{strings::verovio_credit()} {version} (LGPL-3.0)"
             }
         }
     }

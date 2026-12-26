@@ -24,57 +24,57 @@ pub fn prompt_text(p: &Prompt) -> String {
     match p {
         Prompt::MinorSignature { fifths } => format!(
             "{} {}",
-            strings::Q_MINOR_SIGNATURE,
+            strings::q_minor_signature(),
             crate::quest_games::signature_text(*fifths)
         ),
-        Prompt::RelativeMinor { fifths } => format!("{} {}?", strings::Q_RELATIVE, key(*fifths)),
+        Prompt::RelativeMinor { fifths } => format!("{} {}?", strings::q_relative(), key(*fifths)),
         Prompt::MinorScaleOf { tonic, kind } => {
             let kind = match kind {
-                ScaleKind::HarmonicMinor => strings::SCALE_HARMONIC_MINOR,
-                ScaleKind::MelodicMinor => strings::SCALE_MELODIC_MINOR,
-                _ => strings::SCALE_NATURAL_MINOR,
+                ScaleKind::HarmonicMinor => strings::scale_harmonic_minor(),
+                ScaleKind::MelodicMinor => strings::scale_melodic_minor(),
+                _ => strings::scale_natural_minor(),
             };
-            format!("{} {} {kind}?", strings::Q_WHICH_IS, note_name(*tonic))
+            format!("{} {} {kind}?", strings::q_which_is(), note_name(*tonic))
         }
         Prompt::Interval { low, high } => format!(
             "{} → {}: {}",
             with_octave(*low),
             with_octave(*high),
-            strings::Q_INTERVAL
+            strings::q_interval()
         ),
-        Prompt::Chord { notes } => format!("{}: {}", names(notes), strings::Q_CHORD),
-        Prompt::Inversion { notes } => format!("{}: {}", names(notes), strings::Q_INVERSION),
+        Prompt::Chord { notes } => format!("{}: {}", names(notes), strings::q_chord()),
+        Prompt::Inversion { notes } => format!("{}: {}", names(notes), strings::q_inversion()),
         Prompt::Degree { fifths, degree } => format!(
             "{} {degree} {} {}?",
-            strings::Q_WHICH_CHORD,
-            strings::Q_IN,
+            strings::q_which_chord(),
+            strings::q_in(),
             key(*fifths)
         ),
-        Prompt::Meter { top, bottom } => format!("{} {top}/{bottom}?", strings::Q_METER),
-        Prompt::Tempo { fastest: true } => strings::Q_FASTEST.to_string(),
-        Prompt::Tempo { fastest: false } => strings::Q_SLOWEST.to_string(),
+        Prompt::Meter { top, bottom } => format!("{} {top}/{bottom}?", strings::q_meter()),
+        Prompt::Tempo { fastest: true } => strings::q_fastest().to_string(),
+        Prompt::Tempo { fastest: false } => strings::q_slowest().to_string(),
         Prompt::Cadence { fifths, chords } => format!(
             "{}: {} → {}. {}",
             key(*fifths),
             chords[0],
             chords[1],
-            strings::Q_CADENCE
+            strings::q_cadence()
         ),
-        Prompt::ModeOf { notes } => format!("{}: {}", names(notes), strings::Q_MODE),
+        Prompt::ModeOf { notes } => format!("{}: {}", names(notes), strings::q_mode()),
         Prompt::DominantOf { fifths, degree } => format!(
             "{} {degree} {} {}?",
-            strings::Q_DOMINANT,
-            strings::Q_IN,
+            strings::q_dominant(),
+            strings::q_in(),
             key(*fifths)
         ),
         Prompt::Listen { what, .. } => match what {
-            Hear::Interval => strings::Q_HEAR_INTERVAL.to_string(),
-            Hear::Chord => strings::Q_HEAR_CHORD.to_string(),
-            Hear::Scale => strings::Q_HEAR_SCALE.to_string(),
-            Hear::Rhythm => strings::Q_HEAR_RHYTHM.to_string(),
-            Hear::Melody(first) => format!("{} {}.", strings::Q_HEAR_MELODY, note_name(*first)),
+            Hear::Interval => strings::q_hear_interval().to_string(),
+            Hear::Chord => strings::q_hear_chord().to_string(),
+            Hear::Scale => strings::q_hear_scale().to_string(),
+            Hear::Rhythm => strings::q_hear_rhythm().to_string(),
+            Hear::Melody(first) => format!("{} {}.", strings::q_hear_melody(), note_name(*first)),
         },
-        Prompt::Voices { key, .. } => format!("{}: {}", key_name(*key), strings::Q_VOICES),
+        Prompt::Voices { key, .. } => format!("{}: {}", key_name(*key), strings::q_voices()),
         // Worlds 1 and 2 are in `quest_games`.
         _ => String::new(),
     }
@@ -112,10 +112,10 @@ pub fn ListenButton(tones: Vec<Tone>) -> Element {
     };
     rsx! {
         button {
-            aria_label: strings::PLAY_SOUND_LABEL,
+            aria_label: strings::play_sound_label(),
             style: "padding: 14px 28px; font-size: 18px; margin-bottom: 12px;",
             onclick: play,
-            {strings::PLAY_SOUND}
+            {strings::play_sound()}
         }
         if !status().is_empty() { p { role: "alert", "{status}" } }
     }
@@ -129,10 +129,10 @@ pub fn VoiceTable(chords: [Chord4; 2]) -> Element {
         table { style: "border-collapse: collapse; margin: 8px 0; font-size: 17px;",
             thead {
                 tr {
-                    th { style: cell, {strings::VOICE} }
-                    th { style: cell, "{strings::VOICE_CHORD} 1" }
-                    th { style: cell, "{strings::VOICE_CHORD} 2" }
-                    th { style: cell, {strings::VOICE_RANGE} }
+                    th { style: cell, {strings::voice()} }
+                    th { style: cell, "{strings::voice_chord()} 1" }
+                    th { style: cell, "{strings::voice_chord()} 2" }
+                    th { style: cell, {strings::voice_range()} }
                 }
             }
             tbody {

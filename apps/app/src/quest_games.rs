@@ -17,13 +17,13 @@ const RHYTHM_BPM: f64 = 80.0;
 /// The game's name.
 pub fn game_name(g: Game) -> &'static str {
     match g {
-        Game::NoteCatcher => strings::GAME_NOTE_CATCHER,
-        Game::RhythmRunner => strings::GAME_RHYTHM,
-        Game::KeyBuilder => strings::GAME_KEY_BUILDER,
-        Game::CircleOfFifths => strings::GAME_CIRCLE,
-        Game::Quiz => strings::GAME_QUIZ,
-        Game::EarGym => strings::GAME_EAR_GYM,
-        Game::Workshop => strings::GAME_WORKSHOP,
+        Game::NoteCatcher => strings::game_note_catcher(),
+        Game::RhythmRunner => strings::game_rhythm(),
+        Game::KeyBuilder => strings::game_key_builder(),
+        Game::CircleOfFifths => strings::game_circle(),
+        Game::Quiz => strings::game_quiz(),
+        Game::EarGym => strings::game_ear_gym(),
+        Game::Workshop => strings::game_workshop(),
     }
 }
 
@@ -31,14 +31,14 @@ pub fn game_name(g: Game) -> &'static str {
 pub fn prompt_text(p: &Prompt, rhythm: bool) -> String {
     let key = |f: i8| major_key(f).map(key_name).unwrap_or_default();
     match p {
-        Prompt::NoteOnStaff { .. } => strings::Q_NOTE.to_string(),
-        Prompt::Bar { .. } if rhythm => strings::Q_RHYTHM.to_string(),
-        Prompt::Bar { .. } => strings::Q_COUNT.to_string(),
+        Prompt::NoteOnStaff { .. } => strings::q_note().to_string(),
+        Prompt::Bar { .. } if rhythm => strings::q_rhythm().to_string(),
+        Prompt::Bar { .. } => strings::q_count().to_string(),
         Prompt::HalfStep { from, up } => {
             let q = if *up {
-                strings::Q_HALF_UP
+                strings::q_half_up()
             } else {
-                strings::Q_HALF_DOWN
+                strings::q_half_down()
             };
             format!("{q} {}?", note_name(*from))
         }
@@ -47,18 +47,18 @@ pub fn prompt_text(p: &Prompt, rhythm: bool) -> String {
                 "{} → {}: {}",
                 note_name(*low),
                 note_name(*high),
-                strings::Q_STEP
+                strings::q_step()
             )
         }
-        Prompt::ScaleOf { fifths } => format!("{} {}?", strings::Q_SCALE, key(*fifths)),
+        Prompt::ScaleOf { fifths } => format!("{} {}?", strings::q_scale(), key(*fifths)),
         Prompt::Signature { fifths } => {
-            format!("{} {}", strings::Q_SIGNATURE, signature_text(*fifths))
+            format!("{} {}", strings::q_signature(), signature_text(*fifths))
         }
         Prompt::NextOnCircle { from, clockwise } => {
             let q = if *clockwise {
-                strings::Q_CIRCLE_CW
+                strings::q_circle_cw()
             } else {
-                strings::Q_CIRCLE_ACW
+                strings::q_circle_acw()
             };
             format!("{q} {}?", key(*from))
         }
@@ -75,7 +75,7 @@ pub fn signature_text(fifths: i8) -> String {
         .map(|(s, a)| format!("{}{}", s.letter(), if a > 0 { "#" } else { "b" }))
         .collect();
     if signs.is_empty() {
-        strings::NO_SHARPS_FLATS.to_string()
+        strings::no_sharps_flats().to_string()
     } else {
         signs.join(" ")
     }
@@ -88,12 +88,12 @@ pub fn Staff(clef: Clef, position: i8) -> Element {
     let pos = i32::from(position);
     let ledgers: Vec<i32> = (pos..=-2).chain(10..=pos).filter(|p| p % 2 == 0).collect();
     let clef_name = if clef == Clef::Bass {
-        strings::BASS
+        strings::bass()
     } else {
-        strings::TREBLE
+        strings::treble()
     };
     rsx! {
-        svg { role: "img", "aria-label": strings::STAFF_LABEL, view_box: "0 0 240 160", width: "240", height: "160",
+        svg { role: "img", "aria-label": strings::staff_label(), view_box: "0 0 240 160", width: "240", height: "160",
             for i in 0..5 {
                 line { x1: "10", x2: "230", y1: "{y(i * 2)}", y2: "{y(i * 2)}", stroke: "#333", stroke_width: "1.5" }
             }
@@ -112,7 +112,7 @@ pub fn Circle(from: i8) -> Element {
     // Keys with more than 6 flats or sharps share a place with their twin.
     let here = (i32::from(from) + 5).rem_euclid(12) - 5;
     rsx! {
-        svg { role: "img", "aria-label": strings::CIRCLE_LABEL, view_box: "0 0 240 240", width: "240", height: "240",
+        svg { role: "img", "aria-label": strings::circle_label(), view_box: "0 0 240 240", width: "240", height: "240",
             circle { cx: "120", cy: "120", r: "90", fill: "none", stroke: "#999" }
             for f in -5..=6i32 {
                 {
@@ -148,22 +148,22 @@ pub fn BarView(lengths: Vec<u8>) -> Element {
 /// Name of a note length given in eighths.
 pub fn length_name(eighths: u8) -> &'static str {
     match eighths {
-        1 => strings::LEN_EIGHTH,
-        2 => strings::LEN_QUARTER,
-        3 => strings::LEN_DOTTED_QUARTER,
-        4 => strings::LEN_HALF,
-        6 => strings::LEN_DOTTED_HALF,
-        _ => strings::LEN_WHOLE,
+        1 => strings::len_eighth(),
+        2 => strings::len_quarter(),
+        3 => strings::len_dotted_quarter(),
+        4 => strings::len_half(),
+        6 => strings::len_dotted_half(),
+        _ => strings::len_whole(),
     }
 }
 
 pub fn judgement_name(j: Judgement) -> &'static str {
     match j {
-        Judgement::Perfect => strings::PERFECT,
-        Judgement::Good => strings::GOOD,
-        Judgement::Early => strings::EARLY,
-        Judgement::Late => strings::LATE,
-        Judgement::Miss => strings::MISS,
+        Judgement::Perfect => strings::perfect(),
+        Judgement::Good => strings::good(),
+        Judgement::Early => strings::early(),
+        Judgement::Late => strings::late(),
+        Judgement::Miss => strings::miss(),
     }
 }
 
@@ -175,14 +175,14 @@ pub fn RhythmRunner(beats: u8, lengths: Vec<u8>, on_done: EventHandler<bool>) ->
     let mut judged = use_signal(|| None::<(Vec<Judgement>, usize)>);
     rsx! {
         BarView { lengths: lengths.clone() }
-        p { "{beats} {strings::BEATS_IN_BAR} · {RHYTHM_BPM:.0} BPM" }
+        p { "{beats} {strings::beats_in_bar()} · {RHYTHM_BPM:.0} BPM" }
         if let Some((j, extra)) = judged() {
             {
                 let right = mm_core::quest::rhythm_right(&j, extra);
                 let names: Vec<&str> = j.iter().map(|x| judgement_name(*x)).collect();
                 rsx! {
-                    p { {names.join(" · ")} if extra > 0 { " · {extra} {strings::EXTRA_TAPS}" } }
-                    button { style: "padding: 14px 28px; font-size: 18px;", aria_label: strings::NEXT, onclick: move |_| on_done.call(right), {strings::NEXT} }
+                    p { {names.join(" · ")} if extra > 0 { " · {extra} {strings::extra_taps()}" } }
+                    button { style: "padding: 14px 28px; font-size: 18px;", aria_label: strings::next(), onclick: move |_| on_done.call(right), {strings::next()} }
                 }
             }
         } else {
@@ -223,6 +223,6 @@ mod tests {
         for l in [1, 2, 3, 4, 6, 8] {
             assert!(!length_name(l).is_empty());
         }
-        assert_eq!(length_name(3), strings::LEN_DOTTED_QUARTER);
+        assert_eq!(length_name(3), strings::len_dotted_quarter());
     }
 }

@@ -92,20 +92,20 @@ pub fn JournalScreen() -> Element {
     drop(all);
 
     rsx! {
-        h1 { {strings::JOURNAL_TITLE} }
+        h1 { {strings::journal_title()} }
         if !status().is_empty() {
             p { role: "alert", style: "color: #b00020; font-weight: bold;", {status()} }
         }
         p { style: "font-size: 28px; font-weight: bold; margin: 8px 0;",
             "{streak} {days_word(streak)}"
         }
-        p { "{strings::TODAY}: {today_min}{goal_text(g.per_day)} {strings::MINUTES}" }
-        p { "{strings::THIS_WEEK}: {week_min}{goal_text(g.per_week)} {strings::MINUTES}" }
+        p { "{strings::today()}: {today_min}{goal_text(g.per_day)} {strings::minutes()}" }
+        p { "{strings::this_week()}: {week_min}{goal_text(g.per_week)} {strings::minutes()}" }
         WeekChart { week, top }
         details {
-            summary { {strings::GOALS} }
+            summary { {strings::goals()} }
             Number {
-                label: strings::GOAL_DAY,
+                label: strings::goal_day(),
                 value: f64::from(g.per_day),
                 onset: move |v: f64| set_goals(Goals {
                     per_day: v.clamp(0.0, 1440.0) as u32,
@@ -113,7 +113,7 @@ pub fn JournalScreen() -> Element {
                 }),
             }
             Number {
-                label: strings::GOAL_WEEK,
+                label: strings::goal_week(),
                 value: f64::from(g.per_week),
                 onset: move |v: f64| set_goals(Goals {
                     per_week: v.clamp(0.0, 10080.0) as u32,
@@ -122,14 +122,14 @@ pub fn JournalScreen() -> Element {
             }
         }
         details {
-            summary { {strings::ADD_SESSION} }
+            summary { {strings::add_session()} }
             Number {
-                label: strings::ADD_MINUTES,
+                label: strings::add_minutes(),
                 value: add_minutes(),
                 onset: move |v| add_minutes.set(v),
             }
             label { style: "display: block; margin: 6px 0;",
-                "{strings::ADD_NOTE}"
+                "{strings::add_note()}"
                 textarea {
                     style: "display: block; width: 100%; min-height: 60px; font-size: 16px;",
                     value: "{add_note}",
@@ -137,10 +137,10 @@ pub fn JournalScreen() -> Element {
                 }
             }
             button {
-                aria_label: strings::ADD_SAVE,
+                aria_label: strings::add_save(),
                 style: "padding: 12px; font-size: 18px;",
                 onclick: add,
-                {strings::ADD_SAVE}
+                {strings::add_save()}
             }
         }
         RecentList { recent }
@@ -149,9 +149,9 @@ pub fn JournalScreen() -> Element {
 
 fn days_word(n: u32) -> &'static str {
     if n == 1 {
-        strings::STREAK_DAY
+        strings::streak_day()
     } else {
-        strings::STREAK_DAYS
+        strings::streak_days()
     }
 }
 
@@ -165,11 +165,11 @@ fn goal_text(goal: u32) -> String {
 
 fn source_name(s: Source) -> &'static str {
     match s {
-        Source::Tuner => strings::SOURCE_TUNER,
-        Source::Metronome => strings::SOURCE_METRONOME,
-        Source::Drone => strings::SOURCE_DRONE,
-        Source::Manual => strings::SOURCE_MANUAL,
-        Source::Score => strings::SOURCE_SCORE,
+        Source::Tuner => strings::source_tuner(),
+        Source::Metronome => strings::source_metronome(),
+        Source::Drone => strings::source_drone(),
+        Source::Manual => strings::source_manual(),
+        Source::Score => strings::source_score(),
     }
 }
 
@@ -179,7 +179,7 @@ fn WeekChart(week: [u32; 7], top: u32) -> Element {
     rsx! {
         div {
             role: "img",
-            aria_label: "{strings::WEEK_CHART_LABEL}: {week:?}",
+            aria_label: "{strings::week_chart_label()}: {week:?}",
             style: "display: flex; gap: 6px; align-items: flex-end; height: 140px; border-bottom: 2px solid #333; padding-top: 8px;",
             for m in week {
                 div { style: "flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;",
@@ -189,7 +189,7 @@ fn WeekChart(week: [u32; 7], top: u32) -> Element {
             }
         }
         div { style: "display: flex; gap: 6px;",
-            for d in strings::WEEKDAYS {
+            for d in strings::weekdays() {
                 span { style: "flex: 1; text-align: center; font-size: 12px;", {d} }
             }
         }
@@ -199,14 +199,14 @@ fn WeekChart(week: [u32; 7], top: u32) -> Element {
 #[component]
 fn RecentList(recent: Vec<Session>) -> Element {
     rsx! {
-        h2 { {strings::RECENT} }
+        h2 { {strings::recent()} }
         if recent.is_empty() {
-            p { {strings::NO_SESSIONS} }
+            p { {strings::no_sessions()} }
         }
         ul {
             for s in recent {
                 li {
-                    "{s.day().strftime(\"%a %-d %b\")} · {source_name(s.source)} · {s.minutes} {strings::MINUTES}"
+                    "{s.day().strftime(\"%a %-d %b\")} · {source_name(s.source)} · {s.minutes} {strings::minutes()}"
                     if !s.note.is_empty() {
                         " · {s.note}"
                     }

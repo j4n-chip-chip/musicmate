@@ -31,7 +31,7 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
     let mut start = use_signal(|| None::<f64>);
     let mut end = use_signal(|| None::<f64>);
     let mut marks = use_signal(|| entry.marks.clone());
-    let mut status = use_signal(|| strings::REC_OPENING.to_string());
+    let mut status = use_signal(|| strings::rec_opening().to_string());
 
     // Reading an MP3 takes a moment: not on the screen's thread.
     let file = entry.clone();
@@ -157,8 +157,8 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
     };
     let length = sound.read().as_ref().map_or(0.0, Recording::seconds);
     let semitones = match pitch() {
-        0 => strings::REC_AS_RECORDED.to_string(),
-        n => format!("{n:+} {}", strings::REC_SEMITONES),
+        0 => strings::rec_as_recorded().to_string(),
+        n => format!("{n:+} {}", strings::rec_semitones()),
     };
 
     rsx! {
@@ -168,10 +168,10 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
         if sound.read().is_some() {
             div { style: ROW,
                 button {
-                    aria_label: if playing() { strings::STOP } else { strings::PLAY },
+                    aria_label: if playing() { strings::stop() } else { strings::play_music() },
                     style: "font-size: 20px; padding: 12px 24px;",
                     onclick: toggle,
-                    if playing() { "■ {strings::STOP}" } else { "▶ {strings::PLAY}" }
+                    if playing() { "■ {strings::stop()}" } else { "▶ {strings::play_music()}" }
                 }
                 span { style: "font-size: 18px; font-variant-numeric: tabular-nums;",
                     "{clock(now())} / {clock(length)}"
@@ -179,7 +179,7 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
             }
             input {
                 r#type: "range",
-                aria_label: strings::REC_PLACE,
+                aria_label: strings::rec_place(),
                 min: "0",
                 max: "{length}",
                 step: "0.1",
@@ -192,7 +192,7 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
                 },
             }
             div { style: ROW,
-                label { r#for: "rec-speed", "{strings::PLAY_SPEED} {speed}%" }
+                label { r#for: "rec-speed", "{strings::play_speed()} {speed}%" }
                 input {
                     id: "rec-speed",
                     r#type: "range",
@@ -210,8 +210,8 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
                 }
             }
             div { style: ROW,
-                span { "{strings::REC_PITCH}: {semitones}" }
-                for (by , label , sign) in [(-1, strings::REC_LOWER, "−"), (1, strings::REC_HIGHER, "+")] {
+                span { "{strings::rec_pitch()}: {semitones}" }
+                for (by , label , sign) in [(-1, strings::rec_lower(), "−"), (1, strings::rec_higher(), "+")] {
                     button {
                         aria_label: label,
                         style: "padding: 12px 20px; font-size: 18px;",
@@ -234,7 +234,7 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
                         }
                         send(Command::TrackLoop(loop_range()));
                     },
-                    {strings::REC_LOOP_START}
+                    {strings::rec_loop_start()}
                 }
                 button {
                     style: BUTTON,
@@ -245,7 +245,7 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
                         send(Command::TrackLoop(loop_range()));
                         go(from);
                     },
-                    {strings::REC_LOOP_END}
+                    {strings::rec_loop_end()}
                 }
                 if start().is_some() {
                     button {
@@ -255,31 +255,31 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
                             end.set(None);
                             send(Command::TrackLoop(None));
                         },
-                        {strings::REC_NO_LOOP}
+                        {strings::rec_no_loop()}
                     }
                 }
             }
             if let Some(a) = start() {
                 p { role: "status",
                     if let Some(b) = end() {
-                        "{strings::REC_LOOPING} {clock(a)} – {clock(b)}"
+                        "{strings::rec_looping()} {clock(a)} – {clock(b)}"
                     } else {
-                        "{strings::REC_LOOP_FROM} {clock(a)}. {strings::REC_LOOP_NEXT}"
+                        "{strings::rec_loop_from()} {clock(a)}. {strings::rec_loop_next()}"
                     }
                 }
             }
-            button { style: BUTTON, onclick: add_mark, {strings::REC_MARK} }
+            button { style: BUTTON, onclick: add_mark, {strings::rec_mark()} }
             ul { style: "list-style: none; padding: 0;",
                 for (i , at) in marks().into_iter().enumerate() {
                     li { key: "{at}", style: ROW,
                         button {
-                            aria_label: "{strings::REC_GO} {clock(at)}",
+                            aria_label: "{strings::rec_go()} {clock(at)}",
                             style: BUTTON,
                             onclick: move |_| go(at),
                             "▸ {clock(at)}"
                         }
                         button {
-                            aria_label: "{strings::REMOVE_LABEL} {clock(at)}",
+                            aria_label: "{strings::remove_label()} {clock(at)}",
                             style: BUTTON,
                             onclick: {
                                 let mut save_marks = save_marks.clone();
@@ -289,7 +289,7 @@ pub fn RecordingPlayer(entry: Entry) -> Element {
                                     save_marks(new);
                                 }
                             },
-                            {strings::REMOVE}
+                            {strings::remove()}
                         }
                     }
                 }

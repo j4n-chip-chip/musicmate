@@ -23,7 +23,7 @@ pub fn FilePicker(
         spawn(async move {
             let mut eval = document::eval(include_str!("file_picker.js"));
             if let Err(e) = eval.send((id, mm_core::library::MAX_BYTES + 1)) {
-                return status.set(format!("{}: {e}", strings::ERROR));
+                return status.set(format!("{}: {e}", strings::error()));
             }
             let mut files: Vec<Picked> = Vec::new();
             let mut bytes: Result<Vec<u8>, String> = Ok(Vec::new());
@@ -32,14 +32,14 @@ pub fn FilePicker(
                     Ok(message) => message,
                     Err(e) => {
                         busy.set(false);
-                        return status.set(format!("{}: {e}", strings::ERROR));
+                        return status.set(format!("{}: {e}", strings::error()));
                     }
                 };
                 match what.as_str() {
                     "start" => busy.set(true),
                     "part" => match (from_base64(&text), bytes.as_mut()) {
                         (Some(part), Ok(all)) => all.extend(part),
-                        (None, _) => bytes = Err(strings::ERROR.to_string()),
+                        (None, _) => bytes = Err(strings::error().to_string()),
                         (_, Err(_)) => {}
                     },
                     "end" => {
@@ -65,7 +65,7 @@ pub fn FilePicker(
                 style: "display: block; font-size: 16px; margin-top: 4px;",
             }
         }
-        if busy() { p { role: "status", {strings::PICK_READING} } }
+        if busy() { p { role: "status", {strings::pick_reading()} } }
         if !status().is_empty() { p { role: "alert", "{status}" } }
     }
 }

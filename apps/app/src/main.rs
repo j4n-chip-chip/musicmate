@@ -45,20 +45,24 @@ fn main() {
 fn App() -> Element {
     let mut screen = use_signal(|| 0usize);
     let display = use_signal(mm_core::load_display_settings);
+    let language = display().language;
+    strings::set_language(language);
     let tabs = [
-        strings::TAB_TUNER,
-        strings::TAB_METRONOME,
-        strings::TAB_DRONE,
-        strings::TAB_JOURNAL,
-        strings::TAB_LIBRARY,
-        strings::TAB_QUEST,
+        strings::tab_tuner(),
+        strings::tab_metronome(),
+        strings::tab_drone(),
+        strings::tab_journal(),
+        strings::tab_library(),
+        strings::tab_quest(),
     ];
     rsx! {
-        div { style: settings::app_style(display()),
+        div {
+        lang: if language == mm_core::Language::Filipino { "fil" } else { "en" },
+        style: settings::app_style(display()),
         style { "body {{ margin: 0; }}" }
         if display().dark { style { {settings::DARK_IMAGES} } }
         main { style: "font-family: sans-serif; padding: 16px; max-width: 520px; margin: auto;",
-            nav { aria_label: strings::TABS_LABEL, style: "display: flex; gap: 6px;",
+            nav { aria_label: strings::tabs_label(), style: "display: flex; gap: 6px;",
                 for (i, name) in tabs.into_iter().enumerate() {
                     button {
                         aria_label: name,
@@ -70,21 +74,26 @@ fn App() -> Element {
                     }
                 }
             }
-            // Only one screen at a time: leaving a screen stops its sound.
-            match screen() {
-                1 => rsx! { metronome::MetronomeScreen {} },
-                2 => rsx! { drone::DroneScreen {} },
-                3 => rsx! { journal::JournalScreen {} },
-                4 => rsx! { library::LibraryScreen {} },
-                5 => rsx! { quest::QuestScreen {} },
-                _ => rsx! { tuner::TunerScreen {} },
-            }
-            details { style: "margin-top: 24px;",
-                summary { {strings::SCORE_TITLE} }
-                score::ScoreView {}
+            // A new key draws everything again in the new language.
+            for key in [language == mm_core::Language::Filipino] {
+                div { key: "{key}",
+                    // Only one screen at a time: leaving a screen stops its sound.
+                    match screen() {
+                        1 => rsx! { metronome::MetronomeScreen {} },
+                        2 => rsx! { drone::DroneScreen {} },
+                        3 => rsx! { journal::JournalScreen {} },
+                        4 => rsx! { library::LibraryScreen {} },
+                        5 => rsx! { quest::QuestScreen {} },
+                        _ => rsx! { tuner::TunerScreen {} },
+                    }
+                    details { style: "margin-top: 24px;",
+                        summary { {strings::score_title()} }
+                        score::ScoreView {}
+                    }
+                }
             }
             details { style: "margin-top: 12px;",
-                summary { {strings::SETTINGS_ABOUT} }
+                summary { {strings::settings_about()} }
                 settings::SettingsPanel { display }
             }
         }
@@ -96,18 +105,18 @@ fn App() -> Element {
 fn health_text(health: Health) -> Option<&'static str> {
     match health {
         Health::Ok => None,
-        Health::DeviceChanged => Some(strings::DEVICE_CHANGED),
-        Health::DeviceLost => Some(strings::DEVICE_LOST),
-        Health::PermissionDenied => Some(strings::MIC_DENIED),
-        Health::Failed => Some(strings::STOPPED),
+        Health::DeviceChanged => Some(strings::device_changed()),
+        Health::DeviceLost => Some(strings::device_lost()),
+        Health::PermissionDenied => Some(strings::mic_denied()),
+        Health::Failed => Some(strings::stopped()),
     }
 }
 
 fn error_text(e: &AudioError) -> String {
     match e {
-        AudioError::PermissionDenied => strings::MIC_DENIED.to_string(),
-        AudioError::NoDevice(_) => strings::NO_DEVICE.to_string(),
-        other => format!("{}: {other}", strings::ERROR),
+        AudioError::PermissionDenied => strings::mic_denied().to_string(),
+        AudioError::NoDevice(_) => strings::no_device().to_string(),
+        other => format!("{}: {other}", strings::error()),
     }
 }
 
@@ -132,11 +141,11 @@ mod tests {
         }
         assert_eq!(
             error_text(&AudioError::PermissionDenied),
-            strings::MIC_DENIED
+            strings::mic_denied()
         );
         assert_eq!(
             error_text(&AudioError::NoDevice("input")),
-            strings::NO_DEVICE
+            strings::no_device()
         );
     }
 

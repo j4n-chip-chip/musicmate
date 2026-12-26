@@ -77,21 +77,21 @@ fn text(f: &Fingering, frets: bool) -> String {
                 if frets {
                     return format!(
                         "{} {} {} {}",
-                        strings::STRING,
+                        strings::string(),
                         s.string,
-                        strings::FRET,
+                        strings::fret(),
                         s.half_steps
                     );
                 }
                 let how = match &s.finger {
                     Some(f) if s.half_steps == 0 => f.clone(),
-                    Some(f) => format!("{} {f}", strings::FINGER),
-                    None => format!("{} {}", s.half_steps, strings::HALF_STEPS_UP),
+                    Some(f) => format!("{} {f}", strings::finger()),
+                    None => format!("{} {}", s.half_steps, strings::half_steps_up()),
                 };
-                format!("{} {}: {how}", s.open, strings::STRING)
+                format!("{} {}: {how}", s.open, strings::string())
             };
             let all: Vec<String> = spots.iter().map(place).collect();
-            all.join(&format!(" {} ", strings::OR))
+            all.join(&format!(" {} ", strings::or()))
         }
     }
 }
@@ -105,7 +105,7 @@ fn name(i: &Instrument, sounding: i32) -> String {
     match i.written(sounds) {
         Some(w) if w.midi() != sounds.midi() => {
             let w = u8::try_from(w.midi()).map_or(w, |m| Pitch::from_midi(m, false));
-            format!("{w} ({} {sounds})", strings::FINGERING_SOUNDS)
+            format!("{w} ({} {sounds})", strings::fingering_sounds())
         }
         _ => sounds.to_string(),
     }
@@ -134,7 +134,7 @@ pub fn FingeringPanel(
     };
     let cell = "padding: 6px 10px; border-bottom: 1px solid #ddd; text-align: left;";
     rsx! {
-        Menu { label: strings::INSTRUMENT, names, value: at, onset: move |i| chosen.set(Some(i)) }
+        Menu { label: strings::instrument(), names, value: at, onset: move |i| chosen.set(Some(i)) }
         if let Some(c) = &chart.caution {
             p { style: "font-weight: bold;", "{c}" }
         }
@@ -152,13 +152,13 @@ pub fn FingeringPanel(
             p { role: "status", style: "font-size: 20px;",
                 match note.map(|n| (n, chart.at(i32::from(n)))) {
                     Some((n, Some(f))) => rsx! { "{name(instrument, i32::from(n))}: {text(f, chart.frets)}" },
-                    Some((_, None)) => rsx! { {strings::FINGERING_OUT} },
-                    None => rsx! { {strings::FINGERING_TAP} },
+                    Some((_, None)) => rsx! { {strings::fingering_out()} },
+                    None => rsx! { {strings::fingering_tap()} },
                 }
             }
             p { style: "font-size: 13px;", "{chart.legend}" }
         }
-        p { style: "font-size: 13px; color: #555;", {strings::FINGERING_CHECK} }
+        p { style: "font-size: 13px; color: #555;", {strings::fingering_check()} }
     }
 }
 

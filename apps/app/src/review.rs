@@ -17,17 +17,19 @@ use crate::{score, strings};
 const BOX: &str = "mm-review";
 const BUTTON: &str = "padding: 12px 8px; font-size: 14px;";
 /// (sign, name, fix)
-const EDITS: [(&str, &str, Edit); 9] = [
-    ("↑", strings::EDIT_UP, Edit::Up),
-    ("↓", strings::EDIT_DOWN, Edit::Down),
-    ("♯", strings::EDIT_SHARPER, Edit::Sharper),
-    ("♭", strings::EDIT_FLATTER, Edit::Flatter),
-    ("+", strings::EDIT_LONGER, Edit::Longer),
-    ("−", strings::EDIT_SHORTER, Edit::Shorter),
-    ("•", strings::EDIT_DOT, Edit::Dot),
-    ("♪+", strings::EDIT_REPEAT, Edit::Repeat),
-    ("✕", strings::EDIT_REMOVE, Edit::Remove),
-];
+fn edits() -> [(&'static str, &'static str, Edit); 9] {
+    [
+        ("↑", strings::edit_up(), Edit::Up),
+        ("↓", strings::edit_down(), Edit::Down),
+        ("♯", strings::edit_sharper(), Edit::Sharper),
+        ("♭", strings::edit_flatter(), Edit::Flatter),
+        ("+", strings::edit_longer(), Edit::Longer),
+        ("−", strings::edit_shorter(), Edit::Shorter),
+        ("•", strings::edit_dot(), Edit::Dot),
+        ("♪+", strings::edit_repeat(), Edit::Repeat),
+        ("✕", strings::edit_remove(), Edit::Remove),
+    ]
+}
 
 /// Start of the note ids in a bar.
 fn bar_prefix(s: &Spot) -> String {
@@ -36,11 +38,16 @@ fn bar_prefix(s: &Spot) -> String {
 
 fn describe(s: &Spot) -> String {
     let why = if s.too_long {
-        strings::REVIEW_TOO_LONG
+        strings::review_too_long()
     } else {
-        strings::REVIEW_TOO_SHORT
+        strings::review_too_short()
     };
-    format!("{} {}, {}: {why}", strings::PLAY_BAR, s.number, s.part_name)
+    format!(
+        "{} {}, {}: {why}",
+        strings::play_bar(),
+        s.number,
+        s.part_name
+    )
 }
 
 /// `first` is the score as opened; `music` always holds the newest version.
@@ -92,8 +99,8 @@ pub fn ReviewView(
                 };
                 match result {
                     Ok((ms, _)) if ms >= 0.0 => drawn.set(xml),
-                    Ok(_) => return status.set(strings::SCORE_BAD_FILE.to_string()),
-                    Err(e) => return status.set(format!("{}: {e}", strings::ERROR)),
+                    Ok(_) => return status.set(strings::score_bad_file().to_string()),
+                    Err(e) => return status.set(format!("{}: {e}", strings::error())),
                 }
             }
             let eval = document::eval(include_str!("review_mark.js"));
@@ -241,7 +248,7 @@ pub fn ReviewView(
         button {
             style: "padding: 12px; font-size: 16px;",
             onclick: move |_| full.set(true),
-            {strings::PAGES_OPEN}
+            {strings::pages_open()}
         }
         if full() {
             crate::page_view::PageView {
@@ -251,7 +258,7 @@ pub fn ReviewView(
             }
         }
         details { style: "margin: 8px 0;",
-            summary { {strings::CHECK} }
+            summary { {strings::check()} }
             crate::play_check::PlayCheck {
                 xml: xml.clone(),
                 parts: part_names(&xml),
@@ -266,11 +273,11 @@ pub fn ReviewView(
         }
         crate::export::ExportPanel { title: entry.read().title.clone(), xml }
         for u in red.read().iter() {
-            p { "{strings::UNPLAYABLE} {u.instrument}: {u.notes.len()}" }
+            p { "{strings::unplayable()} {u.instrument}: {u.notes.len()}" }
         }
         if !photos.is_empty() {
             label { style: "display: block; margin: 8px 0;",
-                "{strings::REVIEW_PHOTO} "
+                "{strings::review_photo()} "
                 select {
                     style: "padding: 8px; font-size: 16px;",
                     onchange: move |e| {
@@ -284,7 +291,7 @@ pub fn ReviewView(
                                     }),
                             );
                     },
-                    option { value: "", {strings::REVIEW_NO_PHOTO} }
+                    option { value: "", {strings::review_no_photo()} }
                     for p in photos.iter() {
                         option { value: "{p.file}", "{p.title}" }
                     }
@@ -294,7 +301,7 @@ pub fn ReviewView(
         div { style: "display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start;",
             if let Some(src) = photo() {
                 div { style: "flex: 1 1 300px; max-height: 30vh; overflow: auto; position: sticky; top: 0; z-index: 1;",
-                    img { src, alt: strings::REVIEW_PHOTO, style: "width: 100%;" }
+                    img { src, alt: strings::review_photo(), style: "width: 100%;" }
                 }
             }
             div {
@@ -307,20 +314,20 @@ pub fn ReviewView(
         div { style: "position: sticky; bottom: 0; z-index: 2; background: white; border-top: 2px solid #333; padding: 8px 0;",
             p { role: "status", style: "margin: 4px 0;",
                 if slur_from().is_some() {
-                    {strings::EDIT_SLUR_HINT}
+                    {strings::edit_slur_hint()}
                 } else if !status().is_empty() {
                     "{status}"
                 } else if let Some(s) = current() {
                     {describe(&s)}
                 } else if left > 0 {
-                    "{strings::REVIEW_LEFT}: {left}"
+                    "{strings::review_left()}: {left}"
                 } else {
-                    {strings::REVIEW_HINT}
+                    {strings::review_hint()}
                 }
             }
             div { style: "display: flex; flex-wrap: wrap; gap: 6px;",
                 if let Some(at) = at {
-                    for (sign, name, edit) in EDITS {
+                    for (sign, name, edit) in edits() {
                         button {
                             aria_label: name,
                             style: BUTTON,
@@ -330,21 +337,21 @@ pub fn ReviewView(
                     }
                 }
                 if left > 0 {
-                    button { style: BUTTON, onclick: next, {strings::REVIEW_NEXT} }
+                    button { style: BUTTON, onclick: next, {strings::review_next()} }
                 }
                 if current().is_some() {
-                    button { style: BUTTON, onclick: keep, {strings::REVIEW_KEEP} }
+                    button { style: BUTTON, onclick: keep, {strings::review_keep()} }
                 }
                 if can_undo {
-                    button { style: BUTTON, onclick: move |_| travel.call(false), {strings::REVIEW_UNDO} }
+                    button { style: BUTTON, onclick: move |_| travel.call(false), {strings::review_undo()} }
                 }
                 if can_redo {
-                    button { style: BUTTON, onclick: move |_| travel.call(true), {strings::REDO} }
+                    button { style: BUTTON, onclick: move |_| travel.call(true), {strings::redo()} }
                 }
             }
             if let Some(score) = score {
                 details { style: "margin: 8px 0;",
-                    summary { {strings::FINGERING} }
+                    summary { {strings::fingering()} }
                     crate::fingering::FingeringPanel {
                         part: at.and_then(|n| score.parts.get(n.part)).or(score.parts.first()).map(|p| p.name.clone()),
                         note: at.and_then(|n| sounding_key(&score, n)),
@@ -355,7 +362,7 @@ pub fn ReviewView(
                     at,
                     apply: move |c| apply.call(c),
                     onslur: move |from| slur_from.set(Some(from)),
-                    onbad: move |()| status.set(strings::EDIT_NOT_READ.to_string()),
+                    onbad: move |()| status.set(strings::edit_not_read().to_string()),
                 }
             }
         }

@@ -44,10 +44,10 @@ fn TextRow(
                 }
             }
             button {
-                aria_label: "{strings::EDIT_SET} {label}",
+                aria_label: "{strings::edit_set()} {label}",
                 style: BUTTON,
                 onclick: move |_| onset(text()),
-                {strings::EDIT_SET}
+                {strings::edit_set()}
             }
         }
     }
@@ -72,21 +72,21 @@ pub fn EditTools(
     let chosen = at.and_then(|a| Some((a, note(&score, a)?)));
     rsx! {
         details { style: "max-height: 40vh; overflow: auto; margin-top: 6px;",
-            summary { style: "padding: 8px 0;", {strings::EDIT_MORE} }
+            summary { style: "padding: 8px 0;", {strings::edit_more()} }
             if let Some((at, n)) = chosen {
-                p { style: "margin: 4px 0;", b { {strings::EDIT_THIS_NOTE} } }
+                p { style: "margin: 4px 0;", b { {strings::edit_this_note()} } }
                 div { style: "display: flex; flex-wrap: wrap; gap: 6px;",
                 if n.pitch.is_some() {
-                    button { style: BUTTON, onclick: move |_| apply(Command::ToRest(at)), {strings::EDIT_TO_REST} }
-                    button { style: BUTTON, onclick: move |_| apply(Command::Tie(at)), {strings::EDIT_TIE} }
-                    button { style: BUTTON, onclick: move |_| onslur(at), {strings::EDIT_SLUR} }
+                    button { style: BUTTON, onclick: move |_| apply(Command::ToRest(at)), {strings::edit_to_rest()} }
+                    button { style: BUTTON, onclick: move |_| apply(Command::Tie(at)), {strings::edit_tie()} }
+                    button { style: BUTTON, onclick: move |_| onslur(at), {strings::edit_slur()} }
                 } else {
-                    button { style: BUTTON, onclick: move |_| apply(Command::ToNote(at)), {strings::EDIT_TO_NOTE} }
+                    button { style: BUTTON, onclick: move |_| apply(Command::ToNote(at)), {strings::edit_to_note()} }
                 }
                 }
                 Menu {
-                    label: strings::EDIT_LOUDNESS,
-                    names: [&[strings::EDIT_NONE][..], &DYNAMICS].concat().iter().map(ToString::to_string).collect::<Vec<_>>(),
+                    label: strings::edit_loudness(),
+                    names: [&[strings::edit_none()][..], &DYNAMICS].concat().iter().map(ToString::to_string).collect::<Vec<_>>(),
                     value: DYNAMICS.iter().position(|d| *d == dynamic(&score, at)).map_or(0, |i| i + 1),
                     onset: move |i: usize| {
                         let mark = i.checked_sub(1).and_then(|i| DYNAMICS.get(i));
@@ -95,35 +95,35 @@ pub fn EditTools(
                 }
                 TextRow {
                     about: "{at}",
-                    label: strings::EDIT_LYRIC,
+                    label: strings::edit_lyric(),
                     start: n.lyrics.first().map(|l| l.1.clone()).unwrap_or_default(),
                     onset: move |t| apply(Command::Lyric(at, t)),
                 }
                 TextRow {
                     about: "{at}",
-                    label: strings::EDIT_CHORD,
+                    label: strings::edit_chord(),
                     start: "",
-                    hint: strings::EDIT_CHORD_HINT,
+                    hint: strings::edit_chord_hint(),
                     onset: move |t| apply(Command::ChordSymbol(at, t)),
                 }
             }
-            p { style: "margin: 4px 0;", b { {strings::EDIT_WHOLE} } }
+            p { style: "margin: 4px 0;", b { {strings::edit_whole()} } }
             TextRow {
                 about: "",
-                label: strings::EDIT_TITLE,
+                label: strings::edit_title(),
                 start: score.title.clone(),
                 onset: move |t| apply(Command::Title(t)),
             }
             TextRow {
                 about: "",
-                label: strings::EDIT_COMPOSER,
+                label: strings::edit_composer(),
                 start: score.composer.clone(),
                 onset: move |t| apply(Command::Composer(t)),
             }
-            p { style: "margin: 4px 0;", b { "{strings::EDIT_FROM_BAR} {bar + 1}" } }
+            p { style: "margin: 4px 0;", b { "{strings::edit_from_bar()} {bar + 1}" } }
             TextRow {
                 about: "{bar}",
-                label: strings::EDIT_TEMPO,
+                label: strings::edit_tempo(),
                 start: tempo,
                 onset: move |t: String| match t.trim().parse() {
                     Ok(bpm) => apply(Command::Tempo { measure: bar, bpm }),
@@ -131,14 +131,14 @@ pub fn EditTools(
                 },
             }
             Menu {
-                label: strings::KEY,
+                label: strings::key(),
                 names: owned(key_names()),
                 value: (signs.fifths + 7).clamp(0, 14) as usize,
                 onset: move |i: usize| apply(Command::Key { measure: bar, fifths: i as i8 - 7 }),
             }
             TextRow {
                 about: "{bar}",
-                label: strings::EDIT_TIME,
+                label: strings::edit_time(),
                 start: signs.time.clone(),
                 onset: move |t: String| match time_command(bar, &t) {
                     Some(c) => apply(c),

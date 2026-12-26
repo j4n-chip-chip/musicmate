@@ -42,28 +42,28 @@ struct Outcome {
 /// What is wrong with a note, in words. `None` if it was good.
 fn problem(n: &Checked) -> Option<String> {
     let what = match n.verdict {
-        Verdict::Missed => strings::CHECK_MISSED.to_string(),
+        Verdict::Missed => strings::check_missed().to_string(),
         Verdict::Wrong(_) => format!(
             "{} {}",
-            strings::CHECK_HEARD,
+            strings::check_heard(),
             n.heard.as_deref().unwrap_or("?")
         ),
         Verdict::Right { cents, late } => {
             let mut all = Vec::new();
             if n.verdict.out_of_tune() {
                 let side = if cents > 0.0 {
-                    strings::CHECK_HIGH
+                    strings::check_high()
                 } else {
-                    strings::CHECK_LOW
+                    strings::check_low()
                 };
                 all.push(format!("{:.0} {side}", cents.abs()));
             }
             if n.verdict.out_of_time() {
                 all.push(
                     if late > 0.0 {
-                        strings::LATE
+                        strings::late()
                     } else {
-                        strings::EARLY
+                        strings::early()
                     }
                     .to_lowercase(),
                 );
@@ -76,7 +76,7 @@ fn problem(n: &Checked) -> Option<String> {
     };
     Some(format!(
         "{} {}, {}: {what}",
-        strings::PLAY_BAR,
+        strings::play_bar(),
         n.bar,
         n.name
     ))
@@ -94,7 +94,7 @@ fn Graph(notes: Vec<Checked>) -> Element {
         div { style: "overflow-x: auto; background: white;",
             svg {
                 role: "img",
-                "aria-label": strings::CHECK_GRAPH,
+                "aria-label": strings::check_graph(),
                 view_box: "0 0 {width} 160",
                 width: "{width}",
                 height: "160",
@@ -169,7 +169,7 @@ pub fn PlayCheck(
         samples.drain(..samples.len().min((from * f64::from(rate)) as usize));
         let (xml, part) = (music(), part());
         busy.set(true);
-        status.set(strings::CHECK_BUSY.to_string());
+        status.set(strings::check_busy().to_string());
         spawn(async move {
             let work = move || {
                 let (notes, report) =
@@ -228,7 +228,7 @@ pub fn PlayCheck(
     let start = move |_| {
         match mm_core::request_mic_permission() {
             Ok(MicPermission::Granted) => {}
-            Ok(MicPermission::Asked) => return status.set(strings::TAKE_ASKED.to_string()),
+            Ok(MicPermission::Asked) => return status.set(strings::take_asked().to_string()),
             Err(e) => return status.set(error_text(&e)),
         }
         let started = AudioEngine::start().and_then(|mut e| Ok((e.start_mic()?, e)));
@@ -272,30 +272,30 @@ pub fn PlayCheck(
     };
 
     rsx! {
-        p { {strings::CHECK_HINT} }
+        p { {strings::check_hint()} }
         if take.read().is_some() {
             button {
-                aria_label: strings::CHECK_STOP,
+                aria_label: strings::check_stop(),
                 style: BUTTON,
                 onclick: move |_| finish.call(()),
-                "■ {strings::CHECK_STOP}"
+                "■ {strings::check_stop()}"
             }
             p { role: "status", style: "font-size: 20px;",
-                if counting() { {strings::PLAY_COUNTING} } else { {strings::CHECK_PLAY_NOW} }
+                if counting() { {strings::play_counting()} } else { {strings::check_play_now()} }
             }
         } else {
             if parts.len() > 1 {
-                Menu { label: strings::PART, names: parts, value: part(), onset: move |i| part.set(i) }
+                Menu { label: strings::part(), names: parts, value: part(), onset: move |i| part.set(i) }
             }
             button {
-                aria_label: strings::CHECK_START,
+                aria_label: strings::check_start(),
                 style: BUTTON,
                 disabled: busy(),
                 onclick: start,
-                "● {strings::CHECK_START}"
+                "● {strings::check_start()}"
             }
             if outcome.read().is_some() {
-                button { aria_label: strings::CHECK_LISTEN, style: BUTTON, onclick: listen, "▶ {strings::CHECK_LISTEN}" }
+                button { aria_label: strings::check_listen(), style: BUTTON, onclick: listen, "▶ {strings::check_listen()}" }
             }
         }
         if !status().is_empty() { p { role: "status", "{status}" } }
@@ -305,13 +305,13 @@ pub fn PlayCheck(
                 let all = o.notes.len();
                 let problems: Vec<String> = o.notes.iter().filter_map(problem).collect();
                 rsx! {
-                    p { role: "status", style: "font-size: 20px; font-weight: bold;", "{good} / {all} {strings::CHECK_GOOD}" }
+                    p { role: "status", style: "font-size: 20px; font-weight: bold;", "{good} / {all} {strings::check_good()}" }
                     p {
-                        "{strings::CHECK_SPEED}: {o.report.speed * 100.0:.0}% · {strings::CHECK_TUNING}: {o.report.tuning.round() + 0.0:+} {strings::CENTS}"
-                        if o.report.extra > 0 { " · {strings::CHECK_EXTRA}: {o.report.extra}" }
+                        "{strings::check_speed()}: {o.report.speed * 100.0:.0}% · {strings::check_tuning()}: {o.report.tuning.round() + 0.0:+} {strings::cents()}"
+                        if o.report.extra > 0 { " · {strings::check_extra()}: {o.report.extra}" }
                     }
                     Graph { notes: o.notes.clone() }
-                    p { style: "font-size: 13px;", {strings::CHECK_LEGEND} }
+                    p { style: "font-size: 13px;", {strings::check_legend()} }
                     ul {
                         for line in problems { li { "{line}" } }
                     }
