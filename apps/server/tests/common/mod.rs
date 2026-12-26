@@ -41,18 +41,16 @@ pub async fn fresh_db() -> Option<sqlx::PgPool> {
     Some(db)
 }
 
-/// Emails "sent" by the server: (to, link).
+/// Emails "sent" by the server: (to, code).
 pub type Outbox = Arc<Mutex<Vec<(String, String)>>>;
 
 pub fn state(db: sqlx::PgPool, per_minute: u32) -> (AppState, Outbox) {
     let dir = std::env::temp_dir().join(format!("mm-uploads-{}", Uuid::new_v4()));
     let outbox: Outbox = Arc::default();
     let sent = outbox.clone();
-    let mailer: Mailer = Arc::new(move |to: &str, link: &str| {
-        sent.lock()
-            .unwrap()
-            .push((to.to_string(), link.to_string()));
-        Ok(())
+    let mailer: Mailer = Arc::new(move |to, code| {
+        sent.lock().unwrap().push((to, code));
+        Box::pin(async { Ok(()) })
     });
     let s = AppState {
         db,
@@ -60,7 +58,6 @@ pub fn state(db: sqlx::PgPool, per_minute: u32) -> (AppState, Outbox) {
         rate: Arc::new(RateLimit::new(per_minute)),
         client_ip_header: None,
         mailer: Some(mailer),
-        login_url: "musicmate://login?code=".into(),
         quotas: Quotas { free: 3, plus: 100 },
     };
     (s, outbox)
@@ -97,7 +94,7 @@ pub async fn call(
     )
 }
 
-/// Sign in through the API with an emailed link. Gives the session token.
+/// Sign in through the API with an emailed code. Gives the session token.
 pub async fn sign_in(s: &AppState, outbox: &Outbox, email: &str, teacher: bool) -> String {
     let (status, _) = call(
         s,
@@ -108,8 +105,7 @@ pub async fn sign_in(s: &AppState, outbox: &Outbox, email: &str, teacher: bool) 
     )
     .await;
     assert_eq!(status, StatusCode::ACCEPTED);
-    let link = outbox.lock().unwrap().last().unwrap().1.clone();
-    let code = link.strip_prefix("musicmate://login?code=").unwrap();
+    let code = outbox.lock().unwrap().last().unwrap().1.clone();
     let (status, body) = call(s, None, "POST", "/auth/verify", json!({ "code": code })).await;
     assert_eq!(status, StatusCode::OK);
     body["token"].as_str().unwrap().to_string()
@@ -150,6 +146,6 @@ pub async fn owner(db: &sqlx::PgPool) -> Uuid {
     )
     .await
     .unwrap();
-    let token = auth::verify(db, &code).await.unwrap().unwrap();
+    let token = auth::verify(db, &code.unwrap()).await.unwrap().unwrap();
     auth::user_for_token(db, &token).await.unwrap().unwrap().id
 }

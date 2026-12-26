@@ -10,7 +10,7 @@ use std::time::Duration;
 use musicmate_server::auth::Quotas;
 use musicmate_server::config::Config;
 use musicmate_server::recognizer::{HttpWorker, Recognizer, run_omr};
-use musicmate_server::{AppState, jobs, migrate, open_store, rate::RateLimit, routes};
+use musicmate_server::{AppState, jobs, mail, migrate, open_store, rate::RateLimit, routes};
 use object_store::ObjectStore;
 
 /// Longest one job may run.
@@ -46,9 +46,10 @@ async fn run() -> Result<(), String> {
         store: open_store(&config.storage_url)?,
         rate: Arc::new(RateLimit::new(config.rate_per_minute)),
         client_ip_header: config.client_ip_header.clone(),
-        // shortcut: no email service yet, so email login answers "not available"; plug one in here when the host is chosen.
-        mailer: None,
-        login_url: config.login_url.clone(),
+        mailer: match &config.mail {
+            Some((key, from)) => Some(mail::brevo(mail::BREVO, key, from)?),
+            None => None,
+        },
         quotas: Quotas {
             free: config.free_pages,
             plus: config.plus_pages,
