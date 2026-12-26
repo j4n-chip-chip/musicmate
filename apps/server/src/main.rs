@@ -46,8 +46,8 @@ async fn run() -> Result<(), String> {
         store: open_store(&config.storage_url)?,
         rate: Arc::new(RateLimit::new(config.rate_per_minute)),
         client_ip_header: config.client_ip_header.clone(),
-        mailer: match &config.mail {
-            Some((key, from)) => Some(mail::brevo(mail::BREVO, key, from)?),
+        mailer: match &config.mail_url {
+            Some(url) => Some(mail::script(url)?),
             None => None,
         },
         quotas: Quotas {

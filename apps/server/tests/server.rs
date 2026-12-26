@@ -482,34 +482,36 @@ async fn one_mailbox_gets_only_a_few_codes() {
 }
 
 #[tokio::test]
-async fn codes_go_out_through_the_email_service() {
-    use axum::{Json, Router, http::HeaderMap, routing::post};
+async fn codes_go_out_through_the_email_script() {
+    use axum::{Json, Router, response::Redirect, routing::get, routing::post};
     let (seen, mut mail) = tokio::sync::mpsc::unbounded_channel();
-    let answer = move |h: HeaderMap, Json(body): Json<Value>| async move {
-        let ok = h["api-key"] == "fake-key";
+    // Like Google: the script runs, then its answer waits at another address.
+    let run = move |Json(body): Json<Value>| async move {
+        let ok = body["to"] == "zoe@example.com";
         seen.send(body).unwrap();
-        if ok {
-            StatusCode::CREATED
-        } else {
-            StatusCode::UNAUTHORIZED
-        }
+        Redirect::to(if ok { "/sent" } else { "/failed" })
     };
+    let app = Router::new()
+        .route("/exec", post(run))
+        .route("/sent", get(|| async { "sent" }))
+        .route("/failed", get(|| async { "<html>Error</html>" }));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("http://{}/send", listener.local_addr().unwrap());
-    tokio::spawn(async { axum::serve(listener, Router::new().route("/send", post(answer))).await });
+    let url = format!("http://{}/exec", listener.local_addr().unwrap());
+    tokio::spawn(async { axum::serve(listener, app).await });
 
-    let send = mail::brevo(&url, "fake-key", "app@example.com").unwrap();
+    let send = mail::script(&url).unwrap();
     send("zoe@example.com".into(), "abcd-2345".into())
         .await
         .unwrap();
     let body = mail.recv().await.unwrap();
-    assert_eq!(body["to"][0]["email"], "zoe@example.com");
-    assert_eq!(body["sender"]["email"], "app@example.com");
-    assert!(body["htmlContent"].as_str().unwrap().contains("abcd-2345"));
+    assert_eq!(body, json!({"to": "zoe@example.com", "code": "abcd-2345"}));
+    let e = send("bad@example.com".into(), "abcd-2345".into()).await;
+    assert!(e.is_err());
 
-    let send = mail::brevo(&url, "old-key", "app@example.com").unwrap();
-    let e = send("zoe@example.com".into(), "abcd-2345".into()).await;
-    assert!(e.unwrap_err().contains("401"));
+    // The script's address is a secret.
+    let gone = mail::script("http://127.0.0.1:1/secret").unwrap();
+    let e = gone("zoe@example.com".into(), "abcd-2345".into()).await;
+    assert!(!e.unwrap_err().contains("secret"));
 }
 
 #[tokio::test]

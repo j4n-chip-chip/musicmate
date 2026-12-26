@@ -1,5 +1,5 @@
-//! Emails with login codes, sent through Brevo's web API (the free host
-//! blocks normal mail ports).
+//! Emails with login codes, sent by a small Google script in the owner's
+//! Gmail (`mail-script.gs`); the free host blocks normal mail ports.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -7,52 +7,35 @@ use std::time::Duration;
 use serde_json::json;
 
 use crate::Mailer;
-use crate::auth::EMAIL_CODE_MINUTES;
 
-/// Brevo's address for sending one email.
-pub const BREVO: &str = "https://api.brevo.com/v3/smtp/email";
-
-/// Sends codes through Brevo at `url` ([`BREVO`]) from the address `from`,
-/// which must be confirmed there.
+/// Sends codes through the script at `url`. Whoever knows that address can
+/// send codes too, so it is a secret and stays out of every error text.
 ///
 /// ```
-/// use musicmate_server::mail::{BREVO, brevo};
-/// assert!(brevo(BREVO, "fake-key", "me@example.com").is_ok());
+/// use musicmate_server::mail::script;
+/// assert!(script("https://script.example.com/made-up/exec").is_ok());
+/// assert!(script("not an address").is_err());
 /// ```
-pub fn brevo(url: &str, key: &str, from: &str) -> Result<Mailer, String> {
+pub fn script(url: &str) -> Result<Mailer, String> {
+    let url = reqwest::Url::parse(url).map_err(|e| format!("MAIL_URL: {e}"))?;
     let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(20))
+        .timeout(Duration::from_secs(30))
         .build()
         .map_err(|e| e.to_string())?;
-    let (url, key, from) = (url.to_string(), key.to_string(), from.to_string());
     Ok(Arc::new(move |to: String, code: String| {
-        let text = format!(
-            "Your MusicMate code is {code}. It works for {EMAIL_CODE_MINUTES} minutes. \
-             If you did not ask for it, ignore this email."
-        );
         let request = client
-            .post(&url)
-            .header("api-key", &key)
+            .post(url.clone())
             .header("content-type", "application/json")
-            .body(
-                json!({
-                    "sender": {"name": "MusicMate", "email": from},
-                    "to": [{"email": to}],
-                    "subject": "Your MusicMate code",
-                    "htmlContent": format!("<p>{text}</p>"),
-                    "textContent": text,
-                })
-                .to_string(),
-            );
+            .body(json!({"to": to, "code": code}).to_string());
         Box::pin(async move {
-            let res = request.send().await.map_err(|e| format!("email: {e}"))?;
-            if res.status().is_success() {
+            let hide = |e: reqwest::Error| format!("email: {}", e.without_url());
+            let res = request.send().await.map_err(hide)?;
+            let status = res.status();
+            // Google answers 200 with an error page when the script fails.
+            if res.text().await.map_err(hide)?.trim() == "sent" {
                 return Ok(());
             }
-            let status = res.status();
-            let why = res.text().await.unwrap_or_default();
-            let why: String = why.chars().take(200).collect();
-            Err(format!("email not sent ({status}): {why}"))
+            Err(format!("email not sent, the script answered {status}"))
         })
     }))
 }
