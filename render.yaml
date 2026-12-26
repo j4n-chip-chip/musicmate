@@ -14,10 +14,8 @@ services:
       # Asked for once on Render's page; never write it here.
       - key: DATABASE_URL
         sync: false
-      # Brevo's key and the address login codes come from.
-      - key: BREVO_API_KEY
-        sync: false
-      - key: MAIL_FROM
+      # The Google script that emails login codes (a secret).
+      - key: MAIL_URL
         sync: false
       # shortcut: files here vanish on restart; fine while nothing is uploaded, switch to s3:// before scanning goes live.
       - key: STORAGE_URL
