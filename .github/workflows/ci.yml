@@ -170,6 +170,28 @@ jobs:
           path: musicmate-debug.apk
           if-no-files-found: error
 
+  # One public link to the newest app, for testers without a GitHub account:
+  # https://github.com/j4n-chip-chip/musicmate/releases/download/test-build/musicmate.apk
+  android-link:
+    name: Put the APK at the public download link
+    if: github.event_name == 'push'
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # to change the release; only this job may
+      actions: read # to get the APK from the job above
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh run download "$GITHUB_RUN_ID" --name musicmate-android-apk
+          mv musicmate-debug.apk musicmate.apk
+          gh release view test-build >/dev/null 2>&1 ||
+            gh release create test-build --prerelease --title "Newest test app" \
+              --notes "The newest MusicMate for Android phones, made after every change. For testing."
+          gh release upload test-build musicmate.apk --clobber
+
   ios:
     name: Build iOS app (simulator; phone install needs a Mac)
     runs-on: macos-latest
