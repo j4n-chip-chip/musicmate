@@ -19,8 +19,8 @@ Real button-to-ear latency = both of these plus the phone's speaker delay, so we
 
 ## How the owner tests (Android)
 
-1. Download `musicmate-android-apk` from the latest CI run (Actions tab, bottom of the run page). Unzip it.
-2. Copy the `.apk` to the phone and open it. Allow "install unknown apps" when asked.
+1. On the phone, open <https://github.com/j4n-chip-chip/musicmate/releases/download/test-build/musicmate.apk>. It is always the newest app.
+2. Open the downloaded file. Allow "install unknown apps" when asked.
 3. **Latency:** put a second phone next to it, start a voice recording, then tap **Play 440 Hz**.
    In the recording, measure the gap between the tap click and the tone. Do it 5 times.
 4. **Mic:** tap **Start microphone**, allow it, then sing or play. The bar must move.
